@@ -1,2 +1,5 @@
 streamlit
 sympy
+bcrypt
+sqlalchemy
+psycopg2-binary
