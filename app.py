@@ -1,3 +1,57 @@
+import streamlit as st
+import auth
+
+auth.init_db()
+
+# ---------- Login gate ----------
+if "user" in st.session_state and auth.is_blocked(st.session_state.user["phone"]):
+    del st.session_state["user"]
+    st.error("Your account has been blocked.")
+
+if "user" not in st.session_state:
+    st.title("Math Practice Master")
+    tab1, tab2 = st.tabs(["Login", "Sign up"])
+
+    with tab1:
+        phone = st.text_input("Phone number", key="l_phone")
+        pwd = st.text_input("Password", type="password", key="l_pwd")
+        if st.button("Login"):
+            user, err = auth.login(phone, pwd)
+            if err:
+                st.error(err)
+            else:
+                st.session_state.user = user
+                st.rerun()
+
+    with tab2:
+        name = st.text_input("Your name")
+        phone = st.text_input("Phone number", key="r_phone")
+        pwd = st.text_input("Set a password", type="password", key="r_pwd")
+        if st.button("Create account"):
+            err = auth.register(name, phone, pwd)
+            st.error(err) if err else st.success("Account created! Please log in.")
+    st.stop()   # nothing below runs until the user is logged in
+
+# ---------- Logged in ----------
+user = st.session_state.user
+st.sidebar.write(f"👋 Hi, {user['name']}")
+if st.sidebar.button("Logout"):
+    del st.session_state["user"]
+    st.rerun()
+
+# ---------- Admin panel (only for you) ----------
+if user["phone"] == st.secrets["ADMIN_PHONE"]:
+    with st.expander("🔧 Admin panel"):
+        for u in auth.list_users():
+            c1, c2, c3 = st.columns([3, 2, 2])
+            c1.write(f"{u.name} ({u.phone})")
+            c2.write("🚫 Blocked" if u.is_blocked else "✅ Active")
+            label = "Unblock" if u.is_blocked else "Block"
+            if c3.button(label, key=f"b_{u.phone}"):
+                auth.set_blocked(u.phone, not u.is_blocked)
+                st.rerun()
+
+# ---------- YOUR EXISTING MATH APP CODE GOES BELOW ----------
 """
 Math Practice App: the web page.
 Run with:  streamlit run app.py
