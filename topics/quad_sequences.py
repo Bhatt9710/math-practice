@@ -1,7 +1,7 @@
 """Quadratic Sequence questions."""
 import random
 
-from sympy import latex
+from sympy import latex, Symbol, Eq, solve, expand
 
 from helpers import n, nonzero
 
@@ -12,6 +12,37 @@ def _quad_terms():
     c = random.randint(-5, 10)
     return p, q, c, [p * i * i + q * i + c for i in range(1, 6)]
 
+
+def _plain(e):
+    """sympy expression -> plain text like '−2m − 20' (no LaTeX, safe inside HTML)."""
+    return str(e).replace("*", "").replace("-", "−")
+
+
+def _diff_table_html(ts, d1, d2):
+    """Staggered difference diagram: terms, then 1st and 2nd differences offset below.
+
+    Each term spans 2 columns; the 1st differences are shifted by 1 column and
+    the 2nd differences by 2 columns, so every value sits between the two
+    values above it.
+    """
+    grey = "color:#8a8a8a;"
+    cell = "text-align:center; padding:4px 10px; font-size:1.1em;"
+
+    def row(cells, lead, trail, style):
+        out = f'<td colspan="{lead}"></td>' if lead else ""
+        out += "".join(
+            f'<td colspan="2" style="{cell}{style}">{_plain(x)}</td>' for x in cells
+        )
+        out += f'<td colspan="{trail}"></td>' if trail else ""
+        return f"<tr>{out}</tr>"
+
+    return (
+        '<table style="border-collapse:collapse; margin:8px auto;">'
+        + row(ts, 0, 0, "font-weight:600;")
+        + row(d1, 1, 1, grey)
+        + row(d2, 2, 2, grey)
+        + "</table>"
+    )
 
 
 def quad_next_term():
@@ -32,7 +63,6 @@ def quad_next_term():
     )
 
 
-
 def quad_nth_term():
     p, q, c, t = _quad_terms()
     ans = p * n ** 2 + q * n + c
@@ -49,7 +79,6 @@ def quad_nth_term():
     )
 
 
-
 def quad_second_difference():
     p, q, c, t = _quad_terms()
     return dict(
@@ -61,7 +90,6 @@ def quad_second_difference():
                  f"Second differences are all ${2*p}$.",
         meta=dict(t=t),
     )
-
 
 
 def quad_formula_value():
@@ -78,24 +106,58 @@ def quad_formula_value():
     )
 
 
-
 def quad_missing_term():
     p, q, c, t = _quad_terms()
     pos = random.choice([2, 3, 4])
     shown = ["?" if i + 1 == pos else str(v) for i, v in enumerate(t)]
     shown_text = ",\\ ".join(shown)
     ans = t[pos - 1]
+
+    # --- build the working with the unknown m ---
+    m = Symbol("m")
+    ts = [m if i + 1 == pos else v for i, v in enumerate(t)]
+    d1 = [expand(ts[i + 1] - ts[i]) for i in range(4)]
+    d2 = [expand(d1[i + 1] - d1[i]) for i in range(3)]
+
+    # choose which two second differences to equate
+    with_m = [i for i in range(3) if d2[i].has(m)]
+    known = [i for i in range(3) if not d2[i].has(m)]
+    if known:
+        i, j = with_m[0], known[0]  # one containing m = one that is a plain number
+    else:
+        i, j = 0, 1  # all contain m (missing 3rd term)
+    sol = solve(Eq(d2[i], d2[j]), m)[0]
+    checked = [expand(e.subs(m, sol)) for e in d2]
+
+    table = _diff_table_html(ts, d1, d2)
+
+    solution = (
+        f"**Step 1: Name the unknown.** Let the missing term be $m$.\n\n"
+        f"**Step 2: Find the differences.** First differences are "
+        f"(next term) $-$ (term before). Second differences are the differences "
+        f"of the first differences.\n\n"
+        f"{table}\n\n"
+        f"**Step 3: Use the rule.** In a quadratic sequence the second difference "
+        f"is constant, so the second differences must be equal:\n\n"
+        f"${latex(d2[i])} = {latex(d2[j])}$\n\n"
+        f"**Step 4: Solve for $m$.**\n\n"
+        f"$m = {latex(sol)}$\n\n"
+        f"**Step 5: Check.** Put $m = {latex(sol)}$ back in. "
+        f"The second differences are ${', '.join(latex(x) for x in checked)}$, "
+        f"all equal, so the sequence is quadratic.\n\n"
+        f"**Answer:** the missing term is ${ans}$, and the complete sequence is "
+        f"${', '.join(map(str, t))}$."
+    )
+
     return dict(
         question=f"The first five terms of a quadratic sequence are ${shown_text}$, "
                  f"where $?$ is a missing term. Find the missing term.",
         answer=ans,
         hint="Call the missing term $m$. Write the first and second differences in terms of $m$ "
              "and use the fact that the second differences are equal.",
-        solution=f"The complete sequence is ${', '.join(map(str, t))}$ "
-                 f"(constant second difference ${2*p}$), so the missing term is ${ans}$.",
+        solution=solution,
         meta=dict(t=t, pos=pos),
     )
-
 
 
 def quad_which_n():
@@ -114,7 +176,6 @@ def quad_which_n():
         solution=f"${latex(Tn)} = {val} \\Rightarrow n = {k}$ (the other root is negative, so it is rejected).",
         meta=dict(p=p, q=q, c=c, val=val),
     )
-
 
 
 def quad_sum_terms():
