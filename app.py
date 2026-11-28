@@ -12,12 +12,13 @@ import streamlit as st
 from checker import is_correct
 from topics import TOPICS, build_deck
 
-st.set_page_config(page_title="Math Practice", page_icon="🧮")
+# The sidebar is open by default so the list of topics is always visible.
+st.set_page_config(page_title="Math Practice", page_icon="🧮",
+                   initial_sidebar_state="expanded")
 st.title("🧮 Math Practice")
-st.caption("AP, GP, Quadratic Sequences and Quadratic Equations. "
-           "Every answer is checked by computer.")
 
-topic = st.sidebar.selectbox("Choose a topic", list(TOPICS.keys()))
+# Topics are listed one below the other on the left.
+topic = st.sidebar.radio("Topics", list(TOPICS.keys()))
 total = st.sidebar.number_input("Questions per round", min_value=5, max_value=50, value=20, step=5)
 name = st.sidebar.text_input("Your name (optional)")
 
