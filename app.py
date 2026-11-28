@@ -1,5 +1,30 @@
+"""
+Math Practice App: the web page.
+Run with:  streamlit run app.py
+
+Where things live:
+  auth.py             sign up, login, blocking
+  checker.py          reads and checks the student's answer
+  helpers.py          small shared tools
+  topics/             one file per topic (questions, hints, solutions)
+
+Each question (problem dict) can have:
+  "question"  text shown to the student
+  "answer"    correct answer
+  "options"   (optional) list of choices for multiple choice
+  "hints"     (optional) list of up to 4 hints, shown one by one after wrong answers
+  "hint"      (old style) a single hint, still supported
+  "solution"  step-by-step solution, one step per line
+"""
 import streamlit as st
+
+# This must be the FIRST Streamlit command in the file.
+st.set_page_config(page_title="Math Practice", page_icon="🧮",
+                   initial_sidebar_state="expanded")
+
 import auth
+from checker import is_correct
+from topics import TOPICS, build_deck
 
 auth.init_db()
 
@@ -9,26 +34,26 @@ if "user" in st.session_state and auth.is_blocked(st.session_state.user["phone"]
     st.error("Your account has been blocked.")
 
 if "user" not in st.session_state:
-    st.title("Math Practice Master")
+    st.title("🧮 Math Practice Master")
     tab1, tab2 = st.tabs(["Login", "Sign up"])
 
     with tab1:
-        phone = st.text_input("Phone number", key="l_phone")
-        pwd = st.text_input("Password", type="password", key="l_pwd")
+        l_phone = st.text_input("Phone number", key="l_phone")
+        l_pwd = st.text_input("Password", type="password", key="l_pwd")
         if st.button("Login"):
-            user, err = auth.login(phone, pwd)
+            u, err = auth.login(l_phone, l_pwd)
             if err:
                 st.error(err)
             else:
-                st.session_state.user = user
+                st.session_state.user = u
                 st.rerun()
 
     with tab2:
-        name = st.text_input("Your name")
-        phone = st.text_input("Phone number", key="r_phone")
-        pwd = st.text_input("Set a password", type="password", key="r_pwd")
+        r_name = st.text_input("Your name", key="r_name")
+        r_phone = st.text_input("Phone number", key="r_phone")
+        r_pwd = st.text_input("Set a password", type="password", key="r_pwd")
         if st.button("Create account"):
-            err = auth.register(name, phone, pwd)
+            err = auth.register(r_name, r_phone, r_pwd)
             st.error(err) if err else st.success("Account created! Please log in.")
     st.stop()   # nothing below runs until the user is logged in
 
@@ -51,36 +76,20 @@ if user["phone"] == st.secrets["ADMIN_PHONE"]:
                 auth.set_blocked(u.phone, not u.is_blocked)
                 st.rerun()
 
-# ---------- YOUR EXISTING MATH APP CODE GOES BELOW ----------
-"""
-Math Practice App: the web page.
-Run with:  streamlit run app.py
-
-Where things live:
-  checker.py          reads and checks the student's answer
-  helpers.py          small shared tools
-  topics/             one file per topic (questions, hints, solutions)
-"""
-import streamlit as st
-
-from checker import is_correct
-from topics import TOPICS, build_deck
-
-# The sidebar is open by default so the list of topics is always visible.
-st.set_page_config(page_title="Math Practice", page_icon="🧮",
-                   initial_sidebar_state="expanded")
+# ---------- Math practice ----------
 st.title("🧮 Math Practice")
 
 # Topics are listed one below the other on the left.
 topic = st.sidebar.radio("Topics", list(TOPICS.keys()))
 total = st.sidebar.number_input("Questions per round", min_value=5, max_value=50, value=20, step=5)
-name = st.sidebar.text_input("Your name (optional)")
+name = user["name"]
 
 
 def load_question():
     st.session_state.problem = st.session_state.deck[st.session_state.qnum - 1]
     st.session_state.pid = st.session_state.get("pid", 0) + 1
     st.session_state.tries = 0
+    st.session_state.hints_shown = 0
     st.session_state.show_solution = False
 
 
@@ -101,15 +110,13 @@ if ("deck" not in st.session_state or st.session_state.topic != topic
     start_round()          # a new topic or a new round length starts a fresh round
 
 st.sidebar.metric("First-try score", f"{st.session_state.score} / {st.session_state.answered}")
-if name:
-    st.sidebar.write(f"Good luck, {name}!")
+st.sidebar.write(f"Good luck, {name}!")
 
 # ----- end of round screen -----
 if st.session_state.finished:
     st.subheader("Round complete! 🎉")
     st.write(f"You got **{st.session_state.score} out of {total}** right on the first try.")
-    if name:
-        st.write(f"Well done, {name}!")
+    st.write(f"Well done, {name}!")
     marks = " ".join(
         f"{i + 1}{'✅' if r else '❌' if r is False else '⬜'}"
         for i, r in enumerate(st.session_state.results))
@@ -121,6 +128,9 @@ if st.session_state.finished:
     st.stop()
 
 problem = st.session_state.problem
+
+# Hints: a list of up to 4 (new style), or one string (old style).
+hints = problem.get("hints") or ([problem["hint"]] if problem.get("hint") else [])
 
 st.subheader(topic)
 st.caption(f"Question {st.session_state.qnum} of {total}")
@@ -154,15 +164,23 @@ if submitted:
         if result:
             st.success("Correct! Well done.")
         else:
-            st.error("Not quite. Check your working, or open the hint.")
+            # Each wrong answer unlocks the next hint.
+            if st.session_state.hints_shown < len(hints):
+                st.session_state.hints_shown += 1
+                st.error(f"Not quite. Hint {st.session_state.hints_shown} is unlocked below.")
+            else:
+                # All hints used and still wrong: show the full solution.
+                st.session_state.show_solution = True
+                st.error("Not quite. Here is the full solution so you can learn from it.")
 
-with st.expander("Need a hint?"):
-    st.markdown(problem["hint"])
+# Show every hint unlocked so far, in order.
+for i in range(st.session_state.hints_shown):
+    st.warning(f"💡 **Hint {i + 1} of {len(hints)}**\n\n{hints[i]}")
 
 if st.button("Show solution"):
     st.session_state.show_solution = True
 if st.session_state.show_solution:
-    st.info(problem["solution"])
+    st.info("### ✅ Solution\n\n" + problem["solution"])
 
 label = "Finish round ✅" if st.session_state.qnum >= total else "Next question ➡️"
 if st.button(label):
