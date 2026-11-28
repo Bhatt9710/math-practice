@@ -10,6 +10,10 @@ from helpers import n, nonzero
 # Helpers
 # ----------------------------------------------------------------------------
 
+# Put this at the start of any LaTeX line to make it dark black.
+_BLACK = r"\color{black} "
+
+
 def _quad_terms():
     p = nonzero(-3, 5)
     q = random.randint(-6, 8)
@@ -29,11 +33,12 @@ def _diff_table(ts, d1, d2):
 
     Terms sit in columns 1,3,5,7,9; first differences in 2,4,6,8; second
     differences in 3,5,7, so every value sits between the two above it.
+    Terms are bold black; the differences are grey.
     """
     def grey(x):
         return rf"\textcolor{{#8a8a8a}}{{{latex(x)}}}"
 
-    r1 = " & & ".join(rf"\mathbf{{{latex(x)}}}" for x in ts)
+    r1 = " & & ".join(rf"\color{{black}}\mathbf{{{latex(x)}}}" for x in ts)
     r2 = " & " + " & & ".join(grey(x) for x in d1) + " & "
     r3 = " & & " + " & & ".join(grey(x) for x in d2) + " & & "
     return (
@@ -46,17 +51,22 @@ def _diff_table(ts, d1, d2):
 
 
 def _abc_steps(t, p, q, c):
-    """Difference table, then a, b, c found one equation per line."""
+    """Difference table, then a, b, c found one equation per line.
+
+    The values of a, b and c are bold; the notes in brackets are red.
+    """
     d1, d2 = _diffs(t)
     return (
         f"{_diff_table(t, d1, d2)}\n\n"
-        f"$$a_n = an^2 + bn + c$$\n\n"
-        f"$2a = {d2[0]} \\Rightarrow a = {p}$ "
-        f"(Plug in the value of $a$ in the next equations)\n\n"
-        f"$3a + b = {d1[0]} \\Rightarrow 3({p}) + b = {d1[0]} \\Rightarrow b = {q}$ "
-        f"(Plug in the values of $a$ and $b$ in the next equation)\n\n"
-        f"$a + b + c = {t[0]} \\Rightarrow ({p}) + ({q}) + c = {t[0]} \\Rightarrow c = {c}$\n\n"
-        f"$$a_n = {latex(p * n ** 2 + q * n + c)}$$"
+        f"$${_BLACK}a_n = an^2 + bn + c$$\n\n"
+        f"${_BLACK}2a = {d2[0]} \\Rightarrow a = \\mathbf{{{p}}}$ "
+        f":red[(Plug in the value of *a* in the next equations)]\n\n"
+        f"${_BLACK}3a + b = {d1[0]} \\Rightarrow 3({p}) + b = {d1[0]} "
+        f"\\Rightarrow b = \\mathbf{{{q}}}$ "
+        f":red[(Plug in the values of *a* and *b* in the next equation)]\n\n"
+        f"${_BLACK}a + b + c = {t[0]} \\Rightarrow ({p}) + ({q}) + c = {t[0]} "
+        f"\\Rightarrow c = \\mathbf{{{c}}}$\n\n"
+        f"$${_BLACK}a_n = {latex(p * n ** 2 + q * n + c)}$$"
     )
 
 
@@ -80,7 +90,7 @@ def quad_next_term():
     solution = (
         _abc_steps(t, p, q, c)
         + "\n\n"
-        f"$a_{{10}} = ({p})(10)^2 + ({q})(10) + ({c}) = {ans}$"
+        f"${_BLACK}a_{{10}} = ({p})(10)^2 + ({q})(10) + ({c}) = {ans}$"
     )
     return dict(
         question=f"The first five terms of a quadratic sequence are "
@@ -111,7 +121,7 @@ def quad_second_difference():
     d1, d2 = _diffs(t)
     solution = (
         f"{_diff_table(t, d1, d2)}\n\n"
-        f"Second difference $= {2 * p}$"
+        f"${_BLACK}\\text{{Second difference}} = {2 * p}$"
     )
     return dict(
         question=f"The sequence ${', '.join(map(str, t))}, \\ldots$ is quadratic. "
@@ -132,7 +142,7 @@ def quad_formula_value():
         question=f"A sequence has $T_n = {latex(Tn)}$. Find $T_{{{k}}}$.",
         answer=ans,
         hint="Substitute the value of $n$ into the formula. Work carefully with the signs.",
-        solution=f"$T_{{{k}}} = ({p})({k})^2 + ({q})({k}) + ({c}) = {ans}$",
+        solution=f"${_BLACK}T_{{{k}}} = ({p})({k})^2 + ({q})({k}) + ({c}) = {ans}$",
         meta=dict(p=p, q=q, c=c, k=k),
     )
 
@@ -160,11 +170,11 @@ def quad_missing_term():
     sol = solve(Eq(d2[i], d2[j]), m)[0]
 
     solution = (
-        f"Let the missing term be $m$.\n\n"
+        f"${_BLACK}\\text{{Let the missing term be }} m$\n\n"
         f"{_diff_table(ts, d1, d2)}\n\n"
-        f"The second differences are equal:\n\n"
-        f"${latex(d2[i])} = {latex(d2[j])} \\Rightarrow m = {latex(sol)}$\n\n"
-        f"Sequence: ${', '.join(map(str, t))}$"
+        f"${_BLACK}\\text{{The second differences are equal:}}$\n\n"
+        f"${_BLACK}{latex(d2[i])} = {latex(d2[j])} \\Rightarrow m = \\mathbf{{{latex(sol)}}}$\n\n"
+        f"${_BLACK}\\text{{Sequence: }} {', '.join(map(str, t))}$"
     )
 
     return dict(
@@ -191,7 +201,8 @@ def quad_which_n():
         answer=k,
         hint="Put $T_n$ equal to the given value, solve the quadratic equation, "
              "and reject the negative root.",
-        solution=f"${latex(Tn)} = {val} \\Rightarrow n = {k}$ (the other root is negative, so it is rejected).",
+        solution=f"${_BLACK}{latex(Tn)} = {val} \\Rightarrow n = {k}$ "
+                 f":red[(the other root is negative, so it is rejected)]",
         meta=dict(p=p, q=q, c=c, val=val),
     )
 
@@ -207,7 +218,7 @@ def quad_sum_terms():
         answer=ans,
         hint=r"Use $\sum n = \frac{k(k+1)}{2}$, $\sum n^2 = \frac{k(k+1)(2k+1)}{6}$ "
              r"and $\sum 1 = k$.",
-        solution=f"Adding the first ${k}$ terms gives ${ans}$.",
+        solution=f"${_BLACK}\\text{{Sum of the first }} {k} \\text{{ terms}} = {ans}$",
         meta=dict(p=p, q=q, c=c, k=k),
     )
 
