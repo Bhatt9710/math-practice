@@ -60,6 +60,16 @@ def _abc_steps(t, p, q, c):
     )
 
 
+_ABC_HINT = (
+    "Write the first differences and then the second differences, and assume "
+    "$a_n = an^2 + bn + c$. "
+    "The first term of the second difference row is $2a$, which gives the value of $a$. "
+    "The first term of the first difference row is $3a + b$. "
+    "The first term of the original sequence is $a + b + c$. "
+    "Use these three equations to solve for $a$, $b$ and $c$."
+)
+
+
 # ----------------------------------------------------------------------------
 # Questions
 # ----------------------------------------------------------------------------
@@ -76,8 +86,7 @@ def quad_next_term():
         question=f"The first five terms of a quadratic sequence are "
                  f"${', '.join(map(str, t))}$. Find the $10$th term.",
         answer=ans,
-        hint="Find the first differences, then the second differences. "
-             "The second difference is constant and equals $2p$ in $T_n = pn^2 + qn + c$.",
+        hint=_ABC_HINT + " Then put $n = 10$ into the rule.",
         solution=solution,
         meta=dict(t=t),
     )
@@ -91,7 +100,7 @@ def quad_nth_term():
                  f"${', '.join(map(str, t))}$. Find the $n$th term. "
                  f"(Type it like 2n^2 + 3n - 1.)",
         answer=ans,
-        hint="Second difference $= 2p$. Subtract $pn^2$ from each term; what is left is linear.",
+        hint=_ABC_HINT,
         solution=_abc_steps(t, p, q, c),
         meta=dict(t=t),
     )
