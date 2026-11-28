@@ -6,6 +6,10 @@ from sympy import latex, Symbol, Eq, solve, expand
 from helpers import n, nonzero
 
 
+# ----------------------------------------------------------------------------
+# Helpers
+# ----------------------------------------------------------------------------
+
 def _quad_terms():
     p = nonzero(-3, 5)
     q = random.randint(-6, 8)
@@ -13,52 +17,68 @@ def _quad_terms():
     return p, q, c, [p * i * i + q * i + c for i in range(1, 6)]
 
 
-def _plain(e):
-    """sympy expression -> plain text like '−2m − 20' (no LaTeX, safe inside HTML)."""
-    return str(e).replace("*", "").replace("-", "−")
+def _diffs(t):
+    """First and second differences of a list of numbers."""
+    d1 = [t[i + 1] - t[i] for i in range(len(t) - 1)]
+    d2 = [d1[i + 1] - d1[i] for i in range(len(d1) - 1)]
+    return d1, d2
 
 
-def _diff_table_html(ts, d1, d2):
-    """Staggered difference diagram: terms, then 1st and 2nd differences offset below.
+def _diff_table(ts, d1, d2):
+    """Staggered difference diagram written in LaTeX (needs no HTML).
 
-    Each term spans 2 columns; the 1st differences are shifted by 1 column and
-    the 2nd differences by 2 columns, so every value sits between the two
-    values above it.
+    Terms sit in columns 1,3,5,7,9; first differences in 2,4,6,8; second
+    differences in 3,5,7, so every value sits between the two above it.
     """
-    grey = "color:#8a8a8a;"
-    cell = "text-align:center; padding:4px 10px; font-size:1.1em;"
+    def grey(x):
+        return rf"\textcolor{{#8a8a8a}}{{{latex(x)}}}"
 
-    def row(cells, lead, trail, style):
-        out = f'<td colspan="{lead}"></td>' if lead else ""
-        out += "".join(
-            f'<td colspan="2" style="{cell}{style}">{_plain(x)}</td>' for x in cells
-        )
-        out += f'<td colspan="{trail}"></td>' if trail else ""
-        return f"<tr>{out}</tr>"
-
+    r1 = " & & ".join(rf"\mathbf{{{latex(x)}}}" for x in ts)
+    r2 = " & " + " & & ".join(grey(x) for x in d1) + " & "
+    r3 = " & & " + " & & ".join(grey(x) for x in d2) + " & & "
     return (
-        '<table style="border-collapse:collapse; margin:8px auto;">'
-        + row(ts, 0, 0, "font-weight:600;")
-        + row(d1, 1, 1, grey)
-        + row(d2, 2, 2, grey)
-        + "</table>"
+        "$$\n\\begin{array}{ccccccccc}\n"
+        + r1 + " \\\\[8pt]\n"
+        + r2 + " \\\\[8pt]\n"
+        + r3 + "\n"
+        "\\end{array}\n$$"
     )
 
 
+def _abc_steps(t, p, q, c):
+    """Difference table, then a, b, c found one equation per line."""
+    d1, d2 = _diffs(t)
+    return (
+        f"{_diff_table(t, d1, d2)}\n\n"
+        f"$$a_n = an^2 + bn + c$$\n\n"
+        f"$2a = {d2[0]} \\Rightarrow a = {p}$ "
+        f"(Plug in the value of $a$ in the next equations)\n\n"
+        f"$3a + b = {d1[0]} \\Rightarrow 3({p}) + b = {d1[0]} \\Rightarrow b = {q}$ "
+        f"(Plug in the values of $a$ and $b$ in the next equation)\n\n"
+        f"$a + b + c = {t[0]} \\Rightarrow ({p}) + ({q}) + c = {t[0]} \\Rightarrow c = {c}$\n\n"
+        f"$$a_n = {latex(p * n ** 2 + q * n + c)}$$"
+    )
+
+
+# ----------------------------------------------------------------------------
+# Questions
+# ----------------------------------------------------------------------------
+
 def quad_next_term():
     p, q, c, t = _quad_terms()
-    d1 = [t[i + 1] - t[i] for i in range(4)]
-    d2 = [d1[i + 1] - d1[i] for i in range(3)]
     ans = p * 10 * 10 + q * 10 + c
+    solution = (
+        _abc_steps(t, p, q, c)
+        + "\n\n"
+        f"$a_{{10}} = ({p})(10)^2 + ({q})(10) + ({c}) = {ans}$"
+    )
     return dict(
         question=f"The first five terms of a quadratic sequence are "
                  f"${', '.join(map(str, t))}$. Find the $10$th term.",
         answer=ans,
         hint="Find the first differences, then the second differences. "
              "The second difference is constant and equals $2p$ in $T_n = pn^2 + qn + c$.",
-        solution=f"First differences: ${', '.join(map(str, d1))}$. "
-                 f"Second differences: ${', '.join(map(str, d2))}$, so $2p = {2*p}$ and $p = {p}$. "
-                 f"Then $T_n = {latex(p*n**2 + q*n + c)}$, so $T_{{10}} = {ans}$.",
+        solution=solution,
         meta=dict(t=t),
     )
 
@@ -66,28 +86,30 @@ def quad_next_term():
 def quad_nth_term():
     p, q, c, t = _quad_terms()
     ans = p * n ** 2 + q * n + c
-    d1 = [t[i + 1] - t[i] for i in range(4)]
     return dict(
         question=f"The first five terms of a quadratic sequence are "
                  f"${', '.join(map(str, t))}$. Find the $n$th term. "
                  f"(Type it like 2n^2 + 3n - 1.)",
         answer=ans,
         hint="Second difference $= 2p$. Subtract $pn^2$ from each term; what is left is linear.",
-        solution=f"First differences: ${', '.join(map(str, d1))}$; second difference $= {2*p}$, "
-                 f"so $p = {p}$. Then $T_n = {latex(ans)}$.",
+        solution=_abc_steps(t, p, q, c),
         meta=dict(t=t),
     )
 
 
 def quad_second_difference():
     p, q, c, t = _quad_terms()
+    d1, d2 = _diffs(t)
+    solution = (
+        f"{_diff_table(t, d1, d2)}\n\n"
+        f"Second difference $= {2 * p}$"
+    )
     return dict(
         question=f"The sequence ${', '.join(map(str, t))}, \\ldots$ is quadratic. "
                  f"What is its constant second difference?",
         answer=2 * p,
         hint="Work out the differences between consecutive terms, then the differences of those differences.",
-        solution=f"First differences: ${', '.join(str(t[i+1]-t[i]) for i in range(4))}$. "
-                 f"Second differences are all ${2*p}$.",
+        solution=solution,
         meta=dict(t=t),
     )
 
@@ -127,26 +149,13 @@ def quad_missing_term():
     else:
         i, j = 0, 1  # all contain m (missing 3rd term)
     sol = solve(Eq(d2[i], d2[j]), m)[0]
-    checked = [expand(e.subs(m, sol)) for e in d2]
-
-    table = _diff_table_html(ts, d1, d2)
 
     solution = (
-        f"**Step 1: Name the unknown.** Let the missing term be $m$.\n\n"
-        f"**Step 2: Find the differences.** First differences are "
-        f"(next term) $-$ (term before). Second differences are the differences "
-        f"of the first differences.\n\n"
-        f"{table}\n\n"
-        f"**Step 3: Use the rule.** In a quadratic sequence the second difference "
-        f"is constant, so the second differences must be equal:\n\n"
-        f"${latex(d2[i])} = {latex(d2[j])}$\n\n"
-        f"**Step 4: Solve for $m$.**\n\n"
-        f"$m = {latex(sol)}$\n\n"
-        f"**Step 5: Check.** Put $m = {latex(sol)}$ back in. "
-        f"The second differences are ${', '.join(latex(x) for x in checked)}$, "
-        f"all equal, so the sequence is quadratic.\n\n"
-        f"**Answer:** the missing term is ${ans}$, and the complete sequence is "
-        f"${', '.join(map(str, t))}$."
+        f"Let the missing term be $m$.\n\n"
+        f"{_diff_table(ts, d1, d2)}\n\n"
+        f"The second differences are equal:\n\n"
+        f"${latex(d2[i])} = {latex(d2[j])} \\Rightarrow m = {latex(sol)}$\n\n"
+        f"Sequence: ${', '.join(map(str, t))}$"
     )
 
     return dict(
