@@ -13,6 +13,9 @@ from helpers import n, nonzero
 # Put this at the start of any LaTeX line to make it dark black.
 _BLACK = r"\color{black} "
 
+# Colour of the first and second difference rows (dark brown).
+_BROWN = "#5C3A1E"
+
 
 def _quad_terms():
     p = nonzero(-3, 5)
@@ -33,10 +36,10 @@ def _diff_table(ts, d1, d2):
 
     Terms sit in columns 1,3,5,7,9; first differences in 2,4,6,8; second
     differences in 3,5,7, so every value sits between the two above it.
-    Terms are bold black; the differences are grey.
+    Terms are bold black; the differences are dark brown (_BROWN).
     """
-    def grey(x):
-        return rf"\textcolor{{#8a8a8a}}{{{latex(x)}}}"
+    def grey(x):  # name kept for simplicity; the colour is _BROWN
+        return rf"\textcolor{{{_BROWN}}}{{{latex(x)}}}"
 
     r1 = " & & ".join(rf"\color{{black}}\mathbf{{{latex(x)}}}" for x in ts)
     r2 = " & " + " & & ".join(grey(x) for x in d1) + " & "
