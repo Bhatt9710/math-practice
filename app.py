@@ -15,6 +15,7 @@ from sympy.parsing.sympy_parser import (
 )
 
 n = symbols("n")
+x = symbols("x")
 TRANSFORMS = standard_transformations + (implicit_multiplication_application, convert_xor)
 ALLOWED = re.compile(r"^[0-9n+\-*/^().\s]+$")   # only safe characters
 
@@ -168,10 +169,53 @@ def quad_nth_term():
     )
 
 
+def quad_eq_discriminant():
+    a = random.choice([1, 2, 3])
+    b = random.randint(-9, 9)
+    c = random.randint(-8, 8)
+    ans = b * b - 4 * a * c
+    return dict(
+        question=f"Find the discriminant of the equation ${latex(a*x**2 + b*x + c)} = 0$.",
+        answer=ans,
+        hint=r"For $ax^2+bx+c=0$, the discriminant is $D = b^2 - 4ac$.",
+        solution=f"$D = ({b})^2 - 4({a})({c}) = {ans}$",
+    )
+
+
+def quad_eq_sum_roots():
+    a = random.choice([1, 2, 3, 4])
+    b = random.randint(-9, 9)
+    c = random.randint(-8, 8)
+    ans = Rational(-b, a)
+    return dict(
+        question=f"Find the sum of the roots of ${latex(a*x**2 + b*x + c)} = 0$. "
+                 f"(Type fractions like 3/2.)",
+        answer=ans,
+        hint=r"For $ax^2+bx+c=0$, the sum of the roots is $-\dfrac{b}{a}$.",
+        solution=f"Sum of roots $= -\\dfrac{{{b}}}{{{a}}} = {latex(ans)}$",
+    )
+
+
+def quad_eq_larger_root():
+    a = random.choice([1, 2, 3])
+    r1, r2 = random.sample(range(-8, 9), 2)
+    poly = a * (x - r1) * (x - r2)
+    expanded = poly.expand()
+    return dict(
+        question=f"Find the larger root of ${latex(expanded)} = 0$.",
+        answer=max(r1, r2),
+        hint="Try to factorise, or use the quadratic formula "
+             r"$x = \dfrac{-b \pm \sqrt{b^2-4ac}}{2a}$.",
+        solution=f"The equation factorises as ${latex(poly)} = 0$, so the roots are "
+                 f"${r1}$ and ${r2}$. The larger root is ${max(r1, r2)}$.",
+    )
+
+
 TOPICS = {
     "Arithmetic Progression (AP)": [ap_nth_term, ap_sum, ap_find_n],
     "Geometric Progression (GP)": [gp_nth_term, gp_sum_finite, gp_sum_infinite],
     "Quadratic Sequences": [quad_next_term, quad_nth_term],
+    "Quadratic Equations": [quad_eq_discriminant, quad_eq_sum_roots, quad_eq_larger_root],
 }
 
 
@@ -180,9 +224,11 @@ TOPICS = {
 # ---------------------------------------------------------------
 st.set_page_config(page_title="Math Practice", page_icon="🧮")
 st.title("🧮 Math Practice")
-st.caption("AP, GP and Quadratic Sequences. Every answer is checked by computer.")
+st.caption("AP, GP, Quadratic Sequences and Quadratic Equations. "
+           "Every answer is checked by computer.")
 
 topic = st.sidebar.selectbox("Choose a topic", list(TOPICS.keys()))
+total = st.sidebar.number_input("Questions per round", min_value=5, max_value=50, value=10, step=5)
 name = st.sidebar.text_input("Your name (optional)")
 
 
@@ -190,25 +236,43 @@ def new_problem():
     maker = random.choice(TOPICS[topic])
     st.session_state.problem = maker()
     st.session_state.pid = st.session_state.get("pid", 0) + 1
+    st.session_state.qnum = st.session_state.get("qnum", 0) + 1
     st.session_state.tries = 0
     st.session_state.solved = False
     st.session_state.show_solution = False
 
 
-if "score" not in st.session_state:
+def start_round():
     st.session_state.score = 0
     st.session_state.answered = 0
-if "problem" not in st.session_state or st.session_state.get("topic") != topic:
-    st.session_state.topic = topic
+    st.session_state.qnum = 0
+    st.session_state.finished = False
     new_problem()
 
-problem = st.session_state.problem
+
+if "problem" not in st.session_state or st.session_state.get("topic") != topic:
+    st.session_state.topic = topic
+    start_round()          # changing topic starts a fresh round
 
 st.sidebar.metric("First-try score", f"{st.session_state.score} / {st.session_state.answered}")
 if name:
     st.sidebar.write(f"Good luck, {name}!")
 
+# ----- end of round screen -----
+if st.session_state.finished:
+    st.subheader("Round complete! 🎉")
+    st.write(f"You got **{st.session_state.score} out of {total}** right on the first try.")
+    if name:
+        st.write(f"Well done, {name}!")
+    if st.button("Start a new round"):
+        start_round()
+        st.rerun()
+    st.stop()
+
+problem = st.session_state.problem
+
 st.subheader(topic)
+st.caption(f"Question {st.session_state.qnum} of {total}")
 st.markdown(problem["question"])
 
 with st.form(f"form_{st.session_state.pid}"):
@@ -240,6 +304,10 @@ if st.button("Show solution"):
 if st.session_state.show_solution:
     st.info(problem["solution"])
 
-if st.button("Next question ➡️"):
-    new_problem()
+label = "Finish round ✅" if st.session_state.qnum >= total else "Next question ➡️"
+if st.button(label):
+    if st.session_state.qnum >= total:
+        st.session_state.finished = True
+    else:
+        new_problem()
     st.rerun()
