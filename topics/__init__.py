@@ -6,6 +6,7 @@ The list of topics. To add a topic:
 import random
 
 from topics.arithmetic import AP_TYPES
+from topics.binomial import BIN_TYPES
 from topics.geometric import GP_TYPES
 from topics.quad_equations import QE_TYPES
 from topics.quad_sequences import QS_TYPES
@@ -16,6 +17,7 @@ TOPICS = {
     "Geometric Progression (GP)": GP_TYPES,
     "Quadratic Sequences": QS_TYPES,
     "Quadratic Equations": QE_TYPES,
+    "Binomial Theorem (JEE)": BIN_TYPES,
     "Mixed Revision (all topics)": list(dict.fromkeys(
         AP_TYPES + GP_TYPES + QS_TYPES + QE_TYPES + [chain_roots_series_area])),
 }
