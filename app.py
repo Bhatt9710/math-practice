@@ -88,7 +88,7 @@ if "user" not in st.session_state:
     tab1, tab2 = st.tabs(["Login", "Sign up"])
 
     with tab1:
-        l_id = st.text_input("Email or phone number", key="l_id")
+        l_id = st.text_input("Email address", key="l_id")
         l_pwd = st.text_input("Password", type="password", key="l_pwd")
         if st.button("Login"):
             u, err = auth.login(l_id, l_pwd)
