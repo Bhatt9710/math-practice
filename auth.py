@@ -277,17 +277,15 @@ def create_google_user(name, phone, email):
 
 
 def login(identifier, password):
-    """Log in with email OR phone number."""
-    ident = (identifier or "").strip()
+    """Log in with the email address (the phone number is kept on the account but is not used to log in)."""
+    ident = clean_email(identifier)
+    if not EMAIL_RE.match(ident):
+        return None, "Please log in with your email address."
     with engine().connect() as c:
-        if "@" in ident:
-            row = c.execute(text("SELECT phone,name,password_hash,is_blocked FROM users "
-                                 "WHERE lower(email)=:e"), {"e": ident.lower()}).fetchone()
-        else:
-            row = c.execute(text("SELECT phone,name,password_hash,is_blocked FROM users "
-                                 "WHERE phone=:p"), {"p": ident}).fetchone()
-    if not row or not bcrypt.checkpw(password.encode(), row.password_hash.encode()):
-        return None, "Wrong email/phone number or password."
+        row = c.execute(text("SELECT phone,name,password_hash,is_blocked FROM users "
+                             "WHERE lower(email)=:e"), {"e": ident}).fetchone()
+    if not row or not bcrypt.checkpw((password or "").encode(), row.password_hash.encode()):
+        return None, "Wrong email address or password."
     if row.is_blocked:
         return None, "Your account has been blocked. Contact the admin."
     return {"phone": row.phone, "name": row.name}, None
