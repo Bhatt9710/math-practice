@@ -33,15 +33,56 @@ if "user" in st.session_state and auth.is_blocked(st.session_state.user["phone"]
     del st.session_state["user"]
     st.error("Your account has been blocked.")
 
+# "Continue with Google" is switched on only when an [auth] section exists in Secrets.
+google_on = "auth" in st.secrets
+google_logged_in = google_on and getattr(st.user, "is_logged_in", False)
+
 if "user" not in st.session_state:
     st.title("🧮 Math Practice Master")
+
+    # ----- the student came back from Google -----
+    if google_logged_in:
+        g_email = (getattr(st.user, "email", "") or "").strip().lower()
+        g_name = (getattr(st.user, "name", "") or "").strip() or g_email.split("@")[0]
+        if not g_email or getattr(st.user, "email_verified", True) is False:
+            st.error("Google did not confirm your email address, so we cannot sign you in.")
+            st.button("Back", on_click=st.logout)
+            st.stop()
+        found = auth.find_user_by_email(g_email)
+        if found is not None:
+            if found.is_blocked:
+                st.error("Your account has been blocked. Contact the admin.")
+                st.button("Back", on_click=st.logout)
+                st.stop()
+            st.session_state.user = {"phone": found.phone, "name": found.name}
+            st.rerun()
+        # first time with Google: one short step to finish the account
+        st.success(f"Signed in with Google as {g_email}")
+        st.write("One last step: please confirm your name and add your phone number.")
+        gf_name = st.text_input("Your name", value=g_name, key="gf_name")
+        gf_phone = st.text_input("Phone number", key="gf_phone")
+        if st.button("Finish sign up"):
+            err = auth.create_google_user(gf_name, gf_phone, g_email)
+            if err:
+                st.error(err)
+            else:
+                f = auth.find_user_by_email(g_email)
+                st.session_state.user = {"phone": f.phone, "name": f.name}
+                st.rerun()
+        st.button("Cancel", on_click=st.logout)
+        st.stop()
+
+    # ----- the normal screen -----
+    if google_on:
+        st.button("🔵 Continue with Google", on_click=st.login, type="primary")
+        st.caption("New or returning, one click. Or use your email / phone below.")
     tab1, tab2 = st.tabs(["Login", "Sign up"])
 
     with tab1:
-        l_phone = st.text_input("Phone number", key="l_phone")
+        l_id = st.text_input("Email or phone number", key="l_id")
         l_pwd = st.text_input("Password", type="password", key="l_pwd")
         if st.button("Login"):
-            u, err = auth.login(l_phone, l_pwd)
+            u, err = auth.login(l_id, l_pwd)
             if err:
                 st.error(err)
             else:
@@ -49,15 +90,55 @@ if "user" not in st.session_state:
                 st.rerun()
 
     with tab2:
-        r_name = st.text_input("Your name", key="r_name")
-        r_phone = st.text_input("Phone number", key="r_phone")
-        r_pwd = st.text_input("Set a password", type="password", key="r_pwd")
-        if st.button("Create account"):
-            err = auth.register(r_name, r_phone, r_pwd)
-            if err:
-                st.error(err)
-            else:
-                st.success("Account created! Please log in.")
+        # Sign up has two steps: 1) fill the form and get a code by email, 2) type the code.
+        if st.session_state.get("su_done"):
+            st.success("Account created! Please go to the Login tab.")
+        step = st.session_state.get("su_step", 1)
+
+        if step == 1 or "su" not in st.session_state:
+            r_name = st.text_input("Your name", key="r_name")
+            r_phone = st.text_input("Phone number", key="r_phone")
+            r_email = st.text_input("Email address", key="r_email")
+            r_pwd = st.text_input("Set a password", type="password", key="r_pwd")
+            if st.button("Send verification code"):
+                err = auth.check_signup_details(r_name, r_phone, r_email, r_pwd)
+                if not err:
+                    err = auth.send_otp(r_email)
+                if err:
+                    st.error(err)
+                else:
+                    st.session_state.su = dict(name=r_name, phone=r_phone,
+                                               email=r_email, pwd=r_pwd)
+                    st.session_state.su_step = 2
+                    st.session_state.su_done = False
+                    st.rerun()
+        else:
+            d = st.session_state.su
+            st.info(f"We sent a 6-digit code to **{auth.clean_email(d['email'])}**. "
+                    f"It works for {auth.OTP_MINUTES} minutes. Please check the spam folder too.")
+            code = st.text_input("Enter the 6-digit code", key="r_code", max_chars=6)
+            b1, b2, b3 = st.columns(3)
+            if b1.button("Verify and create account"):
+                err = auth.verify_otp(d["email"], code)
+                if not err:
+                    err = auth.register(d["name"], d["phone"], d["email"], d["pwd"])
+                if err:
+                    st.error(err)
+                else:
+                    st.session_state.pop("su", None)
+                    st.session_state.su_step = 1
+                    st.session_state.su_done = True
+                    st.rerun()
+            if b2.button("Send a new code"):
+                err = auth.send_otp(d["email"])
+                if err:
+                    st.error(err)
+                else:
+                    st.success("A new code has been sent.")
+            if b3.button("Change details"):
+                st.session_state.pop("su", None)
+                st.session_state.su_step = 1
+                st.rerun()
     st.stop()   # nothing below runs until the user is logged in
 
 # ---------- Logged in ----------
@@ -65,14 +146,17 @@ user = st.session_state.user
 st.sidebar.write(f"👋 Hi, {user['name']}")
 if st.sidebar.button("Logout"):
     del st.session_state["user"]
-    st.rerun()
+    if google_logged_in:
+        st.logout()          # also clears the Google sign-in and starts a fresh session
+    else:
+        st.rerun()
 
 # ---------- Admin panel (only for you) ----------
 if user["phone"] == st.secrets["ADMIN_PHONE"]:
     with st.expander("🔧 Admin panel"):
         for u in auth.list_users():
             c1, c2, c3 = st.columns([3, 2, 2])
-            c1.write(f"{u.name} ({u.phone})")
+            c1.write(f"{u.name} ({u.phone})" + (f" · {u.email}" if u.email else ""))
             c2.write("🚫 Blocked" if u.is_blocked else "✅ Active")
             label = "Unblock" if u.is_blocked else "Block"
             if c3.button(label, key=f"b_{u.phone}"):
