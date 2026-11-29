@@ -54,7 +54,10 @@ if "user" not in st.session_state:
         r_pwd = st.text_input("Set a password", type="password", key="r_pwd")
         if st.button("Create account"):
             err = auth.register(r_name, r_phone, r_pwd)
-            st.error(err) if err else st.success("Account created! Please log in.")
+            if err:
+                st.error(err)
+            else:
+                st.success("Account created! Please log in.")
     st.stop()   # nothing below runs until the user is logged in
 
 # ---------- Logged in ----------
