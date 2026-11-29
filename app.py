@@ -3,7 +3,7 @@ Math Practice App: the web page.
 Run with:  streamlit run app.py
 
 Where things live:
-  auth.py             sign up, login, blocking
+  auth.py             sign up, login, blocking, forgot password
   checker.py          reads and checks the student's answer
   helpers.py          small shared tools
   topics/             one file per topic (questions, hints, solutions)
@@ -39,6 +39,15 @@ google_logged_in = google_on and getattr(st.user, "is_logged_in", False)
 
 if "user" not in st.session_state:
     st.title("🧮 Math Practice Master")
+
+    # ----- the student clicked the reset link from the email -----
+    reset_token = st.query_params.get("reset")
+    if reset_token:
+        done_user = auth.reset_page_ui(reset_token)
+        if done_user:                      # new password saved: log the student in
+            st.session_state.user = done_user
+            st.rerun()
+        st.stop()
 
     # ----- the student came back from Google -----
     if google_logged_in:
@@ -88,6 +97,7 @@ if "user" not in st.session_state:
             else:
                 st.session_state.user = u
                 st.rerun()
+        auth.forgot_password_ui()          # "Forgot password?" box: emails a reset link
 
     with tab2:
         # Sign up has two steps: 1) fill the form and get a code by email, 2) type the code.
