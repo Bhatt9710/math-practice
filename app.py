@@ -13,20 +13,6 @@ Where things live:
   topics/                existing topic modules & problem generators
 """
 
-from curriculum_manager import (
-    add_course,
-    add_problem_to_subtopic,
-    add_subtopic,
-    add_topic,
-    build_next_problem,
-    collect_subtopic_problems,
-    delete_course,
-    delete_topic,
-    edit_topic,
-    list_courses,
-    load_course,
-    rename_course,
-)
 from __future__ import annotations
 
 import inspect
@@ -45,6 +31,7 @@ from curriculum_manager import (
     add_problem_to_subtopic,
     add_subtopic,
     add_topic,
+    build_next_problem,
     collect_subtopic_problems,
     delete_course,
     delete_topic,
@@ -348,7 +335,7 @@ if app_mode == "Practice":
         selected_cid = None
         st.session_state.nav_course_id = None
 
-    # Step 1: Show all 11 (or current) classes/courses on the main screen
+    # Step 1: Show all classes/courses on the main screen
     if not selected_cid:
         st.subheader("Select a Class or Course")
         st.caption("Choose a class or math course to view its topics and subtopics.")
@@ -415,7 +402,7 @@ if app_mode == "Practice":
         selected_sid = None
         st.session_state.nav_subtopic_id = None
 
-    # Step 3: Select Subtopic (Part 1, Part 2, etc.)
+    # Step 3: Select Subtopic (Part 1, etc.)
     if not selected_sid:
         st.subheader(f"{topic_data['title']} — Select a Subtopic")
         if not subtopics_list:
@@ -507,7 +494,16 @@ if app_mode == "Practice":
             st.session_state.show_solution = False
             st.rerun()
     with nav_c2:
-        if st.button("Next Problem ➡️", disabled=(idx >= len(deck) - 1)):
+        if st.button("Next Problem ➡️"):
+            if idx + 1 >= len(deck):
+                extra_q = build_next_problem(
+                    subtopic_data,
+                    topic_title=topic_data.get("title", "Topic"),
+                    subtopic_title=subtopic_data.get("title", "Subtopic"),
+                    generator_fn=_get_generator_fn(topic_data.get("generator_key")),
+                    vary_problems=True,
+                )
+                st.session_state.problem_deck.append(extra_q)
             st.session_state.problem_idx = idx + 1
             st.session_state.tries = 0
             st.session_state.hints_shown = 0
@@ -670,7 +666,7 @@ elif app_mode == "Manage Curriculum" and is_admin:
 
             st.markdown("#### Add a New Chapter / Topic")
             t_title_new = st.text_input("Topic / Chapter Title", key="mgr_new_ttitle")
-            t_sub_new = st.text_input("First Subtopic Title", value="Part 1: Core Practice", key="mgr_new_tsub")
+            t_sub_new = st.text_input("First Subtopic Title", value="Part 1", key="mgr_new_tsub")
             gen_choices = ["(None - use subtopic problems)"] + sorted(list(TOPICS.keys())) if isinstance(TOPICS, dict) else ["(None - use subtopic problems)"]
             t_gen_new = st.selectbox("Optional Existing Topic Generator", gen_choices, key="mgr_new_tgen")
             if st.button("Add Topic", key="mgr_add_t_btn"):
@@ -698,7 +694,7 @@ elif app_mode == "Manage Curriculum" and is_admin:
                         if ok:
                             st.rerun()
 
-                    new_sub_title = st.text_input("Add Subtopic (e.g., Part 2: Advanced)", key="mgr_add_sub_title")
+                    new_sub_title = st.text_input("Add Subtopic (e.g., Part 1)", key="mgr_add_sub_title")
                     if st.button("Add Subtopic to Topic", key="mgr_add_sub_btn"):
                         ok, msg = add_subtopic(c_data["id"], target_t["id"], new_sub_title)
                         (st.success if ok else st.error)(msg)
