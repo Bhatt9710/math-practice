@@ -387,14 +387,18 @@ def _call_generator_varied(generator_fn: Any) -> Optional[Dict[str, Any]]:
 
 
 def vary_problem_item(problem: Dict[str, Any], rng: Optional[random.Random] = None) -> Dict[str, Any]:
-    """Return a problem either as-is or with varied numbers, rates, bases, and exponents."""
+    """Return a problem either as-is or with varied numbers, rates, bases, and exponents.
+
+    Multiple-choice problems (anything with an "options" list) are always returned
+    unchanged, so their answer, hints and solution stay consistent with the question.
+    A problem can also opt out explicitly with  "variate": false.
+    """
     r = rng or random.Random()
     p = copy.deepcopy(problem)
-    if p.get("options"):
+    if p.get("options") or p.get("variate") is False:
         return p
 
     q = str(p.get("question", ""))
-    ans_raw = str(p.get("answer", "")).strip()
 
     # 1. Binomial coefficient of x^r in (a + bx)^n
     m_binom_coeff = re.search(
@@ -471,4 +475,87 @@ def vary_problem_item(problem: Dict[str, Any], rng: Optional[random.Random] = No
             "question": f"Find the {k_val}{suf} term of the GP: ${', '.join(str(x) for x in terms)}, \\dots$",
             "answer": str(nth_val),
             "hints": [f"Use $a_n = a \\cdot r^{{n-1}}$ with $a = {a_val}$, $r = {r_val}$, and $n = {k_val}$."],
-            "solution
+            "solution": f"$a_{{{k_val}}} = {a_val} \\cdot {r_val}^{{{k_val - 1}}} = {nth_val}$.",
+        }
+
+    return p
+
+
+def _normalize_problem(
+    problem: Dict[str, Any], topic_title: str = "", subtopic_title: str = ""
+) -> Dict[str, Any]:
+    """Make every problem dict have the same keys, and tag it for worksheets."""
+    p = copy.deepcopy(problem)
+    hints = p.get("hints")
+    if not hints and p.get("hint"):
+        hints = [p["hint"]]
+    p["hints"] = [str(h) for h in (hints or [])]
+    p["question"] = str(p.get("question", ""))
+    p["answer"] = str(p.get("answer", ""))
+    p.setdefault("solution", f"Answer: {p['answer']}")
+    p["_topic_title"] = topic_title
+    p["_subtopic_title"] = subtopic_title
+    return p
+
+
+def collect_subtopic_problems(
+    subtopic_data: Dict[str, Any],
+    topic_title: str = "Topic",
+    subtopic_title: str = "Subtopic",
+    generator_key: Optional[str] = None,
+    generator_fn: Any = None,
+    extra_generated: int = 0,
+    vary_problems: bool = True,
+    rng: Optional[random.Random] = None,
+) -> List[Dict[str, Any]]:
+    """Build the practice deck for one subtopic: saved problems, then generated extras."""
+    r = rng or random.Random()
+    deck: List[Dict[str, Any]] = []
+    for raw in (subtopic_data.get("problems") or []):
+        if not isinstance(raw, dict) or not raw.get("question"):
+            continue
+        item = vary_problem_item(raw, r) if vary_problems else copy.deepcopy(raw)
+        deck.append(_normalize_problem(item, topic_title, subtopic_title))
+
+    wanted = extra_generated if deck else max(extra_generated, 5)
+    if callable(generator_fn):
+        for _ in range(wanted):
+            gen = _call_generator_varied(generator_fn)
+            if gen:
+                deck.append(_normalize_problem(gen, topic_title, subtopic_title))
+    return deck
+
+
+def build_next_problem(
+    subtopic_data: Dict[str, Any],
+    topic_title: str = "Topic",
+    subtopic_title: str = "Subtopic",
+    generator_fn: Any = None,
+    vary_problems: bool = True,
+    rng: Optional[random.Random] = None,
+) -> Dict[str, Any]:
+    """Return ONE more problem when the student clicks Next past the end of the deck."""
+    r = rng or random.Random()
+    gen = _call_generator_varied(generator_fn) if callable(generator_fn) else None
+    if gen:
+        return _normalize_problem(gen, topic_title, subtopic_title)
+
+    bank = [
+        p for p in (subtopic_data.get("problems") or [])
+        if isinstance(p, dict) and p.get("question")
+    ]
+    if bank:
+        pick = r.choice(bank)
+        item = vary_problem_item(pick, r) if vary_problems else copy.deepcopy(pick)
+        return _normalize_problem(item, topic_title, subtopic_title)
+
+    return _normalize_problem(
+        {
+            "question": "No more problems are available in this subtopic yet.",
+            "answer": "",
+            "hints": [],
+            "solution": "Ask your teacher to add more problems.",
+        },
+        topic_title,
+        subtopic_title,
+    )
