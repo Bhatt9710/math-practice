@@ -15,6 +15,8 @@ DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 COURSES_DIR = os.path.join(DATA_DIR, "courses")
 REGISTRY_PATH = os.path.join(DATA_DIR, "curriculum.json")
 
+_SHEET_SESSIONS: Dict[str, Any] = {}
+
 
 def _slugify(value: str) -> str:
     cleaned = re.sub(r"[^a-zA-Z0-9]+", "_", (value or "").strip().lower()).strip("_")
@@ -498,6 +500,60 @@ def _normalize_problem(
     return p
 
 
+def _load_sheet_1_session_cls():
+    try:
+        from generators.cambridge_a_level_ps1.measures_of_variation.sheet_1 import SheetSession
+        return SheetSession
+    except Exception:
+        return None
+
+
+def _item_to_problem_dict(
+    item: Any, topic_title: str = "", subtopic_title: str = "", progress_label: Optional[str] = None
+) -> Dict[str, Any]:
+    raw = item.to_dict() if hasattr(item, "to_dict") else dict(item)
+    steps = raw.get("solution_steps") or []
+    return _normalize_problem(
+        {
+            "id": raw.get("id"),
+            "number": raw.get("number"),
+            "type": raw.get("type", "short_answer"),
+            "question": raw.get("prompt", ""),
+            "answer": raw.get("answer", ""),
+            "hints": list(raw.get("hints") or []),
+            "solution": "\n".join(f"{i}. {s}" for i, s in enumerate(steps, start=1)),
+            "is_variation": raw.get("is_variation", False),
+            "base_number": raw.get("base_number"),
+            "_progress_label": progress_label,
+        },
+        topic_title=topic_title,
+        subtopic_title=subtopic_title,
+    )
+
+
+def get_sheet_session(
+    course_id: Optional[str],
+    topic_id: Optional[str],
+    subtopic_id: Optional[str],
+    session_key: str = "default",
+    reset: bool = False,
+):
+    """Return a SheetSession for supported generator sheets, or None if not applicable."""
+    if (
+        course_id == "cambridge_a_level_ps1"
+        and topic_id == "measures_of_variation"
+        and subtopic_id == "sheet_1"
+    ):
+        cls = _load_sheet_1_session_cls()
+        if cls is None:
+            return None
+        full_key = f"{course_id}:{topic_id}:{subtopic_id}:{session_key}"
+        if reset or full_key not in _SHEET_SESSIONS:
+            _SHEET_SESSIONS[full_key] = cls()
+        return _SHEET_SESSIONS[full_key]
+    return None
+
+
 def collect_subtopic_problems(
     subtopic_data: Dict[str, Any],
     topic_title: str = "Topic",
@@ -507,8 +563,23 @@ def collect_subtopic_problems(
     extra_generated: int = 0,
     vary_problems: bool = True,
     rng: Optional[random.Random] = None,
+    course_id: Optional[str] = None,
+    topic_id: Optional[str] = None,
+    session_key: str = "default",
 ) -> List[Dict[str, Any]]:
     """Build the practice deck for one subtopic: saved problems, then generated extras."""
+    sub_id = (subtopic_data or {}).get("id")
+    sheet_sess = get_sheet_session(course_id, topic_id, sub_id, session_key=session_key, reset=True)
+    if sheet_sess is not None:
+        return [
+            _item_to_problem_dict(
+                sheet_sess.current,
+                topic_title=topic_title,
+                subtopic_title=subtopic_title,
+                progress_label=sheet_sess.progress_label,
+            )
+        ]
+
     r = rng or random.Random()
     deck: List[Dict[str, Any]] = []
     for raw in (subtopic_data.get("problems") or []):
@@ -533,8 +604,22 @@ def build_next_problem(
     generator_fn: Any = None,
     vary_problems: bool = True,
     rng: Optional[random.Random] = None,
+    course_id: Optional[str] = None,
+    topic_id: Optional[str] = None,
+    session_key: str = "default",
 ) -> Dict[str, Any]:
     """Return ONE more problem when the student clicks Next past the end of the deck."""
+    sub_id = (subtopic_data or {}).get("id")
+    sheet_sess = get_sheet_session(course_id, topic_id, sub_id, session_key=session_key, reset=False)
+    if sheet_sess is not None:
+        nxt = sheet_sess.next_problem()
+        return _item_to_problem_dict(
+            nxt,
+            topic_title=topic_title,
+            subtopic_title=subtopic_title,
+            progress_label=sheet_sess.progress_label,
+        )
+
     r = rng or random.Random()
     gen = _call_generator_varied(generator_fn) if callable(generator_fn) else None
     if gen:
