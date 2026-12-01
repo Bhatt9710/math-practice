@@ -1,18 +1,91 @@
 {
   "id": "cambridge_a_level_ps1",
   "name": "Cambridge A Level Probability and Statistics 1",
-  "category": "Cambridge A Level",
+  "category": "A Level",
   "topics": [
     {
       "id": "representation_of_data",
-      "title": "Representation of Data",
+      "title": "Representation of data",
       "subtopics": [
         {
-          "id": "stem_and_leaf_box_plots",
+          "id": "stem_and_leaf_and_box_plots",
           "title": "Stem-and-Leaf Diagrams & Box-and-Whisker Plots",
           "problems": [
             {
               "id": "ps1_rod_01",
+              "type": "short_answer",
+              "prompt": "In a stem-and-leaf diagram, the key states '3 | 4 = 34 cm'. What value is represented by '5 | 9'?",
+              "hints": [
+                "The stem represents the tens digit and the leaf represents the units digit.",
+                "Combine stem 5 with leaf 9 using the same unit as the key."
+              ],
+              "solution_steps": [
+                "From the key '3 | 4 = 34 cm', the stem is the tens digit and the leaf is the units digit.",
+                "Therefore, '5 | 9' represents 59 cm."
+              ],
+              "answer": "59"
+            }
+          ]
+        },
+        {
+          "id": "histograms_and_cumulative_frequency",
+          "title": "Histograms & Cumulative Frequency",
+          "problems": [
+            {
+              "id": "ps1_rod_02",
+              "type": "short_answer",
+              "prompt": "In a histogram, a class interval of width 10 cm has a frequency of 35. If another class interval of width 25 cm has the same frequency density, what is its frequency?",
+              "hints": [
+                "Frequency density = Frequency / Class width.",
+                "Set the frequency density of the second interval equal to 35 / 10."
+              ],
+              "solution_steps": [
+                "Frequency density of the first interval = 35 / 10 = 3.5.",
+                "For the second interval of width 25 cm: Frequency = 3.5 * 25 = 87.5."
+              ],
+              "answer": "87.5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "measures_of_central_tendency",
+      "title": "Measures of central tendency",
+      "subtopics": [
+        {
+          "id": "mean_median_and_mode",
+          "title": "Mean, Median & Mode",
+          "problems": [
+            {
+              "id": "ps1_mct_01",
+              "type": "short_answer",
+              "prompt": "The mean of 8 numbers is 14.5. When a 9th number is added, the new mean becomes 15. Find the 9th number.",
+              "hints": [
+                "Total sum = Mean * Number of values.",
+                "Find the sum of the first 8 numbers and subtract it from the sum of all 9 numbers."
+              ],
+              "solution_steps": [
+                "Sum of first 8 numbers = 8 * 14.5 = 116.",
+                "Sum of all 9 numbers = 9 * 15 = 135.",
+                "9th number = 135 - 116 = 19."
+              ],
+              "answer": "19"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "measures_of_variation",
+      "title": "Measures of variation",
+      "subtopics": [
+        {
+          "id": "range_and_iqr",
+          "title": "Range & Interquartile Range (IQR)",
+          "problems": [
+            {
+              "id": "ps1_mov_01",
               "type": "short_answer",
               "prompt": "A dataset of 11 test scores arranged in ascending order is: 12, 15, 18, 21, 24, 27, 30, 33, 35, 40, 46. Find the interquartile range (IQR).",
               "hints": [
@@ -29,22 +102,48 @@
           ]
         },
         {
-          "id": "histograms_cumulative_frequency",
-          "title": "Histograms & Cumulative Frequency",
+          "id": "variance_and_standard_deviation",
+          "title": "Variance & Standard Deviation",
           "problems": [
             {
-              "id": "ps1_rod_02",
+              "id": "ps1_mov_02",
               "type": "short_answer",
-              "prompt": "In a histogram, a class interval of width 10 cm has a frequency of 35. If a class interval of width 25 cm has the same frequency density, what is its frequency?",
+              "prompt": "For a dataset of n = 5 values, Σx = 30 and Σx^2 = 200. Find the variance of the dataset.",
               "hints": [
-                "Frequency density = Frequency / Class width.",
-                "Set the frequency density of the second interval equal to 35 / 10."
+                "First find the mean x̄ = Σx / n.",
+                "Use Variance = (Σx^2 / n) - (x̄)^2."
               ],
               "solution_steps": [
-                "Frequency density of first interval = 35 / 10 = 3.5.",
-                "For the second interval of width 25: Frequency = 3.5 * 25 = 87.5."
+                "Mean x̄ = 30 / 5 = 6.",
+                "Variance = (200 / 5) - 6^2 = 40 - 36 = 4."
               ],
-              "answer": "87.5"
+              "answer": "4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "probability",
+      "title": "Probability",
+      "subtopics": [
+        {
+          "id": "conditional_and_independent_events",
+          "title": "Conditional & Independent Events",
+          "problems": [
+            {
+              "id": "ps1_prob_01",
+              "type": "short_answer",
+              "prompt": "Events A and B are independent with P(A) = 0.4 and P(B) = 0.5. Find P(A ∪ B).",
+              "hints": [
+                "For independent events, P(A ∩ B) = P(A) * P(B).",
+                "Use the addition rule: P(A ∪ B) = P(A) + P(B) - P(A ∩ B)."
+              ],
+              "solution_steps": [
+                "P(A ∩ B) = 0.4 * 0.5 = 0.2.",
+                "P(A ∪ B) = 0.4 + 0.5 - 0.2 = 0.7."
+              ],
+              "answer": "0.7"
             }
           ]
         }
@@ -52,7 +151,7 @@
     },
     {
       "id": "permutations_and_combinations",
-      "title": "Permutations and Combinations",
+      "title": "Permutations and combinations",
       "subtopics": [
         {
           "id": "arrangements_with_restrictions",
@@ -61,10 +160,10 @@
             {
               "id": "ps1_pc_01",
               "type": "short_answer",
-              "prompt": "How many different 5-letter arrangements can be made using all the letters of the word PENCIL?",
+              "prompt": "How many different 5-letter arrangements can be made using the letters of the word PENCIL?",
               "hints": [
                 "All 6 letters in PENCIL are distinct.",
-                "You are choosing 5 letters in a specific order: use 6P5."
+                "You are arranging 5 letters in order: use 6P5."
               ],
               "solution_steps": [
                 "Number of distinct letters = 6.",
@@ -98,46 +197,20 @@
       ]
     },
     {
-      "id": "probability",
-      "title": "Probability",
+      "id": "probability_distributions",
+      "title": "Probability distributions",
       "subtopics": [
         {
-          "id": "conditional_and_independent_events",
-          "title": "Conditional & Independent Events",
+          "id": "discrete_random_variables_and_expectation",
+          "title": "Discrete Random Variables, E(X) & Var(X)",
           "problems": [
             {
-              "id": "ps1_prob_01",
-              "type": "short_answer",
-              "prompt": "Events A and B are independent with P(A) = 0.4 and P(B) = 0.5. Find P(A ∪ B).",
-              "hints": [
-                "For independent events, P(A ∩ B) = P(A) * P(B).",
-                "Use the addition rule: P(A ∪ B) = P(A) + P(B) - P(A ∩ B)."
-              ],
-              "solution_steps": [
-                "P(A ∩ B) = 0.4 * 0.5 = 0.2.",
-                "P(A ∪ B) = 0.4 + 0.5 - 0.2 = 0.7."
-              ],
-              "answer": "0.7"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "discrete_random_variables",
-      "title": "Discrete Random Variables",
-      "subtopics": [
-        {
-          "id": "expectation_and_variance",
-          "title": "Expectation E(X) & Variance Var(X)",
-          "problems": [
-            {
-              "id": "ps1_drv_01",
+              "id": "ps1_pd_01",
               "type": "short_answer",
               "prompt": "A discrete random variable X has probability distribution: P(X = 1) = 0.2, P(X = 2) = 0.5, P(X = 3) = 0.3. Find E(X).",
               "hints": [
                 "Multiply each value of X by its corresponding probability.",
-                "Sum the products: Σ x * P(X = x)."
+                "Sum the products: E(X) = Σ x * P(X = x)."
               ],
               "solution_steps": [
                 "E(X) = (1 * 0.2) + (2 * 0.5) + (3 * 0.3)",
@@ -150,8 +223,54 @@
       ]
     },
     {
-      "id": "normal_distribution",
-      "title": "The Normal Distribution",
+      "id": "the_binomial_and_geometric_distributions",
+      "title": "The binomial and geometric distributions",
+      "subtopics": [
+        {
+          "id": "binomial_distribution",
+          "title": "The Binomial Distribution B(n, p)",
+          "problems": [
+            {
+              "id": "ps1_bg_01",
+              "type": "short_answer",
+              "prompt": "A random variable X follows a binomial distribution X ~ B(12, 0.25). Find the mean E(X) and variance Var(X) — enter Var(X).",
+              "hints": [
+                "For X ~ B(n, p), E(X) = n * p.",
+                "Var(X) = n * p * (1 - p)."
+              ],
+              "solution_steps": [
+                "E(X) = 12 * 0.25 = 3.",
+                "Var(X) = 12 * 0.25 * 0.75 = 2.25."
+              ],
+              "answer": "2.25"
+            }
+          ]
+        },
+        {
+          "id": "geometric_distribution",
+          "title": "The Geometric Distribution Geo(p)",
+          "problems": [
+            {
+              "id": "ps1_bg_02",
+              "type": "short_answer",
+              "prompt": "A fair six-sided die is rolled repeatedly until a 6 appears. Find the probability that the first 6 occurs on the 3rd roll (give your answer as a fraction).",
+              "hints": [
+                "This follows a geometric distribution Geo(1/6).",
+                "For the first success on trial k, P(X = k) = (1 - p)^(k - 1) * p."
+              ],
+              "solution_steps": [
+                "Probability of rolling a 6 is p = 1/6; probability of not rolling a 6 is 5/6.",
+                "P(X = 3) = (5/6)^2 * (1/6) = 25/216."
+              ],
+              "answer": "25/216"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_normal_distribution",
+      "title": "The normal distribution",
       "subtopics": [
         {
           "id": "standardizing_and_z_scores",
