@@ -1,0 +1,42 @@
+{
+  "id": "iit_jee",
+  "name": "IIT JEE",
+  "category": "Competitive",
+  "topics": [
+    {
+      "id": "binomial_theorem_jee",
+      "title": "Binomial Theorem (JEE)",
+      "generator_key": "Binomial Theorem (JEE)",
+      "subtopics": [
+        {
+          "id": "part_1",
+          "title": "Part 1: General Term & Binomial Coefficients",
+          "problems": [
+            {
+              "question": "Find the coefficient of $x^3$ in $(1 + x)^6$.",
+              "answer": "20",
+              "hints": [
+                "In $(1 + x)^n$, the coefficient of $x^r$ is $\\binom{n}{r}$."
+              ],
+              "solution": "$\\binom{6}{3} = \\frac{6!}{3!3!} = 20$."
+            }
+          ]
+        },
+        {
+          "id": "part_2",
+          "title": "Part 2: Sum of Coefficients & Properties",
+          "problems": [
+            {
+              "question": "Find the sum of all binomial coefficients in the expansion of $(1 + 2x)^4$.",
+              "answer": "81",
+              "hints": [
+                "Set $x = 1$ in $(1 + 2x)^4$."
+              ],
+              "solution": "$(1 + 2(1))^4 = 3^4 = 81$."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
