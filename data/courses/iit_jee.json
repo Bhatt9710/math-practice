@@ -10,7 +10,7 @@
       "subtopics": [
         {
           "id": "part_1",
-          "title": "Part 1: General Term & Binomial Coefficients",
+          "title": "Part 1",
           "problems": [
             {
               "question": "Find the coefficient of $x^3$ in $(1 + x)^6$.",
@@ -19,13 +19,7 @@
                 "In $(1 + x)^n$, the coefficient of $x^r$ is $\\binom{n}{r}$."
               ],
               "solution": "$\\binom{6}{3} = \\frac{6!}{3!3!} = 20$."
-            }
-          ]
-        },
-        {
-          "id": "part_2",
-          "title": "Part 2: Sum of Coefficients & Properties",
-          "problems": [
+            },
             {
               "question": "Find the sum of all binomial coefficients in the expansion of $(1 + 2x)^4$.",
               "answer": "81",
