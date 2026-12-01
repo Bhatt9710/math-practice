@@ -13,6 +13,20 @@ Where things live:
   topics/                existing topic modules & problem generators
 """
 
+from curriculum_manager import (
+    add_course,
+    add_problem_to_subtopic,
+    add_subtopic,
+    add_topic,
+    build_next_problem,
+    collect_subtopic_problems,
+    delete_course,
+    delete_topic,
+    edit_topic,
+    list_courses,
+    load_course,
+    rename_course,
+)
 from __future__ import annotations
 
 import inspect
