@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 import os
+import random
 import re
 import uuid
 from typing import Any, Dict, List, Optional, Tuple
@@ -130,7 +132,7 @@ def add_course(name: str, category: str = "Custom") -> Tuple[bool, str]:
                 "subtopics": [
                     {
                         "id": "part_1",
-                        "title": "Part 1: Basics",
+                        "title": "Part 1",
                         "problems": [
                             {
                                 "question": f"Sample question for {clean_name}: Calculate $8 + 7$.",
@@ -208,7 +210,7 @@ def add_topic(
     course_id: str,
     topic_title: str,
     generator_key: Optional[str] = None,
-    initial_subtopic_title: str = "Part 1: Core Practice",
+    initial_subtopic_title: str = "Part 1",
 ) -> Tuple[bool, str]:
     """Add a new chapter/topic to a specific course."""
     clean_title = (topic_title or "").strip()
@@ -221,7 +223,7 @@ def add_topic(
 
     existing_ids = [t.get("id", "") for t in course_data.get("topics", [])]
     topic_id = _unique_id(clean_title, existing_ids)
-    sub_title = (initial_subtopic_title or "Part 1: Core Practice").strip() or "Part 1"
+    sub_title = (initial_subtopic_title or "Part 1").strip() or "Part 1"
 
     new_topic = {
         "id": topic_id,
@@ -229,14 +231,14 @@ def add_topic(
         "generator_key": generator_key or None,
         "subtopics": [
             {
-                "id": _unique_id(sub_title, []),
+                "id": "part_1",
                 "title": sub_title,
                 "problems": [
                     {
-                        "question": f"Practice item for {clean_title}: Evaluate $6 \times 4$.",
+                        "question": f"Practice item for {clean_title}: Evaluate $6 \\times 4$.",
                         "answer": "24",
                         "hints": ["Multiply $6$ by $4$."],
-                        "solution": "$6 \times 4 = 24$.",
+                        "solution": "$6 \\times 4 = 24$.",
                     }
                 ],
             }
@@ -349,32 +351,129 @@ def add_problem_to_subtopic(
     return False, "Subtopic not found."
 
 
-def collect_subtopic_problems(
-    subtopic: Dict[str, Any],
-    topic_title: str,
-    subtopic_title: str,
-    generator_key: Optional[str] = None,
-    generator_fn: Optional[Any] = None,
-    extra_generated: int = 1,
-) -> List[Dict[str, Any]]:
-    """Collect problems from a subtopic (and optional generator) with metadata."""
-    items: List[Dict[str, Any]] = []
-    for p in subtopic.get("problems", []):
-        p_copy = copy.deepcopy(p)
-        p_copy["_topic_title"] = topic_title
-        p_copy["_subtopic_title"] = subtopic_title
-        items.append(p_copy)
-
-    if callable(generator_fn) and extra_generated > 0:
-        for _ in range(extra_generated):
+def _call_generator_varied(generator_fn: Any) -> Optional[Dict[str, Any]]:
+    """Call a topic generator function whether it takes 0 args or optional seed/variant args."""
+    if not callable(generator_fn):
+        return None
+    for _ in range(3):
+        try:
+            gen_p = generator_fn()
+            if isinstance(gen_p, dict) and "question" in gen_p:
+                return copy.deepcopy(gen_p)
+            if isinstance(gen_p, list) and gen_p:
+                pick = random.choice(gen_p)
+                if isinstance(pick, dict) and "question" in pick:
+                    return copy.deepcopy(pick)
+        except TypeError:
             try:
-                gen_p = generator_fn()
+                gen_p = generator_fn(random.randint(1, 10**6))
                 if isinstance(gen_p, dict) and "question" in gen_p:
-                    gen_p = copy.deepcopy(gen_p)
-                    gen_p["_topic_title"] = topic_title
-                    gen_p["_subtopic_title"] = subtopic_title
-                    items.append(gen_p)
+                    return copy.deepcopy(gen_p)
+                if isinstance(gen_p, list) and gen_p:
+                    pick = random.choice(gen_p)
+                    if isinstance(pick, dict) and "question" in pick:
+                        return copy.deepcopy(pick)
             except Exception:
                 pass
+        except Exception:
+            pass
+    return None
+
+
+def _vary_number_problem(problem: Dict[str, Any], rng: random.Random) -> Optional[Dict[str, Any]]:
+    """Create a mathematically consistent number/base/exponent variation from a problem."""
+    if problem.get("options"):
+        return None
+
+    q = problem.get("question", "")
+
+    # 1. Binomial coefficient of x^r in (a + bx)^n -> vary a, b, n, r with exact answer
+    m_binom_coeff = re.search(
+        r"coefficient of\s+x\^(\d+)\s+in\s+\((\d+)\s*\+\s*(\d*)x\)\^(\d+)", q
+    )
+    if m_binom_coeff:
+        a_val = rng.randint(1, 4)
+        b_str = m_binom_coeff.group(3)
+        b_val = rng.randint(1, 4) if b_str != "" else 1
+        n_val = rng.randint(5, 9)
+        r_val = rng.randint(1, n_val - 1)
+        coeff = math.comb(n_val, r_val) * (a_val ** (n_val - r_val)) * (b_val ** r_val)
+        b_disp = "" if b_val == 1 and b_str == "" else (str(b_val) if b_val != 1 else "")
+        return {
+            "question": f"Find the coefficient of $x^{r_val}$ in $({a_val} + {b_disp}x)^{n_val}$.",
+            "answer": str(coeff),
+            "hints": [
+                f"In $(a + bx)^n$, the general term is $\\binom{{n}}{{r}} a^{{n-r}} b^r x^r$ with $a={a_val}$, $b={b_val}$, $n={n_val}$, and $r={r_val}$."
+            ],
+            "solution": f"$\\binom{{{n_val}}}{{{r_val}}} \\cdot {a_val}^{{{n_val - r_val}}} \\cdot {b_val}^{{{r_val}}} = {coeff}$.",
+        }
+
+    # 2. Sum of all binomial coefficients in (a + bx)^n -> vary a, b, n with exact answer
+    m_binom_sum = re.search(
+        r"sum of all binomial coefficients in the expansion of\s+\((\d+)\s*\+\s*(\d+)x\)\^(\d+)", q
+    )
+    if m_binom_sum:
+        a_val = rng.randint(1, 4)
+        b_val = rng.randint(1, 4)
+        n_val = rng.randint(3, 6)
+        base_sum = a_val + b_val
+        val = base_sum ** n_val
+        return {
+            "question": f"Find the sum of all binomial coefficients in the expansion of $({a_val} + {b_val}x)^{n_val}$.",
+            "answer": str(val),
+            "hints": [f"Set $x = 1$ in $({a_val} + {b_val}x)^{n_val}$."],
+            "solution": f"$({a_val} + {b_val}(1))^{n_val} = {base_sum}^{n_val} = {val}$.",
+        }
+
+    return None
+
+
+def collect_subtopic_problems(
+    subtopic: Dict[str, Any],
+    topic_title: str = "Topic",
+    subtopic_title: str = "Subtopic",
+    generator_key: Optional[str] = None,
+    generator_fn: Optional[Any] = None,
+    extra_generated: int = 2,
+    vary_problems: bool = True,
+) -> List[Dict[str, Any]]:
+    """Collect problems from a subtopic (and generator/variations) with metadata."""
+    rng = random.Random()
+    items: List[Dict[str, Any]] = []
+    base_problems = subtopic.get("problems", [])
+
+    target_count = max(len(base_problems) + max(extra_generated, 0), 6) if vary_problems else len(base_problems)
+
+    for p in base_problems:
+        chosen = copy.deepcopy(p)
+        if vary_problems and rng.random() < 0.75:
+            varied = _vary_number_problem(p, rng)
+            if varied:
+                chosen = varied
+        chosen["_topic_title"] = topic_title
+        chosen["_subtopic_title"] = subtopic_title
+        items.append(chosen)
+
+    while len(items) < target_count:
+        added = False
+        if callable(generator_fn):
+            gen_p = _call_generator_varied(generator_fn)
+            if gen_p:
+                gen_p["_topic_title"] = topic_title
+                gen_p["_subtopic_title"] = subtopic_title
+                items.append(gen_p)
+                added = True
+
+        if not added and base_problems and vary_problems:
+            template = rng.choice(base_problems)
+            varied = _vary_number_problem(template, rng)
+            if varied:
+                varied["_topic_title"] = topic_title
+                varied["_subtopic_title"] = subtopic_title
+                items.append(varied)
+                added = True
+
+        if not added:
+            break
 
     return items
