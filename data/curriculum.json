@@ -1,0 +1,70 @@
+{
+  "courses": [
+    {
+      "id": "ncert_class_9",
+      "name": "NCERT Class 9",
+      "category": "NCERT",
+      "file": "courses/ncert_class_9.json"
+    },
+    {
+      "id": "ncert_class_10",
+      "name": "NCERT Class 10",
+      "category": "NCERT",
+      "file": "courses/ncert_class_10.json"
+    },
+    {
+      "id": "ncert_class_11",
+      "name": "NCERT Class 11",
+      "category": "NCERT",
+      "file": "courses/ncert_class_11.json"
+    },
+    {
+      "id": "ncert_class_12",
+      "name": "NCERT Class 12",
+      "category": "NCERT",
+      "file": "courses/ncert_class_12.json"
+    },
+    {
+      "id": "iit_jee",
+      "name": "IIT JEE",
+      "category": "Competitive",
+      "file": "courses/iit_jee.json"
+    },
+    {
+      "id": "ib_myp",
+      "name": "IB MYP",
+      "category": "IB",
+      "file": "courses/ib_myp.json"
+    },
+    {
+      "id": "ib_dp",
+      "name": "IB DP",
+      "category": "IB",
+      "file": "courses/ib_dp.json"
+    },
+    {
+      "id": "sat",
+      "name": "SAT",
+      "category": "Standardized",
+      "file": "courses/sat.json"
+    },
+    {
+      "id": "vedic_math",
+      "name": "Vedic Mathematics (Calculation Shortcuts)",
+      "category": "Mental Math",
+      "file": "courses/vedic_math.json"
+    },
+    {
+      "id": "cambridge_a_level_p1",
+      "name": "Cambridge A Level Pure Mathematics 1",
+      "category": "A Level",
+      "file": "courses/cambridge_a_level_p1.json"
+    },
+    {
+      "id": "edexcel_a_level_p1",
+      "name": "Edexcel A Level Pure Mathematics 1",
+      "category": "A Level",
+      "file": "courses/edexcel_a_level_p1.json"
+    }
+  ]
+}
