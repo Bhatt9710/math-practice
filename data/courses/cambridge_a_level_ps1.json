@@ -1,0 +1,178 @@
+{
+  "id": "cambridge_a_level_ps1",
+  "name": "Cambridge A Level Probability and Statistics 1",
+  "category": "Cambridge A Level",
+  "topics": [
+    {
+      "id": "representation_of_data",
+      "title": "Representation of Data",
+      "subtopics": [
+        {
+          "id": "stem_and_leaf_box_plots",
+          "title": "Stem-and-Leaf Diagrams & Box-and-Whisker Plots",
+          "problems": [
+            {
+              "id": "ps1_rod_01",
+              "type": "short_answer",
+              "prompt": "A dataset of 11 test scores arranged in ascending order is: 12, 15, 18, 21, 24, 27, 30, 33, 35, 40, 46. Find the interquartile range (IQR).",
+              "hints": [
+                "With n = 11 ordered values, the median is the 6th value (27).",
+                "Find the median of the lower 5 values (Q1) and the median of the upper 5 values (Q3)."
+              ],
+              "solution_steps": [
+                "Lower half (first 5 values): 12, 15, 18, 21, 24 -> Q1 = 18.",
+                "Upper half (last 5 values): 30, 33, 35, 40, 46 -> Q3 = 35.",
+                "IQR = Q3 - Q1 = 35 - 18 = 17."
+              ],
+              "answer": "17"
+            }
+          ]
+        },
+        {
+          "id": "histograms_cumulative_frequency",
+          "title": "Histograms & Cumulative Frequency",
+          "problems": [
+            {
+              "id": "ps1_rod_02",
+              "type": "short_answer",
+              "prompt": "In a histogram, a class interval of width 10 cm has a frequency of 35. If a class interval of width 25 cm has the same frequency density, what is its frequency?",
+              "hints": [
+                "Frequency density = Frequency / Class width.",
+                "Set the frequency density of the second interval equal to 35 / 10."
+              ],
+              "solution_steps": [
+                "Frequency density of first interval = 35 / 10 = 3.5.",
+                "For the second interval of width 25: Frequency = 3.5 * 25 = 87.5."
+              ],
+              "answer": "87.5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "permutations_and_combinations",
+      "title": "Permutations and Combinations",
+      "subtopics": [
+        {
+          "id": "arrangements_with_restrictions",
+          "title": "Arrangements & Restrictions",
+          "problems": [
+            {
+              "id": "ps1_pc_01",
+              "type": "short_answer",
+              "prompt": "How many different 5-letter arrangements can be made using all the letters of the word PENCIL?",
+              "hints": [
+                "All 6 letters in PENCIL are distinct.",
+                "You are choosing 5 letters in a specific order: use 6P5."
+              ],
+              "solution_steps": [
+                "Number of distinct letters = 6.",
+                "Arrangements of 5 letters = 6! / (6 - 5)! = 6! = 720."
+              ],
+              "answer": "720"
+            }
+          ]
+        },
+        {
+          "id": "selections_combinations",
+          "title": "Combinations (nCr)",
+          "problems": [
+            {
+              "id": "ps1_pc_02",
+              "type": "short_answer",
+              "prompt": "A committee of 3 students is chosen from 5 boys and 4 girls. How many ways can the committee be formed if it must contain at least 1 girl?",
+              "hints": [
+                "Total ways to choose 3 students from 9 is 9C3.",
+                "Subtract the number of committees with 0 girls (all 3 boys)."
+              ],
+              "solution_steps": [
+                "Total ways to choose 3 from 9 = 9C3 = 84.",
+                "Ways with 0 girls (3 boys from 5) = 5C3 = 10.",
+                "At least 1 girl = 84 - 10 = 74."
+              ],
+              "answer": "74"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "probability",
+      "title": "Probability",
+      "subtopics": [
+        {
+          "id": "conditional_and_independent_events",
+          "title": "Conditional & Independent Events",
+          "problems": [
+            {
+              "id": "ps1_prob_01",
+              "type": "short_answer",
+              "prompt": "Events A and B are independent with P(A) = 0.4 and P(B) = 0.5. Find P(A ∪ B).",
+              "hints": [
+                "For independent events, P(A ∩ B) = P(A) * P(B).",
+                "Use the addition rule: P(A ∪ B) = P(A) + P(B) - P(A ∩ B)."
+              ],
+              "solution_steps": [
+                "P(A ∩ B) = 0.4 * 0.5 = 0.2.",
+                "P(A ∪ B) = 0.4 + 0.5 - 0.2 = 0.7."
+              ],
+              "answer": "0.7"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "discrete_random_variables",
+      "title": "Discrete Random Variables",
+      "subtopics": [
+        {
+          "id": "expectation_and_variance",
+          "title": "Expectation E(X) & Variance Var(X)",
+          "problems": [
+            {
+              "id": "ps1_drv_01",
+              "type": "short_answer",
+              "prompt": "A discrete random variable X has probability distribution: P(X = 1) = 0.2, P(X = 2) = 0.5, P(X = 3) = 0.3. Find E(X).",
+              "hints": [
+                "Multiply each value of X by its corresponding probability.",
+                "Sum the products: Σ x * P(X = x)."
+              ],
+              "solution_steps": [
+                "E(X) = (1 * 0.2) + (2 * 0.5) + (3 * 0.3)",
+                "E(X) = 0.2 + 1.0 + 0.9 = 2.1."
+              ],
+              "answer": "2.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "normal_distribution",
+      "title": "The Normal Distribution",
+      "subtopics": [
+        {
+          "id": "standardizing_and_z_scores",
+          "title": "Standardizing & Normal Probabilities",
+          "problems": [
+            {
+              "id": "ps1_norm_01",
+              "type": "short_answer",
+              "prompt": "X ~ N(50, 4^2). Find the z-score corresponding to X = 56.",
+              "hints": [
+                "Recall Z = (X - μ) / σ.",
+                "Here μ = 50 and σ = 4."
+              ],
+              "solution_steps": [
+                "Z = (56 - 50) / 4 = 6 / 4 = 1.5."
+              ],
+              "answer": "1.5"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
