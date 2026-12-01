@@ -61,6 +61,12 @@
       "file": "courses/cambridge_a_level_p1.json"
     },
     {
+      "id": "cambridge_a_level_ps1",
+      "name": "Cambridge A Level Probability and Statistics 1",
+      "category": "A Level",
+      "file": "courses/cambridge_a_level_ps1.json"
+    },
+    {
       "id": "edexcel_a_level_p1",
       "name": "Edexcel A Level Pure Mathematics 1",
       "category": "A Level",
