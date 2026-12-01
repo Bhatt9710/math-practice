@@ -36,6 +36,7 @@ from curriculum_manager import (
     delete_course,
     delete_topic,
     edit_topic,
+    get_sheet_session,
     list_courses,
     load_course,
     rename_course,
@@ -220,6 +221,7 @@ if "user" not in st.session_state:
 # ---------- Helper functions ----------
 user = st.session_state.user
 name = user["name"]
+session_key = str(user.get("phone") or user.get("email") or name)
 admin_phone = st.secrets.get("ADMIN_PHONE", "")
 is_admin = bool(admin_phone and user.get("phone") == admin_phone)
 
@@ -263,6 +265,9 @@ def _load_subtopic_deck(course_data, topic_data, subtopic_data):
             "generator_fn": gen_fn,
             "extra_generated": 2 if callable(gen_fn) else 0,
             "vary_problems": True,
+            "course_id": course_data.get("id"),
+            "topic_id": topic_data.get("id"),
+            "session_key": session_key,
         }
         kwargs = {k: v for k, v in candidate_kwargs.items() if k in params}
         deck = collect_subtopic_problems(subtopic_data, **kwargs)
@@ -439,8 +444,15 @@ if app_mode == "Practice":
     # Step 4: One problem at a time
     problem = deck[idx]
     hints = problem.get("hints") or ([problem["hint"]] if problem.get("hint") else [])
+    sheet_sess = get_sheet_session(
+        selected_cid, selected_tid, selected_sid, session_key=session_key, reset=False
+    )
 
-    st.subheader(f"Problem {idx + 1} of {len(deck)}")
+    heading = (
+        problem.get("_progress_label")
+        or (sheet_sess.progress_label if sheet_sess is not None else f"Problem {idx + 1} of {len(deck)}")
+    )
+    st.subheader(heading)
     st.markdown(problem["question"])
 
     is_mcq = "options" in problem and bool(problem["options"])
@@ -488,6 +500,8 @@ if app_mode == "Practice":
     nav_c1, nav_c2, nav_c3 = st.columns(3)
     with nav_c1:
         if st.button("⬅️ Previous Problem", disabled=(idx <= 0)):
+            if sheet_sess is not None:
+                sheet_sess.previous_problem()
             st.session_state.problem_idx = idx - 1
             st.session_state.tries = 0
             st.session_state.hints_shown = 0
@@ -502,8 +516,13 @@ if app_mode == "Practice":
                     subtopic_title=subtopic_data.get("title", "Subtopic"),
                     generator_fn=_get_generator_fn(topic_data.get("generator_key")),
                     vary_problems=True,
+                    course_id=selected_cid,
+                    topic_id=selected_tid,
+                    session_key=session_key,
                 )
                 st.session_state.problem_deck.append(extra_q)
+            elif sheet_sess is not None:
+                sheet_sess.next_problem()
             st.session_state.problem_idx = idx + 1
             st.session_state.tries = 0
             st.session_state.hints_shown = 0
@@ -667,97 +686,3 @@ elif app_mode == "Manage Curriculum" and is_admin:
             st.markdown("#### Add a New Chapter / Topic")
             t_title_new = st.text_input("Topic / Chapter Title", key="mgr_new_ttitle")
             t_sub_new = st.text_input("First Subtopic Title", value="Part 1", key="mgr_new_tsub")
-            gen_choices = ["(None - use subtopic problems)"] + sorted(list(TOPICS.keys())) if isinstance(TOPICS, dict) else ["(None - use subtopic problems)"]
-            t_gen_new = st.selectbox("Optional Existing Topic Generator", gen_choices, key="mgr_new_tgen")
-            if st.button("Add Topic", key="mgr_add_t_btn"):
-                chosen_gen = None if t_gen_new.startswith("(None") else t_gen_new
-                ok, msg = add_topic(c_data["id"], t_title_new, chosen_gen, t_sub_new)
-                (st.success if ok else st.error)(msg)
-                if ok:
-                    st.rerun()
-
-            if topics_list:
-                st.markdown("---")
-                st.markdown("#### Edit Existing Topic or Add a Subtopic")
-                t_map = {t["title"]: t["id"] for t in topics_list}
-                edit_t_name = st.selectbox("Choose Topic to Edit", list(t_map.keys()), key="mgr_edit_tpick")
-                target_t = next((t for t in topics_list if t["id"] == t_map[edit_t_name]), None)
-                if target_t:
-                    updated_t_title = st.text_input("Updated Topic Title", value=target_t["title"], key="mgr_edit_ttitle")
-                    cur_gen = target_t.get("generator_key")
-                    default_gen_idx = gen_choices.index(cur_gen) if cur_gen in gen_choices else 0
-                    updated_t_gen = st.selectbox("Generator", gen_choices, index=default_gen_idx, key="mgr_edit_tgen")
-                    if st.button("Save Topic Changes", key="mgr_save_t_btn"):
-                        c_gen = None if updated_t_gen.startswith("(None") else updated_t_gen
-                        ok, msg = edit_topic(c_data["id"], target_t["id"], updated_t_title, c_gen)
-                        (st.success if ok else st.error)(msg)
-                        if ok:
-                            st.rerun()
-
-                    new_sub_title = st.text_input("Add Subtopic (e.g., Part 1)", key="mgr_add_sub_title")
-                    if st.button("Add Subtopic to Topic", key="mgr_add_sub_btn"):
-                        ok, msg = add_subtopic(c_data["id"], target_t["id"], new_sub_title)
-                        (st.success if ok else st.error)(msg)
-                        if ok:
-                            st.rerun()
-
-    with tab_add_q:
-        if not course_map:
-            st.info("No classes available.")
-        else:
-            q_cname = st.selectbox("Class / Course", list(course_map.keys()), key="mgr_q_course")
-            q_cdata = load_course(course_map[q_cname])
-            q_topics = q_cdata.get("topics", []) if q_cdata else []
-            if not q_topics:
-                st.info("Add a topic first.")
-            else:
-                qt_map = {t["title"]: t["id"] for t in q_topics}
-                q_tname = st.selectbox("Topic", list(qt_map.keys()), key="mgr_q_topic")
-                q_tdata = next((t for t in q_topics if t["id"] == qt_map[q_tname]), None)
-                q_subs = q_tdata.get("subtopics", []) if q_tdata else []
-                if not q_subs:
-                    st.info("Add a subtopic first.")
-                else:
-                    qs_map = {s["title"]: s["id"] for s in q_subs}
-                    q_sname = st.selectbox("Subtopic", list(qs_map.keys()), key="mgr_q_sub")
-                    q_text = st.text_area("Question Text", key="mgr_q_text")
-                    q_ans = st.text_input("Correct Answer", key="mgr_q_ans")
-                    q_hint = st.text_input("Hint (optional)", key="mgr_q_hint")
-                    q_sol = st.text_area("Step-by-step Solution (optional)", key="mgr_q_sol")
-                    if st.button("Save Problem", key="mgr_save_q_btn"):
-                        ok, msg = add_problem_to_subtopic(
-                            q_cdata["id"], q_tdata["id"], qs_map[q_sname],
-                            q_text, q_ans, q_hint, q_sol
-                        )
-                        (st.success if ok else st.error)(msg)
-
-    with tab_del:
-        if not course_map:
-            st.info("No classes to delete.")
-        else:
-            st.markdown("#### Delete a Specific Topic")
-            del_cname = st.selectbox("Select Class", list(course_map.keys()), key="mgr_del_course_for_topic")
-            del_cdata = load_course(course_map[del_cname])
-            del_topics = del_cdata.get("topics", []) if del_cdata else []
-            if del_topics:
-                dt_map = {t["title"]: t["id"] for t in del_topics}
-                del_tname = st.selectbox("Select Topic to Delete", list(dt_map.keys()), key="mgr_del_topic_pick")
-                confirm_t = st.checkbox("Confirm deleting this topic only", key="mgr_confirm_del_t")
-                if st.button("Delete Topic", key="mgr_del_t_btn", disabled=not confirm_t):
-                    ok, msg = delete_topic(del_cdata["id"], dt_map[del_tname])
-                    (st.success if ok else st.error)(msg)
-                    if ok:
-                        st.rerun()
-            else:
-                st.caption("No topics in this class.")
-
-            st.markdown("---")
-            st.markdown("#### Delete an Entire Class / Course")
-            del_c_pick = st.selectbox("Select Class / Course to Delete", list(course_map.keys()), key="mgr_del_c_pick")
-            confirm_c = st.checkbox("Confirm deleting this class/course and its data file", key="mgr_confirm_del_c")
-            if st.button("Delete Class / Course", key="mgr_del_c_btn", disabled=not confirm_c):
-                ok, msg = delete_course(course_map[del_c_pick])
-                (st.success if ok else st.error)(msg)
-                if ok:
-                    _reset_to_courses()
-                    st.rerun()
