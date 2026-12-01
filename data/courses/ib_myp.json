@@ -1,1 +1,155 @@
-
+{
+  "id": "ib_myp",
+  "name": "IB MYP",
+  "category": "IB",
+  "topics": [
+    {
+      "id": "arithmetic_progression_ap",
+      "title": "Arithmetic Progression (AP)",
+      "generator_key": "Arithmetic Progression (AP)",
+      "subtopics": [
+        {
+          "id": "part_1",
+          "title": "Part 1: Basics & nth Term",
+          "problems": [
+            {
+              "question": "Find the 10th term of the AP: $3, 7, 11, 15, \\dots$",
+              "answer": "39",
+              "hints": [
+                "Use $a_n = a + (n - 1)d$ with $a = 3$ and $d = 4$."
+              ],
+              "solution": "$a_{10} = 3 + (10 - 1)(4) = 3 + 36 = 39$."
+            },
+            {
+              "question": "Find the common difference $d$ of the AP: $25, 20, 15, 10, \\dots$",
+              "answer": "-5",
+              "hints": [
+                "Subtract any term from the term immediately following it: $20 - 25$."
+              ],
+              "solution": "$d = 20 - 25 = -5$."
+            }
+          ]
+        },
+        {
+          "id": "part_2",
+          "title": "Part 2: Sum of n Terms & Applications",
+          "problems": [
+            {
+              "question": "Find the sum of the first 12 terms of the AP: $2, 5, 8, 11, \\dots$",
+              "answer": "222",
+              "hints": [
+                "Use $S_n = \\frac{n}{2}[2a + (n - 1)d]$ with $n = 12, a = 2, d = 3$."
+              ],
+              "solution": "$S_{12} = \\frac{12}{2}[2(2) + 11(3)] = 6[4 + 33] = 6 \\times 37 = 222$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "geometric_progression_gp",
+      "title": "Geometric Progression (GP)",
+      "generator_key": "Geometric Progression (GP)",
+      "subtopics": [
+        {
+          "id": "part_1",
+          "title": "Part 1: Common Ratio & General Term",
+          "problems": [
+            {
+              "question": "Find the 6th term of the GP: $2, 6, 18, 54, \\dots$",
+              "answer": "486",
+              "hints": [
+                "Use $a_n = a \\cdot r^{n-1}$ with $a = 2$ and $r = 3$."
+              ],
+              "solution": "$a_6 = 2 \\cdot 3^{6-1} = 2 \\cdot 243 = 486$."
+            }
+          ]
+        },
+        {
+          "id": "part_2",
+          "title": "Part 2: Sum of Finite & Infinite GP",
+          "problems": [
+            {
+              "question": "Find the sum to infinity of the GP: $12, 6, 3, 1.5, \\dots$",
+              "answer": "24",
+              "hints": [
+                "For $|r| < 1$, use $S_\\infty = \\frac{a}{1 - r}$ with $a = 12$ and $r = 0.5$."
+              ],
+              "solution": "$S_\\infty = \\frac{12}{1 - 0.5} = \\frac{12}{0.5} = 24$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quadratic_sequences",
+      "title": "Quadratic Sequences",
+      "generator_key": "Quadratic Sequences",
+      "subtopics": [
+        {
+          "id": "part_1",
+          "title": "Part 1: First & Second Differences",
+          "problems": [
+            {
+              "question": "Find the next term in the quadratic sequence: $2, 6, 12, 20, \\dots$",
+              "answer": "30",
+              "hints": [
+                "First differences are $4, 6, 8$; the second difference is constant ($2$)."
+              ],
+              "solution": "Next first difference is $8 + 2 = 10$, so the next term is $20 + 10 = 30$."
+            }
+          ]
+        },
+        {
+          "id": "part_2",
+          "title": "Part 2: Finding the nth Term Formula",
+          "problems": [
+            {
+              "question": "Find the value of the 5th term for $u_n = n^2 + n$.",
+              "answer": "30",
+              "hints": [
+                "Substitute $n = 5$ into $u_n = n^2 + n$."
+              ],
+              "solution": "$u_5 = 5^2 + 5 = 25 + 5 = 30$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quadratic_equations",
+      "title": "Quadratic Equations",
+      "generator_key": "Quadratic Equations",
+      "subtopics": [
+        {
+          "id": "part_1",
+          "title": "Part 1: Factoring & Roots",
+          "problems": [
+            {
+              "question": "Solve for the positive root of $x^2 - 5x - 14 = 0$.",
+              "answer": "7",
+              "hints": [
+                "Factor the quadratic into two binomials whose product is $-14$ and sum is $-5$."
+              ],
+              "solution": "$(x - 7)(x + 2) = 0 \\implies x = 7$ or $x = -2$. The positive root is $7$."
+            }
+          ]
+        },
+        {
+          "id": "part_2",
+          "title": "Part 2: Discriminant & Nature of Roots",
+          "problems": [
+            {
+              "question": "Find the discriminant $\\Delta = b^2 - 4ac$ of $2x^2 + 7x + 3 = 0$.",
+              "answer": "25",
+              "hints": [
+                "Here $a = 2, b = 7, c = 3$. Compute $7^2 - 4(2)(3)$."
+              ],
+              "solution": "$\\Delta = 49 - 24 = 25$."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
