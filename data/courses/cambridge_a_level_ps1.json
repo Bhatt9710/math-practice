@@ -81,47 +81,6 @@
       "title": "Measures of variation",
       "subtopics": [
         {
-          "id": "range_and_iqr",
-          "title": "Range & Interquartile Range (IQR)",
-          "problems": [
-            {
-              "id": "ps1_mov_01",
-              "type": "short_answer",
-              "prompt": "A dataset of 11 test scores arranged in ascending order is: 12, 15, 18, 21, 24, 27, 30, 33, 35, 40, 46. Find the interquartile range (IQR).",
-              "hints": [
-                "With n = 11 ordered values, the median is the 6th value (27).",
-                "Find the median of the lower 5 values (Q1) and the median of the upper 5 values (Q3)."
-              ],
-              "solution_steps": [
-                "Lower half (first 5 values): 12, 15, 18, 21, 24 -> Q1 = 18.",
-                "Upper half (last 5 values): 30, 33, 35, 40, 46 -> Q3 = 35.",
-                "IQR = Q3 - Q1 = 35 - 18 = 17."
-              ],
-              "answer": "17"
-            }
-          ]
-        },
-        {
-          "id": "variance_and_standard_deviation",
-          "title": "Variance & Standard Deviation",
-          "problems": [
-            {
-              "id": "ps1_mov_02",
-              "type": "short_answer",
-              "prompt": "For a dataset of n = 5 values, Σx = 30 and Σx^2 = 200. Find the variance of the dataset.",
-              "hints": [
-                "First find the mean x̄ = Σx / n.",
-                "Use Variance = (Σx^2 / n) - (x̄)^2."
-              ],
-              "solution_steps": [
-                "Mean x̄ = 30 / 5 = 6.",
-                "Variance = (200 / 5) - 6^2 = 40 - 36 = 4."
-              ],
-              "answer": "4"
-            }
-          ]
-        },
-        {
           "id": "sheet_1",
           "title": "Sheet 1",
           "problems": []
