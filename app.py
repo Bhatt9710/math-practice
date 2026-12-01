@@ -15,6 +15,7 @@ Where things live:
 
 from __future__ import annotations
 
+import inspect
 import streamlit as st
 
 # This must be the FIRST Streamlit command in the file.
@@ -249,20 +250,35 @@ def _reset_to_courses():
 
 def _load_subtopic_deck(course_data, topic_data, subtopic_data):
     gen_fn = _get_generator_fn(topic_data.get("generator_key"))
-    deck = collect_subtopic_problems(
-        subtopic_data,
-        topic_title=topic_data.get("title", "Topic"),
-        subtopic_title=subtopic_data.get("title", "Subtopic"),
-        generator_key=topic_data.get("generator_key"),
-        generator_fn=gen_fn,
-        extra_generated=2 if callable(gen_fn) else 0,
-        vary_problems=True,
-    )
+    deck = []
+
+    try:
+        sig = inspect.signature(collect_subtopic_problems)
+        params = sig.parameters
+        candidate_kwargs = {
+            "topic_title": topic_data.get("title", "Topic"),
+            "subtopic_title": subtopic_data.get("title", "Subtopic"),
+            "generator_key": topic_data.get("generator_key"),
+            "generator_fn": gen_fn,
+            "extra_generated": 2 if callable(gen_fn) else 0,
+            "vary_problems": True,
+        }
+        kwargs = {k: v for k, v in candidate_kwargs.items() if k in params}
+        deck = collect_subtopic_problems(subtopic_data, **kwargs)
+    except TypeError:
+        try:
+            deck = collect_subtopic_problems(subtopic_data)
+        except Exception:
+            deck = []
+    except Exception:
+        deck = []
+
     if not deck and callable(build_deck) and topic_data.get("generator_key") in TOPICS:
         try:
             deck = build_deck(topic_data["generator_key"], 5)
         except Exception:
             deck = []
+
     st.session_state.problem_deck = deck
     st.session_state.problem_idx = 0
     st.session_state.pid = st.session_state.get("pid", 0) + 1
