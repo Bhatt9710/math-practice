@@ -58,6 +58,2251 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ncert_class_12_pyq_cbse",
+      "title": "PYQ Class 12 CBSE",
+      "generator_key": null,
+      "subtopics": [
+        {
+          "id": "problems_pyq_2026_cbse",
+          "title": "Problems PYQ 2026 CBSE",
+          "problems": [
+            {
+              "id": "pyq2026_001",
+              "number": 1,
+              "type": "mcq",
+              "variate": false,
+              "question": "If $2\\cos^{-1}x=y$, then",
+              "options": [
+                "(A) $0≤y≤π$",
+                "(B) $-π≤y≤π$",
+                "(C) $0≤y≤2π$",
+                "(D) $-π≤y≤0$"
+              ],
+              "answer": "(C) $0≤y≤2π$",
+              "hints": [
+                "Recall the principal value branch (range) of $\\cos^{-1}x$. Then see what happens to an inequality when every part is multiplied by 2."
+              ],
+              "solution": "**Step 1:** Principal range of $\\cos^{-1}x$.\n\n$0≤\\cos^{-1}x≤π$\n\n**Step 2:** Multiply by $2>0$ and replace $2\\cos^{-1}x$ by $y$.\n\n$0≤y≤2π$\n\n**Answer: (C)**"
+            },
+            {
+              "id": "pyq2026_002",
+              "number": 2,
+              "type": "mcq",
+              "variate": false,
+              "question": "Which of the following cannot be the order of a row matrix?",
+              "options": [
+                "(A) $2×1$",
+                "(B) $1×2$",
+                "(C) $1×1$",
+                "(D) $1×n$"
+              ],
+              "answer": "(A) $2×1$",
+              "hints": [
+                "Recall the definition of a row matrix: how many rows must it have? Check each order against that."
+              ],
+              "solution": "**Step 1:** A row matrix has exactly one row, so its order is $1×n$ with $n≥1$.\n\n**Step 2:** $1×2$, $1×1$ and $1×n$ are row matrices. $2×1$ has 2 rows, so it is a column matrix.\n\n**Answer: (A)**"
+            },
+            {
+              "id": "pyq2026_003",
+              "number": 3,
+              "type": "mcq",
+              "variate": false,
+              "question": "Which of the following properties is/are true for two matrices of suitable orders?\n\n(i) $(A+B)'=A'+B'$   (ii) $(A-B)'=B'-A'$   (iii) $(AB)'=A'B'$   (iv) $(kAB)'=kB'A'$ ($k$ scalar)",
+              "options": [
+                "(A) (i) only",
+                "(B) (i), (ii) and (iii)",
+                "(C) (i) and (iii)",
+                "(D) (i) and (iv)"
+              ],
+              "answer": "(D) (i) and (iv)",
+              "hints": [
+                "Recall the transpose rules for a sum, a difference, a product (note the order) and a scalar multiple. Test each statement against them."
+              ],
+              "solution": "**Step 1:** Transpose rules.\n\n$(A±B)'=A'±B',  (AB)'=B'A',  (kM)'=kM'$\n\n**Step 2:** (i) is true. (ii) is false since $(A-B)'=A'-B'$. (iii) is false since $(AB)'=B'A'$.\n\n**Step 3:** (iv): $(kAB)'=k(AB)'=kB'A'$, which is true.\n\n**Answer: (D)**"
+            },
+            {
+              "id": "pyq2026_004",
+              "number": 4,
+              "type": "mcq",
+              "variate": false,
+              "question": "If $Δ_{1}=∣\\begin{matrix} 1 & 0 & 0 \\\\ 0 & 2 & 0 \\\\ 0 & 0 & 3 \\end{matrix}∣$ and $Δ_{2}=∣\\begin{matrix} 0 & 2 & 0 \\\\ 1 & 0 & 0 \\\\ 0 & 0 & 6 \\end{matrix}∣$, then",
+              "options": [
+                "(A) $Δ_{1}=2Δ_{2}$",
+                "(B) $Δ_{2}=-2Δ_{1}$",
+                "(C) $Δ_{1}=Δ_{2}$",
+                "(D) $Δ_{2}=-Δ_{1}$"
+              ],
+              "answer": "(B) $Δ_{2}=-2Δ_{1}$",
+              "hints": [
+                "The first determinant is of a diagonal matrix. For the second, expand along the row or column with the most zeros. Then compare the two values."
+              ],
+              "solution": "**Step 1:** $Δ_{1}$ is diagonal, so $Δ_{1}=1⋅2⋅3=6$.\n\n**Step 2:** Expand $Δ_{2}$ along the third row.\n\n$Δ_{2}=6∣\\begin{matrix} 0 & 2 \\\\ 1 & 0 \\end{matrix}∣=6(0-2)=-12$\n\n**Step 3:** Compare.\n\n$\\frac{Δ_{2}}{Δ_{1}}=\\frac{-12}{6}=-2 ⇒ Δ_{2}=-2Δ_{1}$\n\n**Answer: (B)**"
+            },
+            {
+              "id": "pyq2026_005",
+              "number": 5,
+              "type": "mcq",
+              "variate": false,
+              "question": "One of the values of $x$ for which $∣\\begin{matrix} cosx & sinx \\\\ -cosx & sinx \\end{matrix}∣=1$ is",
+              "options": [
+                "(A) $0$",
+                "(B) $\\frac{π}{4}$",
+                "(C) $\\frac{π}{3}$",
+                "(D) $\\frac{π}{2}$"
+              ],
+              "answer": "(B) $\\frac{π}{4}$",
+              "hints": [
+                "Expand the $2×2$ determinant first. The result should simplify with a double-angle identity."
+              ],
+              "solution": "**Step 1:** Expand.\n\n$cosxsinx-sinx(-cosx)=2sinxcosx$\n\n**Step 2:** Use $2sinxcosx=sin2x$.\n\n$sin2x=1$\n\n**Step 3:** Principal solution.\n\n$2x=\\frac{π}{2} ⇒ x=\\frac{π}{4}$\n\n**Answer: (B)**"
+            },
+            {
+              "id": "pyq2026_006",
+              "number": 6,
+              "type": "mcq",
+              "variate": false,
+              "question": "If $A$ and $B$ are skew symmetric matrices of the same order, then which of the following is also skew symmetric?",
+              "options": [
+                "(A) $AB$",
+                "(B) $AB+BA$",
+                "(C) ${(A+B)}^{2}$",
+                "(D) $A-B$"
+              ],
+              "answer": "(D) $A-B$",
+              "hints": [
+                "A matrix $M$ is skew symmetric when $M'=-M$. Use $A'=-A$ and $B'=-B$, and take the transpose of each option."
+              ],
+              "solution": "**Step 1:** $(AB)'=B'A'=(-B)(-A)=BA$, which is not $-AB$ in general.\n\n**Step 2:** $(AB+BA)'=A'B'+B'A'$ (using $(XY)'=Y'X'$) $=AB+BA$, so it is symmetric. Also $({(A+B)}^{2})'=((A+B)')^{2}={(A+B)}^{2}$, symmetric.\n\n**Step 3:** $(A-B)'=A'-B'=-A+B=-(A-B)$.\n\n**Answer: (D)**"
+            },
+            {
+              "id": "pyq2026_007",
+              "number": 7,
+              "type": "mcq",
+              "variate": false,
+              "question": "The least value of $f(x)=x^{3}-12x$, $x∈[0,3]$ is",
+              "options": [
+                "(A) $-16$",
+                "(B) $-9$",
+                "(C) $0$",
+                "(D) $16$"
+              ],
+              "answer": "(A) $-16$",
+              "hints": [
+                "For a closed interval, compare the function values at the critical points that lie inside the interval and at both end points."
+              ],
+              "solution": "**Step 1:** Critical points.\n\n$f'(x)=3x^{2}-12=0 ⇒ x=±2; \\text{only }x=2∈[0,3]$\n\n**Step 2:** Evaluate.\n\n$f(0)=0,  f(2)=8-24=-16,  f(3)=27-36=-9$\n\n**Step 3:** The smallest value is $-16$.\n\n**Answer: (A)**"
+            },
+            {
+              "id": "pyq2026_008",
+              "number": 8,
+              "type": "mcq",
+              "variate": false,
+              "question": "If $∫\\frac{3ax}{b^{2}+c^{2}x^{2}} dx=Alog\\lvert b^{2}+c^{2}x^{2}\\rvert+K$, then $A$ is",
+              "options": [
+                "(A) $3a$",
+                "(B) $\\frac{3a}{2b^{2}}$",
+                "(C) $\\frac{3a}{b^{2}c^{2}}$",
+                "(D) $\\frac{3a}{2c^{2}}$"
+              ],
+              "answer": "(D) $\\frac{3a}{2c^{2}}$",
+              "hints": [
+                "The numerator is a constant multiple of the derivative of the denominator. Substitute $u=b^{2}+c^{2}x^{2}$."
+              ],
+              "solution": "**Step 1:** Put $u=b^{2}+c^{2}x^{2}$.\n\n$du=2c^{2}x dx ⇒ x dx=\\frac{du}{2c^{2}}$\n\n**Step 2:** Rewrite and integrate.\n\n$I=\\frac{3a}{2c^{2}}∫\\frac{du}{u}=\\frac{3a}{2c^{2}}log\\lvert b^{2}+c^{2}x^{2}\\rvert+K$\n\n**Step 3:** Compare with the given form.\n\n$A=\\frac{3a}{2c^{2}}$\n\n**Answer: (D)**"
+            },
+            {
+              "id": "pyq2026_009",
+              "number": 9,
+              "type": "mcq",
+              "variate": false,
+              "question": "The value of $\\int_{-1}^{1}{\\frac{x^{3}}{x^{2}+2\\lvert x\\rvert+1}} dx$ is",
+              "options": [
+                "(A) $0$",
+                "(B) $log2$",
+                "(C) $2log2$",
+                "(D) $\\frac{1}{2}log2$"
+              ],
+              "answer": "(A) $0$",
+              "hints": [
+                "Check whether the integrand is even or odd by finding $f(-x)$. Recall the property of integrals over a symmetric interval $[-a,a]$."
+              ],
+              "solution": "**Step 1:** Let $f(x)=\\frac{x^{3}}{x^{2}+2\\lvert x\\rvert+1}$. Then\n\n$f(-x)=\\frac{-x^{3}}{x^{2}+2\\lvert x\\rvert+1}=-f(x)$\n\n**Step 2:** So $f$ is odd, and the integral of an odd function over $[-a,a]$ is zero.\n\n$\\int_{-1}^{1}{f}(x) dx=0$\n\n**Answer: (A)**"
+            },
+            {
+              "id": "pyq2026_010",
+              "number": 10,
+              "type": "mcq",
+              "variate": false,
+              "question": "The area bounded by the curve $y=x\\lvert x\\rvert$, the $x$-axis and the ordinates $x=-1$ and $x=1$ is",
+              "options": [
+                "(A) $0$",
+                "(B) $\\frac{1}{3}$",
+                "(C) $\\frac{2}{3}$",
+                "(D) $\\frac{4}{3}$"
+              ],
+              "answer": "(C) $\\frac{2}{3}$",
+              "hints": [
+                "Write $y=x\\lvert x\\rvert$ as two separate pieces. Area is never negative, so take the absolute value of $y$ on each part before integrating."
+              ],
+              "solution": "**Step 1:** Piecewise form.\n\n$y=\\left\\{\\begin{matrix} -x^{2}, & x<0 \\\\ x^{2}, & x≥0 \\end{matrix}\\right.$\n\n**Step 2:** Area $=∫\\lvert y\\rvert dx$.\n\n$A=\\int_{-1}^{0}{x^{2}} dx+\\int_{0}^{1}{x^{2}} dx$\n\n**Step 3:** Evaluate.\n\n$A={[\\frac{x^{3}}{3}]}_{-1}^{0}+{[\\frac{x^{3}}{3}]}_{0}^{1}=\\frac{1}{3}+\\frac{1}{3}=\\frac{2}{3}$\n\n**Answer: (C)**"
+            },
+            {
+              "id": "pyq2026_011",
+              "number": 11,
+              "type": "mcq",
+              "variate": false,
+              "question": "The integrating factor of the differential equation $R\\frac{dx}{dy}+Px=Q$, where $P,Q,R$ are functions of $y$, is",
+              "options": [
+                "(A) $e^{∫\\frac{P}{Q}dy}$",
+                "(B) $e^{∫P dy}$",
+                "(C) $e^{∫\\frac{P}{R}dy}$",
+                "(D) $e^{∫\\frac{P}{R}dx}$"
+              ],
+              "answer": "(C) $e^{∫\\frac{P}{R}dy}$",
+              "hints": [
+                "Bring the equation to the standard linear form $\\frac{dx}{dy}+(…)x=(…)$ by dividing by $R$. The integrating factor is $e^{∫(\\text{coefficient of }x) dy}$."
+              ],
+              "solution": "**Step 1:** Divide by $R$.\n\n$\\frac{dx}{dy}+\\frac{P}{R} x=\\frac{Q}{R}$\n\n**Step 2:** The coefficient of $x$ is $\\frac{P}{R}$ and the variable of integration is $y$.\n\n$\\text{I.F.}=e^{∫\\frac{P}{R} dy}$\n\n**Answer: (C)**"
+            },
+            {
+              "id": "pyq2026_012",
+              "number": 12,
+              "type": "mcq",
+              "variate": false,
+              "question": "The order and degree of the differential equation $\\frac{d}{dx}(e^{y})=0$ respectively are",
+              "options": [
+                "(A) $0, 1$",
+                "(B) $1, 1$",
+                "(C) $2, 1$",
+                "(D) $1, \\text{not defined}$"
+              ],
+              "answer": "(B) $1, 1$",
+              "hints": [
+                "Differentiate first (chain rule) to see the actual derivative present. Order is the highest derivative; degree is the power of that derivative once the equation is polynomial in derivatives."
+              ],
+              "solution": "**Step 1:** Chain rule.\n\n$e^{y}\\frac{dy}{dx}=0$\n\n**Step 2:** Since $e^{y}≠0$, divide by $e^{y}$.\n\n$\\frac{dy}{dx}=0$\n\n**Step 3:** The highest derivative is $\\frac{dy}{dx}$ with power 1.\n\n$\\text{order}=1, \\text{degree}=1$\n\n**Answer: (B)**"
+            },
+            {
+              "id": "pyq2026_013",
+              "number": 13,
+              "type": "mcq",
+              "variate": false,
+              "question": "The value of $p$ for which the vectors $\\hat{i}+2\\hat{j}+3\\hat{k}$ and $2\\hat{i}-p\\hat{j}+\\hat{k}$ are perpendicular to each other is",
+              "options": [
+                "(A) $0$",
+                "(B) $1$",
+                "(C) $\\frac{5}{2}$",
+                "(D) $-\\frac{5}{2}$"
+              ],
+              "answer": "(C) $\\frac{5}{2}$",
+              "hints": [
+                "What is the value of the dot product of two perpendicular vectors? Write the dot product in components and solve for $p$."
+              ],
+              "solution": "**Step 1:** Perpendicular vectors have zero dot product.\n\n$(1)(2)+(2)(-p)+(3)(1)=0$\n\n**Step 2:** Simplify and solve.\n\n$5-2p=0 ⇒ p=\\frac{5}{2}$\n\n**Answer: (C)**"
+            },
+            {
+              "id": "pyq2026_014",
+              "number": 14,
+              "type": "mcq",
+              "variate": false,
+              "question": "The value of $m$ for which the points with position vectors $-\\hat{i}-\\hat{j}+2\\hat{k}$, $2\\hat{i}+m\\hat{j}+5\\hat{k}$ and $3\\hat{i}+11\\hat{j}+6\\hat{k}$ are collinear is",
+              "options": [
+                "(A) $8$",
+                "(B) $-8$",
+                "(C) $2$",
+                "(D) $\\frac{5}{2}$"
+              ],
+              "answer": "(A) $8$",
+              "hints": [
+                "Name the points $A,B,C$. Three points are collinear when $\\vec{AB}$ and $\\vec{BC}$ are parallel, so their components are proportional."
+              ],
+              "solution": "**Step 1:** $A(-1,-1,2), B(2,m,5), C(3,11,6)$.\n\n$\\vec{AB}=3\\hat{i}+(m+1)\\hat{j}+3\\hat{k},  \\vec{BC}=\\hat{i}+(11-m)\\hat{j}+\\hat{k}$\n\n**Step 2:** Collinear means $\\vec{AB}∥\\vec{BC}$.\n\n$\\frac{3}{1}=\\frac{m+1}{11-m}=\\frac{3}{1}$\n\n**Step 3:** Solve.\n\n$3(11-m)=m+1 ⇒ 32=4m ⇒ m=8$\n\n**Answer: (A)**"
+            },
+            {
+              "id": "pyq2026_015",
+              "number": 15,
+              "type": "mcq",
+              "variate": false,
+              "question": "If $\\lvert\\vec{a}\\rvert=8$, $\\lvert\\vec{b}\\rvert=3$ and $\\lvert\\vec{a}×\\vec{b}\\rvert=12$, then $\\lvert\\vec{a}⋅\\vec{b}\\rvert$ is",
+              "options": [
+                "(A) $6\\sqrt{3}$",
+                "(B) $8\\sqrt{3}$",
+                "(C) $12\\sqrt{3}$",
+                "(D) $3\\sqrt{12}$"
+              ],
+              "answer": "(C) $12\\sqrt{3}$",
+              "hints": [
+                "There is an identity linking ${\\lvert\\vec{a}×\\vec{b}\\rvert}^{2}$, ${(\\vec{a}⋅\\vec{b})}^{2}$ and ${\\lvert\\vec{a}\\rvert}^{2}{\\lvert\\vec{b}\\rvert}^{2}$ (it comes from $\\sin^{2}θ+\\cos^{2}θ=1$). Substitute the given values."
+              ],
+              "solution": "**Step 1:** Lagrange’s identity.\n\n${\\lvert\\vec{a}⋅\\vec{b}\\rvert}^{2}+{\\lvert\\vec{a}×\\vec{b}\\rvert}^{2}={\\lvert\\vec{a}\\rvert}^{2}{\\lvert\\vec{b}\\rvert}^{2}$\n\n**Step 2:** Substitute.\n\n${\\lvert\\vec{a}⋅\\vec{b}\\rvert}^{2}+144=64⋅9=576$\n\n**Step 3:** Solve.\n\n${\\lvert\\vec{a}⋅\\vec{b}\\rvert}^{2}=432 ⇒ \\lvert\\vec{a}⋅\\vec{b}\\rvert=12\\sqrt{3}$\n\n**Answer: (C)**"
+            },
+            {
+              "id": "pyq2026_016",
+              "number": 16,
+              "type": "mcq",
+              "variate": false,
+              "question": "The length of the perpendicular drawn from the point $(2,5,7)$ on the line $\\frac{x}{1}=\\frac{y}{0}=\\frac{z}{0}$ is",
+              "options": [
+                "(A) $2$",
+                "(B) $5$",
+                "(C) $\\sqrt{74}$",
+                "(D) $\\sqrt{78}$"
+              ],
+              "answer": "(C) $\\sqrt{74}$",
+              "hints": [
+                "Look at the direction ratios and the point the line passes through. Which axis is this line? The foot of the perpendicular then has a very simple form."
+              ],
+              "solution": "**Step 1:** Direction ratios $(1,0,0)$ and passing through the origin: this is the $x$-axis.\n\n**Step 2:** The foot of the perpendicular from $P(2,5,7)$ is $M(2,0,0)$.\n\n**Step 3:** Distance.\n\n$PM=\\sqrt{{(2-2)}^{2}+5^{2}+7^{2}}=\\sqrt{74}$\n\n**Answer: (C)**"
+            },
+            {
+              "id": "pyq2026_017",
+              "number": 17,
+              "type": "mcq",
+              "variate": false,
+              "question": "The feasible region of an LPP with objective function $Z=5x+7y$ is a triangle with vertices $(0,2),(3,4),(7,0)$. The maximum value of $Z$ $-$ minimum value of $Z$ is",
+              "options": [
+                "(A) $8$",
+                "(B) $29$",
+                "(C) $35$",
+                "(D) $43$"
+              ],
+              "answer": "(B) $29$",
+              "hints": [
+                "By the corner point theorem, the extreme values of $Z$ occur at vertices. Evaluate $Z$ at all three, then subtract."
+              ],
+              "solution": "**Step 1:** Evaluate $Z$ at each corner point.\n\n$Z(0,2)=14,  Z(3,4)=15+28=43,  Z(7,0)=35$\n\n**Step 2:** Maximum $=43$, minimum $=14$.\n\n**Step 3:** Difference.\n\n$43-14=29$\n\n**Answer: (B)**"
+            },
+            {
+              "id": "pyq2026_018",
+              "number": 18,
+              "type": "mcq",
+              "variate": false,
+              "question": "The degree of the objective function of a linear programming problem is",
+              "options": [
+                "(A) $0$",
+                "(B) $1$",
+                "(C) $2$",
+                "(D) any natural number"
+              ],
+              "answer": "(B) $1$",
+              "hints": [
+                "Write the general form of an objective function $Z$ in two variables. What power do the variables have?"
+              ],
+              "solution": "**Step 1:** The objective function has the form $Z=ax+by$.\n\n**Step 2:** The variables occur only to the first power, so it is a linear expression.\n\n$degZ=1$\n\n**Answer: (B)**"
+            },
+            {
+              "id": "pyq2026_019",
+              "number": 19,
+              "type": "mcq",
+              "variate": false,
+              "question": "**Assertion (A):** In throwing an unbiased die, the probability of getting a prime number given that the number is odd is $\\frac{2}{3}$.\n\n**Reason (R):** For any two events $A,B$: $P(A\\vert B)=\\frac{P(A∩B)}{P(B)}$.",
+              "options": [
+                "(A) Both true and R explains A.",
+                "(B) Both true, R does not explain A.",
+                "(C) A true, R false.",
+                "(D) A false, R true."
+              ],
+              "answer": "(A) Both true and R explains A.",
+              "hints": [
+                "List the sample space of “odd” outcomes and the outcomes that are both odd and prime. Then check whether the formula in R is exactly what you used."
+              ],
+              "solution": "**Step 1:** Define events: $B=\\{1,3,5\\}$ (odd), $A=\\{2,3,5\\}$ (prime), $A∩B=\\{3,5\\}$.\n\n**Step 2:** Apply the formula.\n\n$P(A\\vert B)=\\frac{P(A∩B)}{P(B)}=\\frac{2/6}{3/6}=\\frac{2}{3}$\n\n**Step 3:** A is true, R is true, and R is the formula used to get A.\n\n**Answer: (A)**"
+            },
+            {
+              "id": "pyq2026_020",
+              "number": 20,
+              "type": "mcq",
+              "variate": false,
+              "question": "**Assertion (A):** The lines $x=py+q, z=ry+s$ and $x=p'y+q', z=r'y+s'$ are perpendicular when $pp'+rr'=1$.\n\n**Reason (R):** Two lines $\\vec{r}={\\vec{a}}_{1}+λ{\\vec{b}}_{1}$ and $\\vec{r}={\\vec{a}}_{2}+μ{\\vec{b}}_{2}$ are perpendicular if ${\\vec{b}}_{1}⋅{\\vec{b}}_{2}=0$.",
+              "options": [
+                "(A) Both true and R explains A.",
+                "(B) Both true, R does not explain A.",
+                "(C) A true, R false.",
+                "(D) A false, R true."
+              ],
+              "answer": "(D) A false, R true.",
+              "hints": [
+                "Rewrite each line in symmetric form with $y$ as the common ratio to read off the direction ratios. Then apply the condition in R and see what it gives for $pp'+rr'$."
+              ],
+              "solution": "**Step 1:** Symmetric form gives direction ratios.\n\n$\\frac{x-q}{p}=y=\\frac{z-s}{r}⇒(p,1,r),  \\frac{x-q'}{p'}=y=\\frac{z-s'}{r'}⇒(p',1,r')$\n\n**Step 2:** Perpendicularity: ${\\vec{b}}_{1}⋅{\\vec{b}}_{2}=0$.\n\n$pp'+1+rr'=0 ⇒ pp'+rr'=-1$\n\n**Step 3:** A claims $pp'+rr'=1$, so A is false. R is the correct general rule, so R is true.\n\n**Answer: (D)**"
+            },
+            {
+              "id": "pyq2026_021",
+              "number": 21,
+              "type": "mcq",
+              "variate": false,
+              "question": "For any square matrix $A$ with real entries, if $A+A'$ is a symmetric matrix then",
+              "options": [
+                "(A) $(A-A')$ cannot be skew symmetric",
+                "(B) $(A-A')$ is a skew symmetric matrix",
+                "(C) $A$ is always symmetric",
+                "(D) $A$ is always skew symmetric"
+              ],
+              "answer": "(B) $(A-A')$ is a skew symmetric matrix",
+              "hints": [
+                "Take the transpose of $A-A'$ and compare it with $-(A-A')$. Think about whether a general $A$ must be symmetric or skew symmetric."
+              ],
+              "solution": "**Step 1:** $(A+A')'=A'+A=A+A'$, so $A+A'$ is always symmetric.\n\n**Step 2:** Transpose of $A-A'$.\n\n$(A-A')'=A'-A=-(A-A')$\n\n**Step 3:** So $A-A'$ is skew symmetric. Options (C) and (D) are false for a general $A$.\n\n**Answer: (B)**"
+            },
+            {
+              "id": "pyq2026_022",
+              "number": 22,
+              "type": "mcq",
+              "variate": false,
+              "question": "A matrix $B={[b_{ij}]}_{m×m}$ is said to be a diagonal matrix if",
+              "options": [
+                "(A) $b_{ij}=0$ when $i=j$",
+                "(B) $b_{ij}=1$ when $i=j$",
+                "(C) $b_{ij}=1$ when $i≠j$",
+                "(D) $b_{ij}=0$ when $i≠j$"
+              ],
+              "answer": "(D) $b_{ij}=0$ when $i≠j$",
+              "hints": [
+                "Which positions form the main diagonal? A diagonal matrix has zeros everywhere else."
+              ],
+              "solution": "**Step 1:** A diagonal matrix is a square matrix whose elements outside the main diagonal are all zero.\n\n**Step 2:** The main diagonal means $i=j$, so the off-diagonal condition is $i≠j$.\n\n$b_{ij}=0\\text{ whenever }i≠j$\n\n**Answer: (D)**"
+            },
+            {
+              "id": "pyq2026_023",
+              "number": 23,
+              "type": "mcq",
+              "variate": false,
+              "question": "If $A$ is a non-singular matrix, then which of the following is **not** true?",
+              "options": [
+                "(A) $adjA$ is singular",
+                "(B) ${(adjA)}^{-1}=adj(A^{-1})$",
+                "(C) $\\lvert A\\rvert≠0$",
+                "(D) $A^{-1}$ exists"
+              ],
+              "answer": "(A) $adjA$ is singular",
+              "hints": [
+                "Recall the formula for $\\lvert adjA\\rvert$ in terms of $\\lvert A\\rvert$ for a matrix of order $n$. Is it zero or non-zero when $\\lvert A\\rvert≠0$?"
+              ],
+              "solution": "**Step 1:** Non-singular means $\\lvert A\\rvert≠0$, so $A^{-1}$ exists.\n\n**Step 2:** For a matrix of order $n$,\n\n$\\lvert adjA\\rvert={\\lvert A\\rvert}^{n-1}≠0$\n\n**Step 3:** So $adjA$ is non-singular, and the statement “$adjA$ is singular” is not true.\n\n**Answer: (A)**"
+            },
+            {
+              "id": "pyq2026_024",
+              "number": 24,
+              "type": "mcq",
+              "variate": false,
+              "question": "If $f(x)=\\left\\{\\begin{matrix} \\frac{x^{2}-4x-5}{x+1}, & x≠-1 \\\\ k, & x=-1 \\end{matrix}\\right.$ is continuous at $x=-1$, then $k$ is",
+              "options": [
+                "(A) any real value",
+                "(B) $6$",
+                "(C) $-1$",
+                "(D) $-6$"
+              ],
+              "answer": "(D) $-6$",
+              "hints": [
+                "Continuity at a point needs $\\lim_{x→-1}f(x)=f(-1)$. Factorise the numerator to cancel the common factor before taking the limit."
+              ],
+              "solution": "**Step 1:** Continuity requires $\\lim_{x→-1}f(x)=f(-1)=k$.\n\n**Step 2:** Factorise.\n\n$\\frac{x^{2}-4x-5}{x+1}=\\frac{(x-5)(x+1)}{x+1}=x-5 (x≠-1)$\n\n**Step 3:** Take the limit.\n\n$k=\\lim_{x→-1}(x-5)=-6$\n\n**Answer: (D)**"
+            },
+            {
+              "id": "pyq2026_025",
+              "number": 25,
+              "type": "mcq",
+              "variate": false,
+              "question": "For the inverse trigonometric functions, which of the following principal value branches is **not** correctly defined?",
+              "options": [
+                "(A) $\\tan^{-1}\\mathbb{:R→}(-\\frac{π}{2},\\frac{π}{2})$",
+                "(B) $\\sec^{-1}\\mathbb{:R-}(-1,1)→[0,π]-\\{\\frac{π}{2}\\}$",
+                "(C) $\\cot^{-1}\\mathbb{:R→}(0,π)$",
+                "(D) ${cosec}^{-1}\\mathbb{:R-}(-1,1)→(-\\frac{π}{2},\\frac{π}{2})$"
+              ],
+              "answer": "(D) ${cosec}^{-1}\\mathbb{:R-}(-1,1)→(-\\frac{π}{2},\\frac{π}{2})$",
+              "hints": [
+                "Recall the standard range of each inverse function. For cosecant, ask which value of the range can never be reached because $cosec$ is undefined there."
+              ],
+              "solution": "**Step 1:** Standard branches.\n\n$\\tan^{-1}x∈(-\\frac{π}{2},\\frac{π}{2}), \\cot^{-1}x∈(0,π), \\sec^{-1}x∈[0,π]-\\{\\frac{π}{2}\\}$\n\n**Step 2:** $cosec0$ is undefined, so $0$ must be removed from the range.\n\n${cosec}^{-1}x∈[-\\frac{π}{2},\\frac{π}{2}]-\\{0\\}$\n\n**Step 3:** Option (D) does not remove $0$, so it is incorrectly defined.\n\n**Answer: (D)**"
+            },
+            {
+              "id": "pyq2026_026",
+              "number": 26,
+              "type": "mcq",
+              "variate": false,
+              "question": "Let $A=[\\begin{matrix} 0 & -3 & 4 \\\\ 1 & 0 & 2 \\end{matrix}]$ and $B=[\\begin{matrix} -3 & 0 & 1 \\\\ 2 & 4 & 0 \\end{matrix}]$. If $A+B+C=0$, then $C$ is",
+              "options": [
+                "(A) $[\\begin{matrix} -3 & -3 & 5 \\\\ 3 & 4 & 2 \\end{matrix}]$",
+                "(B) $[\\begin{matrix} 3 & 3 & 5 \\\\ -3 & -4 & -2 \\end{matrix}]$",
+                "(C) $[\\begin{matrix} 3 & 3 & -5 \\\\ -3 & -4 & -2 \\end{matrix}]$",
+                "(D) $[\\begin{matrix} -3 & -3 & -5 \\\\ 3 & 4 & 2 \\end{matrix}]$"
+              ],
+              "answer": "(C) $[\\begin{matrix} 3 & 3 & -5 \\\\ -3 & -4 & -2 \\end{matrix}]$",
+              "hints": [
+                "Isolate $C$ in terms of $A$ and $B$, add the matrices entry by entry, then change every sign."
+              ],
+              "solution": "**Step 1:** $C=-(A+B)$.\n\n**Step 2:** Add.\n\n$A+B=[\\begin{matrix} -3 & -3 & 5 \\\\ 3 & 4 & 2 \\end{matrix}]$\n\n**Step 3:** Negate.\n\n$C=[\\begin{matrix} 3 & 3 & -5 \\\\ -3 & -4 & -2 \\end{matrix}]$\n\n**Answer: (C)**"
+            },
+            {
+              "id": "pyq2026_027",
+              "number": 27,
+              "type": "mcq",
+              "variate": false,
+              "question": "The vectors $\\vec{a}=3\\hat{i}+2\\hat{j}+λ\\hat{k}$ and $\\vec{b}=2\\hat{i}-4\\hat{j}+5\\hat{k}$ represent the two strips of a Red Cross sign (the strips are perpendicular). Then $λ$ is",
+              "options": [
+                "(A) $1$",
+                "(B) $\\frac{5}{2}$",
+                "(C) $\\frac{2}{5}$",
+                "(D) $0$"
+              ],
+              "answer": "(C) $\\frac{2}{5}$",
+              "hints": [
+                "Perpendicular strips mean the vectors have a particular value of dot product. Write it in components and solve the linear equation in $λ$."
+              ],
+              "solution": "**Step 1:** The strips meet at right angles, so $\\vec{a}⋅\\vec{b}=0$.\n\n**Step 2:** Compute.\n\n$6-8+5λ=0$\n\n**Step 3:** Solve.\n\n$λ=\\frac{2}{5}$\n\n**Answer: (C)**"
+            },
+            {
+              "id": "pyq2026_028",
+              "number": 28,
+              "type": "mcq",
+              "variate": false,
+              "question": "If $3P(A)=P(B)=\\frac{3}{5}$ and $P(A\\vert B)=\\frac{2}{3}$, then $P(A∪B)$ is",
+              "options": [
+                "(A) $\\frac{3}{5}$",
+                "(B) $\\frac{1}{5}$",
+                "(C) $\\frac{2}{15}$",
+                "(D) $\\frac{2}{5}$"
+              ],
+              "answer": "(D) $\\frac{2}{5}$",
+              "hints": [
+                "First find $P(A)$ and $P(B)$ from the given condition. Use $P(A∩B)=P(A\\vert B) P(B)$, then the formula $P(A∪B)=P(A)+P(B)-P(A∩B)$."
+              ],
+              "solution": "**Step 1:** $P(A)=\\frac{1}{5}, P(B)=\\frac{3}{5}$.\n\n**Step 2:** Conditional probability.\n\n$P(A∩B)=P(A\\vert B) P(B)=\\frac{2}{3}⋅\\frac{3}{5}=\\frac{2}{5}$\n\n**Step 3:** Union formula.\n\n$P(A∪B)=\\frac{1}{5}+\\frac{3}{5}-\\frac{2}{5}=\\frac{2}{5}$\n\n**Answer: (D)**\n\n*Note: with these numbers *$P(A∩B)>P(A)$*, which is not possible for real events, so the data is inconsistent. The answer above is what the standard method gives.*"
+            },
+            {
+              "id": "pyq2026_029",
+              "number": 29,
+              "type": "mcq",
+              "variate": false,
+              "question": "If the area of $△ABC$ with vertices $A(3,1)$, $B(-2,1)$, $C(0,k)$ is $5$ sq. units, then the values of $k$ are",
+              "options": [
+                "(A) $3, 1$",
+                "(B) $-1, 3$",
+                "(C) $-1, 2$",
+                "(D) $0, 2$"
+              ],
+              "answer": "(B) $-1, 3$",
+              "hints": [
+                "Use the determinant formula for the area of a triangle. Because area is positive, the expression inside can be $+10$ or $-10$, giving two values of $k$."
+              ],
+              "solution": "**Step 1:** Area formula.\n\n$\\frac{1}{2}\\lvert3(1-k)+(-2)(k-1)+0\\rvert=5$\n\n**Step 2:** Simplify.\n\n$\\frac{1}{2}\\lvert5-5k\\rvert=5 ⇒ \\lvert1-k\\rvert=2$\n\n**Step 3:** Solve.\n\n$1-k=2\\text{ or }1-k=-2 ⇒ k=-1\\text{ or }k=3$\n\n**Answer: (B)**"
+            },
+            {
+              "id": "pyq2026_030",
+              "number": 30,
+              "type": "mcq",
+              "variate": false,
+              "question": "$∫\\sqrt{\\frac{1+cosx}{1-cosx}} dx$ is equal to",
+              "options": [
+                "(A) $2log\\lvert sin\\frac{x}{2}\\rvert+C$",
+                "(B) $\\frac{1}{2}log\\lvert sin2x\\rvert+C$",
+                "(C) $log\\lvert1-cos2x\\rvert+C$",
+                "(D) $log\\lvert1+cos2x\\rvert+C$"
+              ],
+              "answer": "(A) $2log\\lvert sin\\frac{x}{2}\\rvert+C$",
+              "hints": [
+                "Rewrite $1+cosx$ and $1-cosx$ using half-angle identities. The square root then simplifies to a single trigonometric function of $\\frac{x}{2}$."
+              ],
+              "solution": "**Step 1:** Half-angle identities.\n\n$1+cosx=2\\cos^{2}\\frac{x}{2},  1-cosx=2\\sin^{2}\\frac{x}{2}$\n\n**Step 2:** Simplify the integrand.\n\n$\\sqrt{\\frac{1+cosx}{1-cosx}}=cot\\frac{x}{2}$\n\n**Step 3:** Integrate.\n\n$∫cot\\frac{x}{2} dx=2log\\lvert sin\\frac{x}{2}\\rvert+C$\n\n**Answer: (A)**"
+            },
+            {
+              "id": "pyq2026_031",
+              "number": 31,
+              "type": "mcq",
+              "variate": false,
+              "question": "If $\\int_{0}^{1}{(6x^{2}-4x+k)} dx=0$, then $k$ is",
+              "options": [
+                "(A) $1$",
+                "(B) $0$",
+                "(C) $2$",
+                "(D) $-1$"
+              ],
+              "answer": "(B) $0$",
+              "hints": [
+                "Integrate term by term (treat $k$ as a constant), substitute the limits, and solve the resulting equation for $k$."
+              ],
+              "solution": "**Step 1:** Integrate.\n\n${[2x^{3}-2x^{2}+kx]}_{0}^{1}=0$\n\n**Step 2:** Substitute the limits.\n\n$2-2+k=0$\n\n**Step 3:** Solve.\n\n$k=0$\n\n**Answer: (B)**"
+            },
+            {
+              "id": "pyq2026_032",
+              "number": 32,
+              "type": "mcq",
+              "variate": false,
+              "question": "If the position vector $\\vec{p}$ of the point $(24,n)$ satisfies $\\lvert\\vec{p}\\rvert=25$, then $n$ is",
+              "options": [
+                "(A) $±49$",
+                "(B) $±5$",
+                "(C) $±1$",
+                "(D) $±7$"
+              ],
+              "answer": "(D) $±7$",
+              "hints": [
+                "The magnitude of a position vector $x\\hat{i}+y\\hat{j}$ is $\\sqrt{x^{2}+y^{2}}$. Square both sides and remember that a square root gives two signs."
+              ],
+              "solution": "**Step 1:** Magnitude.\n\n$\\sqrt{24^{2}+n^{2}}=25$\n\n**Step 2:** Square both sides.\n\n$576+n^{2}=625 ⇒ n^{2}=49$\n\n**Step 3:** Solve.\n\n$n=±7$\n\n**Answer: (D)**"
+            },
+            {
+              "id": "pyq2026_033",
+              "number": 33,
+              "type": "mcq",
+              "variate": false,
+              "question": "The order and degree of the differential equation $y={(\\frac{d^{2}y}{dx^{2}})}^{2}-λ\\frac{dy}{dx}$ are",
+              "options": [
+                "(A) order 2, degree 2",
+                "(B) order 2, degree 3",
+                "(C) order 1, degree 2",
+                "(D) order 2, degree 4"
+              ],
+              "answer": "(A) order 2, degree 2",
+              "hints": [
+                "Order is the highest derivative present. Degree is the power of that highest derivative, provided the equation is a polynomial in the derivatives."
+              ],
+              "solution": "**Step 1:** The highest derivative is $\\frac{d^{2}y}{dx^{2}}$, so the order is $2$.\n\n**Step 2:** The equation is already polynomial in the derivatives, and $\\frac{d^{2}y}{dx^{2}}$ appears with power $2$.\n\n$\\text{degree}=2$\n\n**Answer: (A)**"
+            },
+            {
+              "id": "pyq2026_034",
+              "number": 34,
+              "type": "mcq",
+              "variate": false,
+              "question": "The corner points of the feasible region of an LPP are $(0,0),(0,40),(20,40),(60,20),(60,0)$. If $Z=4x+3y$, then the maximum value is",
+              "options": [
+                "(A) $200$",
+                "(B) $300$",
+                "(C) $240$",
+                "(D) $120$"
+              ],
+              "answer": "(B) $300$",
+              "hints": [
+                "Evaluate $Z=4x+3y$ at every corner point and pick the largest."
+              ],
+              "solution": "**Step 1:** Evaluate $Z$.\n\n$Z(0,0)=0, Z(0,40)=120, Z(20,40)=200, Z(60,20)=300, Z(60,0)=240$\n\n**Step 2:** The largest value is $300$.\n\n**Answer: (B)**"
+            },
+            {
+              "id": "pyq2026_035",
+              "number": 35,
+              "type": "mcq",
+              "variate": false,
+              "question": "An ant crawls along the line $y=2x-4$. The area bounded by the line, the $y$-axis, the $x$-axis and $x=1$ is",
+              "options": [
+                "(A) $1$ sq. unit",
+                "(B) $3$ sq. units",
+                "(C) $2$ sq. units",
+                "(D) $4$ sq. units"
+              ],
+              "answer": "(B) $3$ sq. units",
+              "hints": [
+                "Check the sign of $y=2x-4$ for $0≤x≤1$. If $y$ is negative, the area is $∫(-y) dx$."
+              ],
+              "solution": "**Step 1:** For $0≤x≤1$, $2x-4<0$, so $\\lvert y\\rvert=4-2x$.\n\n**Step 2:** Area $=\\int_{0}^{1}{\\lvert y\\rvert} dx$.\n\n$A=\\int_{0}^{1}{(4-2x)} dx$\n\n**Step 3:** Evaluate.\n\n$A={[4x-x^{2}]}_{0}^{1}=4-1=3\\text{ sq. units}$\n\n**Answer: (B)**"
+            },
+            {
+              "id": "pyq2026_036",
+              "number": 36,
+              "type": "mcq",
+              "variate": false,
+              "question": "The general solution of the differential equation $\\frac{dy}{dx}=e^{3x-y}$ is",
+              "options": [
+                "(A) $3e^{y}=e^{3x}+C$",
+                "(B) $log(3x-y)=C$",
+                "(C) $e^{3x-y}=C$",
+                "(D) $-e^{y}+3e^{3x}=C$"
+              ],
+              "answer": "(A) $3e^{y}=e^{3x}+C$",
+              "hints": [
+                "Split $e^{3x-y}$ as a product, then separate the variables so all $y$ terms are with $dy$ and all $x$ terms with $dx$. Integrate both sides."
+              ],
+              "solution": "**Step 1:** Separate the variables using $e^{3x-y}=e^{3x}e^{-y}$.\n\n$e^{y} dy=e^{3x} dx$\n\n**Step 2:** Integrate.\n\n$e^{y}=\\frac{e^{3x}}{3}+C_{1}$\n\n**Step 3:** Multiply by $3$.\n\n$3e^{y}=e^{3x}+C$\n\n**Answer: (A)**"
+            },
+            {
+              "id": "pyq2026_037",
+              "number": 37,
+              "type": "mcq",
+              "variate": false,
+              "question": "The derivative of $\\cos^{-1}(\\frac{sinx+cosx}{\\sqrt{2}})$, $-\\frac{π}{4}<x<\\frac{π}{4}$, with respect to $x$ is",
+              "options": [
+                "(A) $-1$",
+                "(B) $1$",
+                "(C) $\\frac{π}{4}$",
+                "(D) $-\\frac{π}{4}$"
+              ],
+              "answer": "(A) $-1$",
+              "hints": [
+                "Write $\\frac{sinx+cosx}{\\sqrt{2}}$ as a single cosine of an angle (use $cos\\frac{π}{4}=sin\\frac{π}{4}=\\frac{1}{\\sqrt{2}}$). Check the angle lies in $[0,π]$ before cancelling $\\cos^{-1}cos$."
+              ],
+              "solution": "**Step 1:** Rewrite the argument.\n\n$\\frac{sinx+cosx}{\\sqrt{2}}=cos(\\frac{π}{4}-x)$\n\n**Step 2:** For $-\\frac{π}{4}<x<\\frac{π}{4}$, $0<\\frac{π}{4}-x<\\frac{π}{2}$, which lies in $[0,π]$, so\n\n$y=\\cos^{-1}cos(\\frac{π}{4}-x)=\\frac{π}{4}-x$\n\n**Step 3:** Differentiate.\n\n$\\frac{dy}{dx}=-1$\n\n**Answer: (A)**"
+            },
+            {
+              "id": "pyq2026_038",
+              "number": 38,
+              "type": "mcq",
+              "variate": false,
+              "question": "The absolute minimum value of $f(x)={(x-2)}^{2}+5$ in the interval $[-3,2]$ is",
+              "options": [
+                "(A) $-3$",
+                "(B) $2$",
+                "(C) $5$",
+                "(D) $30$"
+              ],
+              "answer": "(C) $5$",
+              "hints": [
+                "Find the critical point, then compare $f$ at the critical point and both end points of the closed interval."
+              ],
+              "solution": "**Step 1:** $f'(x)=2(x-2)=0⇒x=2$, which is an end point.\n\n**Step 2:** Evaluate at the end points.\n\n$f(-3)=25+5=30,  f(2)=0+5=5$\n\n**Step 3:** The smaller value is $5$.\n\n**Answer: (C)**"
+            },
+            {
+              "id": "pyq2026_039",
+              "number": 39,
+              "type": "mcq",
+              "variate": false,
+              "question": "The direction cosines of the line $\\frac{1-x}{0}=y=z$ are",
+              "options": [
+                "(A) $1,1,1$",
+                "(B) $0,-\\frac{1}{\\sqrt{2}},-\\frac{1}{\\sqrt{2}}$",
+                "(C) $1,0,0$",
+                "(D) $0,-1,-1$"
+              ],
+              "answer": "(B) $0,-\\frac{1}{\\sqrt{2}},-\\frac{1}{\\sqrt{2}}$",
+              "hints": [
+                "Rewrite the line so each ratio has the form $\\frac{x-x_{1}}{a}$ to read the direction ratios. Direction cosines are the direction ratios divided by their magnitude, so they must satisfy $l^{2}+m^{2}+n^{2}=1$."
+              ],
+              "solution": "**Step 1:** Write $\\frac{x-1}{0}=\\frac{y}{-1}=\\frac{z}{-1}$. Direction ratios: $(0,-1,-1)$.\n\n**Step 2:** Magnitude.\n\n$\\sqrt{0^{2}+{(-1)}^{2}+{(-1)}^{2}}=\\sqrt{2}$\n\n**Step 3:** Direction cosines.\n\n$(0, -\\frac{1}{\\sqrt{2}}, -\\frac{1}{\\sqrt{2}})$\n\n**Answer: (B)**"
+            },
+            {
+              "id": "pyq2026_040",
+              "number": 40,
+              "type": "mcq",
+              "variate": false,
+              "question": "In a linear programming problem, the linear function which has to be maximised or minimised is called",
+              "options": [
+                "(A) a feasible function",
+                "(B) an objective function",
+                "(C) an optimal function",
+                "(D) a constraint"
+              ],
+              "answer": "(B) an objective function",
+              "hints": [
+                "Recall the standard terms in LPP: the function $Z=ax+by$ and the inequalities restricting $x,y$ have different names."
+              ],
+              "solution": "**Step 1:** The function $Z=ax+by$ whose maximum or minimum is sought is, by definition, the objective function.\n\n**Answer: (B)**"
+            },
+            {
+              "id": "pyq2026_041",
+              "number": 41,
+              "type": "mcq",
+              "variate": false,
+              "question": "For the feasible region shown (shaded, with corner points $(3,2),(5,0),(9,0)$ bounded by the lines $x+y=5$ and $x+3y=9$), the non-trivial constraints are",
+              "options": [
+                "(A) $x+y≤5, x+3y≤9$",
+                "(B) $x+y≤5, x+3y≥9$",
+                "(C) $x+y≥5, x+3y≤9$",
+                "(D) $x+y≥5, 3x+y≤9$"
+              ],
+              "answer": "(C) $x+y≥5, x+3y≤9$",
+              "hints": [
+                "Take a test point that clearly lies inside the shaded region (for example one on the $x$-axis between $5$ and $9$) and check which inequality sign each line needs to include it."
+              ],
+              "solution": "**Step 1:** The lines meet the axes at $x+y=5:(5,0),(0,5)$ and $x+3y=9:(9,0),(0,3)$.\n\n**Step 2:** Test the point $(7,0)$ inside the shaded region.\n\n$7+0=7≥5,  7+0=7≤9$\n\n**Step 3:** The region lies above $x+y=5$ and below $x+3y=9$.\n\n$x+y≥5,  x+3y≤9$\n\n**Answer: (C)**"
+            },
+            {
+              "id": "pyq2026_042",
+              "number": 42,
+              "type": "mcq",
+              "variate": false,
+              "question": "For two events $A,B$ with $P(A)≠0$ and $P(B)≠1$, $P(A'\\vert B')=$",
+              "options": [
+                "(A) $1-P(A\\vert B)$",
+                "(B) $1-P(A'\\vert B)$",
+                "(C) $1-\\frac{P(A∩B)}{P(B')}$",
+                "(D) $1-\\frac{P(A∪B)}{P(B')}$"
+              ],
+              "answer": "(D) $1-\\frac{P(A∪B)}{P(B')}$",
+              "hints": [
+                "Start from the definition of conditional probability. Use De Morgan’s law to rewrite $A'∩B'$ as the complement of a union."
+              ],
+              "solution": "**Step 1:** Definition.\n\n$P(A'\\vert B')=\\frac{P(A'∩B')}{P(B')}$\n\n**Step 2:** De Morgan’s law.\n\n$A'∩B'=(A∪B)' ⇒ P(A'∩B')=1-P(A∪B)$\n\n**Step 3:** Substitute.\n\n$P(A'\\vert B')=\\frac{1-P(A∪B)}{P(B')}$\n\n**Answer: (D)**"
+            },
+            {
+              "id": "pyq2026_043",
+              "number": 43,
+              "type": "mcq",
+              "variate": false,
+              "question": "A relation $R$ on $A=\\{1,2,3\\}$ is $R=\\{(1,3),(3,3),(1,1),(2,2),(3,1)\\}$. It is",
+              "options": [
+                "(A) only reflexive and symmetric",
+                "(B) reflexive only",
+                "(C) only reflexive and transitive",
+                "(D) reflexive, symmetric and transitive"
+              ],
+              "answer": "(D) reflexive, symmetric and transitive",
+              "hints": [
+                "Test the three properties one by one: reflexive (all $(a,a)$ present), symmetric (reverse of every pair present), transitive (for all chains $(a,b),(b,c)$, is $(a,c)$ present?)."
+              ],
+              "solution": "**Step 1:** Reflexive: $(1,1),(2,2),(3,3)∈R$.\n\n**Step 2:** Symmetric: $(1,3)∈R⇒(3,1)∈R$, and the other pairs are self-paired.\n\n**Step 3:** Transitive: $(1,3),(3,1)⇒(1,1)∈R$; $(3,1),(1,3)⇒(3,3)∈R$; all other chains give pairs in $R$.\n\n**Step 4:** So $R$ is reflexive, symmetric and transitive.\n\n**Answer: (D)**"
+            },
+            {
+              "id": "pyq2026_044",
+              "number": 44,
+              "type": "mcq",
+              "variate": false,
+              "question": "If $A$ and $B$ are square matrices of the same order, which of the following is/are always true?\n\n(i) $(A+B)(A-B)=A^{2}-B^{2}$   (ii) $AB=BA$   (iii) ${(A+B)}^{2}=A^{2}+AB+BA+B^{2}$   (iv) $AB=0⇒A=0$ or $B=0$",
+              "options": [
+                "(A) only (i) and (iii)",
+                "(B) only (ii) and (iii)",
+                "(C) only (iii)",
+                "(D) only (iii) and (iv)"
+              ],
+              "answer": "(C) only (iii)",
+              "hints": [
+                "Matrix multiplication is not commutative, and the product of two non-zero matrices can be zero. Expand (i) and (iii) carefully keeping the order of factors."
+              ],
+              "solution": "**Step 1:** Expand (i).\n\n$(A+B)(A-B)=A^{2}-AB+BA-B^{2}≠A^{2}-B^{2}\\text{ in general}$\n\n**Step 2:** (ii) and (iv) are false in general (not commutative; zero divisors exist).\n\n**Step 3:** Expand (iii).\n\n$(A+B)(A+B)=A^{2}+AB+BA+B^{2} \\text{(always true)}$\n\n**Answer: (C)**"
+            },
+            {
+              "id": "pyq2026_045",
+              "number": 45,
+              "type": "mcq",
+              "variate": false,
+              "question": "If $A=[\\begin{matrix} 1 & a & b \\\\ -1 & 2 & c \\\\ 0 & 5 & 3 \\end{matrix}]$ is a symmetric matrix, then $3a+b+c$ is",
+              "options": [
+                "(A) $2$",
+                "(B) $6$",
+                "(C) $4$",
+                "(D) $0$"
+              ],
+              "answer": "(A) $2$",
+              "hints": [
+                "For a symmetric matrix, $a_{ij}=a_{ji}$. Match each unknown with its mirror entry across the main diagonal."
+              ],
+              "solution": "**Step 1:** Symmetric means $a_{ij}=a_{ji}$.\n\n$a=-1,  b=0,  c=5$\n\n**Step 2:** Substitute.\n\n$3a+b+c=-3+0+5=2$\n\n**Answer: (A)**"
+            },
+            {
+              "id": "pyq2026_046",
+              "number": 46,
+              "type": "mcq",
+              "variate": false,
+              "question": "If $A=[\\begin{matrix} tanx & cotx \\\\ -cotx & tanx \\end{matrix}]$ and $A+A'=2I$, then $x∈(0,\\frac{π}{2})$ is",
+              "options": [
+                "(A) $0$",
+                "(B) $\\frac{π}{3}$",
+                "(C) $\\frac{π}{4}$",
+                "(D) $\\frac{π}{2}$"
+              ],
+              "answer": "(C) $\\frac{π}{4}$",
+              "hints": [
+                "Write $A'$ by swapping rows and columns, add it to $A$, and compare each entry with $2I$. Only the diagonal entries give a useful equation."
+              ],
+              "solution": "**Step 1:** Compute $A+A'$.\n\n$A+A'=[\\begin{matrix} 2tanx & 0 \\\\ 0 & 2tanx \\end{matrix}]$\n\n**Step 2:** Equate to $2I$.\n\n$2tanx=2 ⇒ tanx=1$\n\n**Step 3:** Solve in $(0,\\frac{π}{2})$.\n\n$x=\\frac{π}{4}$\n\n**Answer: (C)**"
+            },
+            {
+              "id": "pyq2026_047",
+              "number": 47,
+              "type": "mcq",
+              "variate": false,
+              "question": "For a square matrix $A$, ${(3A)}^{-1}=$",
+              "options": [
+                "(A) $3A^{-1}$",
+                "(B) $9A^{-1}$",
+                "(C) $\\frac{1}{3}A^{-1}$",
+                "(D) $\\frac{1}{9}A^{-1}$"
+              ],
+              "answer": "(C) $\\frac{1}{3}A^{-1}$",
+              "hints": [
+                "Find the matrix $X$ such that $(3A)X=I$. Pull the scalar $3$ out of the product."
+              ],
+              "solution": "**Step 1:** For a non-zero scalar $k$, ${(kA)}^{-1}=\\frac{1}{k}A^{-1}$.\n\n**Step 2:** Check.\n\n$(3A)(\\frac{1}{3}A^{-1})=AA^{-1}=I$\n\n**Answer: (C)**"
+            },
+            {
+              "id": "pyq2026_048",
+              "number": 48,
+              "type": "mcq",
+              "variate": false,
+              "question": "If $∣\\begin{matrix} -1 & -2 & 5 \\\\ -2 & a & -4 \\\\ 0 & 4 & 2a \\end{matrix}∣=-80$, then the sum of all possible values of $a$ is",
+              "options": [
+                "(A) $4$",
+                "(B) $6$",
+                "(C) $-4$",
+                "(D) $9$"
+              ],
+              "answer": "(C) $-4$",
+              "hints": [
+                "Expand along the first row to get a quadratic in $a$. For the sum of the roots of $a^{2}+pa+q=0$, you can use $-p$."
+              ],
+              "solution": "**Step 1:** Expand along the first row.\n\n$-1(2a^{2}+16)+2(-4a)+5(-8)=-2a^{2}-8a-56$\n\n**Step 2:** Equate to $-80$.\n\n$-2a^{2}-8a-56=-80 ⇒ a^{2}+4a-12=0$\n\n**Step 3:** Factorise.\n\n$(a+6)(a-2)=0 ⇒ a=-6, 2$\n\n**Step 4:** Sum of values.\n\n$-6+2=-4$\n\n**Answer: (C)**"
+            },
+            {
+              "id": "pyq2026_049",
+              "number": 49,
+              "type": "mcq",
+              "variate": false,
+              "question": "If $x+y=xy$, then $\\frac{dy}{dx}$ is",
+              "options": [
+                "(A) $\\frac{y}{x-1}$",
+                "(B) $\\frac{1}{x-1}$",
+                "(C) $\\frac{y-1}{x-1}$",
+                "(D) $\\frac{1-y}{x-1}$"
+              ],
+              "answer": "(D) $\\frac{1-y}{x-1}$",
+              "hints": [
+                "Differentiate both sides with respect to $x$ using the product rule on $xy$. Collect all $\\frac{dy}{dx}$ terms on one side."
+              ],
+              "solution": "**Step 1:** Differentiate implicitly.\n\n$1+\\frac{dy}{dx}=y+x\\frac{dy}{dx}$\n\n**Step 2:** Collect $\\frac{dy}{dx}$.\n\n$\\frac{dy}{dx}(1-x)=y-1$\n\n**Step 3:** Solve.\n\n$\\frac{dy}{dx}=\\frac{y-1}{1-x}=\\frac{1-y}{x-1}$\n\n**Answer: (D)**"
+            },
+            {
+              "id": "pyq2026_050",
+              "number": 50,
+              "type": "mcq",
+              "variate": false,
+              "question": "$∫\\frac{dx}{secx+tanx}$ is equal to",
+              "options": [
+                "(A) $log\\lvert secx+tanx\\rvert+C$",
+                "(B) $log\\lvert secx-tanx\\rvert+C$",
+                "(C) $log\\lvert1+cosx\\rvert+C$",
+                "(D) $log\\lvert1+sinx\\rvert+C$"
+              ],
+              "answer": "(D) $log\\lvert1+sinx\\rvert+C$",
+              "hints": [
+                "Rewrite $secx$ and $tanx$ in terms of $sinx$ and $cosx$ and simplify. The numerator should then be the derivative of the denominator."
+              ],
+              "solution": "**Step 1:** Rewrite.\n\n$\\frac{1}{secx+tanx}=\\frac{cosx}{1+sinx}$\n\n**Step 2:** Put $t=1+sinx$, so $dt=cosx dx$.\n\n$∫\\frac{dt}{t}=log\\lvert t\\rvert+C$\n\n**Step 3:** Back-substitute.\n\n$log\\lvert1+sinx\\rvert+C$\n\n**Answer: (D)**"
+            },
+            {
+              "id": "pyq2026_051",
+              "number": 51,
+              "type": "mcq",
+              "variate": false,
+              "question": "For $f(x)=x+\\frac{1}{x}$ ($x≠0$),",
+              "options": [
+                "(A) local maximum value is $2$",
+                "(B) local minimum value is $-2$",
+                "(C) local maximum value is $-2$",
+                "(D) local minimum value $<$ local maximum value"
+              ],
+              "answer": "(C) local maximum value is $-2$",
+              "hints": [
+                "Find the critical points from $f'(x)=0$. Use the second derivative test at each to decide maximum or minimum, then compute the values of $f$ there."
+              ],
+              "solution": "**Step 1:** Critical points.\n\n$f'(x)=1-\\frac{1}{x^{2}}=0 ⇒ x=±1$\n\n**Step 2:** Second derivative.\n\n$f″(x)=\\frac{2}{x^{3}}: f″(1)>0 (\\text{min}), f″(-1)<0 (\\text{max})$\n\n**Step 3:** Values.\n\n$f(1)=2 (\\text{local min}),  f(-1)=-2 (\\text{local max})$\n\n**Answer: (C)**"
+            },
+            {
+              "id": "pyq2026_052",
+              "number": 52,
+              "type": "mcq",
+              "variate": false,
+              "question": "Which expression gives the area of the region bounded by $y=x^{2}$ and the line $y=16$?",
+              "options": [
+                "(A) $\\int_{0}^{4}{x^{2}} dx$",
+                "(B) $2\\int_{0}^{4}{x^{2}} dx$",
+                "(C) $\\int_{0}^{16}{\\sqrt{y}} dy$",
+                "(D) $2\\int_{0}^{16}{\\sqrt{y}} dy$"
+              ],
+              "answer": "(D) $2\\int_{0}^{16}{\\sqrt{y}} dy$",
+              "hints": [
+                "Sketch the region. Use horizontal strips: for each $y$ between $0$ and $16$, the strip runs from $x=-\\sqrt{y}$ to $x=\\sqrt{y}$. What is the strip’s length?"
+              ],
+              "solution": "**Step 1:** The parabola is symmetric about the $y$-axis; for a horizontal strip, $x=±\\sqrt{y}$, so its length is $2\\sqrt{y}$.\n\n**Step 2:** Integrate over $y$ from $0$ to $16$.\n\n$A=2\\int_{0}^{16}{\\sqrt{y}} dy$\n\n**Answer: (D)**"
+            },
+            {
+              "id": "pyq2026_053",
+              "number": 53,
+              "type": "mcq",
+              "variate": false,
+              "question": "The general solution of $x^{2} dy+y^{2} dx=0$ is",
+              "options": [
+                "(A) $x^{3}+y^{3}=k$",
+                "(B) $\\frac{1}{y}-\\frac{1}{x}=k$",
+                "(C) $\\frac{1}{y}+\\frac{1}{x}=k$",
+                "(D) $logy^{2}+logx^{2}=k$"
+              ],
+              "answer": "(C) $\\frac{1}{y}+\\frac{1}{x}=k$",
+              "hints": [
+                "Separate the variables: all $y$ terms with $dy$ and all $x$ terms with $dx$. Use $∫u^{-2}du=-u^{-1}$ on both sides."
+              ],
+              "solution": "**Step 1:** Separate.\n\n$\\frac{dy}{y^{2}}=-\\frac{dx}{x^{2}}$\n\n**Step 2:** Integrate.\n\n$-\\frac{1}{y}=\\frac{1}{x}+c$\n\n**Step 3:** Rearrange.\n\n$\\frac{1}{x}+\\frac{1}{y}=k$\n\n**Answer: (C)**"
+            },
+            {
+              "id": "pyq2026_054",
+              "number": 54,
+              "type": "mcq",
+              "variate": false,
+              "question": "The integrating factor of $2x\\frac{dy}{dx}-y=3$ is",
+              "options": [
+                "(A) $\\sqrt{x}$",
+                "(B) $\\frac{1}{\\sqrt{x}}$",
+                "(C) $e^{x}$",
+                "(D) $e^{-x}$"
+              ],
+              "answer": "(B) $\\frac{1}{\\sqrt{x}}$",
+              "hints": [
+                "First divide by $2x$ to reach the form $\\frac{dy}{dx}+Py=Q$. Then evaluate $e^{∫P dx}$."
+              ],
+              "solution": "**Step 1:** Standard form.\n\n$\\frac{dy}{dx}-\\frac{1}{2x} y=\\frac{3}{2x}$\n\n**Step 2:** Integrating factor.\n\n$\\text{I.F.}=e^{∫-\\frac{1}{2x}dx}=e^{-\\frac{1}{2}logx}$\n\n**Step 3:** Simplify.\n\n$\\text{I.F.}=\\frac{1}{\\sqrt{x}}$\n\n**Answer: (B)**"
+            },
+            {
+              "id": "pyq2026_055",
+              "number": 55,
+              "type": "mcq",
+              "variate": false,
+              "question": "If $\\lvert\\vec{a}\\rvert=5$ and $-2≤λ≤1$, then the sum of the greatest and the smallest value of $\\lvertλ\\vec{a}\\rvert$ is",
+              "options": [
+                "(A) $-5$",
+                "(B) $5$",
+                "(C) $10$",
+                "(D) $15$"
+              ],
+              "answer": "(C) $10$",
+              "hints": [
+                "Use $\\lvertλ\\vec{a}\\rvert=\\lvertλ\\rvert \\lvert\\vec{a}\\rvert$. Find the largest and smallest values of $\\lvertλ\\rvert$ on the interval, remembering that the interval includes $0$."
+              ],
+              "solution": "**Step 1:** $\\lvertλ\\vec{a}\\rvert=5\\lvertλ\\rvert$.\n\n**Step 2:** For $λ∈[-2,1]$, $\\lvertλ\\rvert$ ranges from $0$ to $2$.\n\n$\\text{greatest}=5⋅2=10,  \\text{smallest}=0$\n\n**Step 3:** Sum.\n\n$10+0=10$\n\n**Answer: (C)**"
+            },
+            {
+              "id": "pyq2026_056",
+              "number": 56,
+              "type": "mcq",
+              "variate": false,
+              "question": "A vector of magnitude $3$ making equal angles with the $x$- and $y$-axes and perpendicular to the $z$-axis is",
+              "options": [
+                "(A) $\\hat{i}+2\\sqrt{2} \\hat{j}$",
+                "(B) $3\\hat{k}$",
+                "(C) $\\frac{3\\sqrt{2}}{2}\\hat{i}+\\frac{3\\sqrt{2}}{2}\\hat{j}$",
+                "(D) $\\sqrt{3}\\hat{i}+\\sqrt{3}\\hat{j}+\\sqrt{3}\\hat{k}$"
+              ],
+              "answer": "(C) $\\frac{3\\sqrt{2}}{2}\\hat{i}+\\frac{3\\sqrt{2}}{2}\\hat{j}$",
+              "hints": [
+                "Perpendicular to the $z$-axis means one component is zero. Equal angles with $x$ and $y$ axes means the other two components are equal. Use the magnitude to find them."
+              ],
+              "solution": "**Step 1:** The $\\hat{k}$-component is $0$ and the other two are equal.\n\n$\\vec{v}=a\\hat{i}+a\\hat{j}$\n\n**Step 2:** Magnitude $3$.\n\n$\\sqrt{2} a=3 ⇒ a=\\frac{3}{\\sqrt{2}}=\\frac{3\\sqrt{2}}{2}$\n\n**Step 3:** Vector.\n\n$\\vec{v}=\\frac{3\\sqrt{2}}{2}\\hat{i}+\\frac{3\\sqrt{2}}{2}\\hat{j}$\n\n**Answer: (C)**"
+            },
+            {
+              "id": "pyq2026_057",
+              "number": 57,
+              "type": "mcq",
+              "variate": false,
+              "question": "**Assertion (A):** ${\\lvert\\vec{a}×\\vec{b}\\rvert}^{2}+{(\\vec{a}⋅\\vec{b})}^{2}={\\lvert\\vec{a}\\rvert}^{2}{\\lvert\\vec{b}\\rvert}^{2}$.\n\n**Reason (R):** $\\lvert\\vec{a}×\\vec{b}\\rvert=(\\vec{a}⋅\\vec{b})tanθ$, $θ≠\\frac{π}{2}$.",
+              "options": [
+                "(A) Both true and R explains A.",
+                "(B) Both true, R does not explain A.",
+                "(C) A true, R false.",
+                "(D) A false, R true."
+              ],
+              "answer": "(B) Both true, R does not explain A.",
+              "hints": [
+                "Verify A using the sine and cosine forms of the cross and dot products. For R, substitute $\\vec{a}⋅\\vec{b}=\\lvert\\vec{a}\\rvert\\lvert\\vec{b}\\rvert cosθ$ and simplify $cosθtanθ$. Then ask whether R is the step that actually proves A."
+              ],
+              "solution": "**Step 1:** Use $\\lvert\\vec{a}×\\vec{b}\\rvert=\\lvert\\vec{a}\\rvert\\lvert\\vec{b}\\rvert sinθ$ and $\\vec{a}⋅\\vec{b}=\\lvert\\vec{a}\\rvert\\lvert\\vec{b}\\rvert cosθ$.\n\n${\\lvert\\vec{a}\\rvert}^{2}{\\lvert\\vec{b}\\rvert}^{2}(\\sin^{2}θ+\\cos^{2}θ)={\\lvert\\vec{a}\\rvert}^{2}{\\lvert\\vec{b}\\rvert}^{2} ⇒ \\text{A is true}$\n\n**Step 2:** Check R.\n\n$(\\vec{a}⋅\\vec{b})tanθ=\\lvert\\vec{a}\\rvert\\lvert\\vec{b}\\rvert cosθtanθ=\\lvert\\vec{a}\\rvert\\lvert\\vec{b}\\rvert sinθ=\\lvert\\vec{a}×\\vec{b}\\rvert$\n\nSo R is true for $0≤θ≤π$, $θ≠\\frac{π}{2}$.\n\n**Step 3:** The proof of A uses $\\sin^{2}θ+\\cos^{2}θ=1$ with the separate sine and cross-product and cosine and dot-product forms. R is a different relation (it links the two products through $tanθ$), so it does not explain A.\n\n**Answer: (B)**\n\n*Note: the source key gave (C), reasoning that R fails for obtuse *$θ$*. That is not correct: for obtuse *$θ$* both *$cosθ$* and *$tanθ$* are negative, so their product is still positive. The answer here is (B).*"
+            },
+            {
+              "id": "pyq2026_058",
+              "number": 58,
+              "type": "mcq",
+              "variate": false,
+              "question": "**Assertion (A):** A line can have direction cosines $⟨1,1,1⟩$.\n\n**Reason (R):** $cosθ=1$ is possible for $θ=0$.",
+              "options": [
+                "(A) Both true and R explains A.",
+                "(B) Both true, R does not explain A.",
+                "(C) A true, R false.",
+                "(D) A false, R true."
+              ],
+              "answer": "(D) A false, R true.",
+              "hints": [
+                "What identity must the direction cosines $l,m,n$ of any line satisfy? Test $⟨1,1,1⟩$ in it."
+              ],
+              "solution": "**Step 1:** Direction cosines satisfy $l^{2}+m^{2}+n^{2}=1$.\n\n$1^{2}+1^{2}+1^{2}=3≠1 ⇒ \\text{A is false}$\n\n**Step 2:** $cos0=1$, so R is true.\n\n**Answer: (D)**"
+            },
+            {
+              "id": "pyq2026_059",
+              "number": 59,
+              "type": "mcq",
+              "variate": false,
+              "question": "**Assertion (A):** ${\\lvert\\vec{a}×\\vec{b}\\rvert}^{2}+{(\\vec{a}⋅\\vec{b})}^{2}={\\lvert\\vec{a}\\rvert}^{2}{\\lvert\\vec{b}\\rvert}^{2}$.\n\n**Reason (R):** $\\lvert\\vec{a}×\\vec{b}\\rvert=\\lvert\\vec{a}\\rvert\\lvert\\vec{b}\\rvert sinθ$,  $\\vec{a}⋅\\vec{b}=\\lvert\\vec{a}\\rvert\\lvert\\vec{b}\\rvert cosθ$.",
+              "options": [
+                "(A) Both true and R explains A.",
+                "(B) Both true, R does not explain A.",
+                "(C) A true, R false.",
+                "(D) A false, R true."
+              ],
+              "answer": "(A) Both true and R explains A.",
+              "hints": [
+                "Square the two expressions in R and add them. Does the result match A?"
+              ],
+              "solution": "**Step 1:** Square the expressions in R and add.\n\n${\\lvert\\vec{a}×\\vec{b}\\rvert}^{2}+{(\\vec{a}⋅\\vec{b})}^{2}={\\lvert\\vec{a}\\rvert}^{2}{\\lvert\\vec{b}\\rvert}^{2}(\\sin^{2}θ+\\cos^{2}θ)={\\lvert\\vec{a}\\rvert}^{2}{\\lvert\\vec{b}\\rvert}^{2}$\n\n**Step 2:** A is true, R is true, and R gives the proof of A.\n\n**Answer: (A)**"
+            },
+            {
+              "id": "pyq2026_060",
+              "number": 60,
+              "type": "mcq",
+              "variate": false,
+              "question": "Evaluate: $∫\\frac{dx}{1+cosx}$",
+              "options": [
+                "(A) $\\frac{1}{2}tan\\frac{x}{2}+C$",
+                "(B) $-\\frac{1}{2}cot\\frac{x}{2}+C$",
+                "(C) $-cot\\frac{x}{2}+C$",
+                "(D) $tan\\frac{x}{2}+C$"
+              ],
+              "answer": "(D) $tan\\frac{x}{2}+C$",
+              "hints": [
+                "Use the half-angle identity for $1+cosx$. The integrand becomes a constant times $\\sec^{2}\\frac{x}{2}$. Watch the factor from the chain rule when integrating."
+              ],
+              "solution": "**Step 1:** Use $1+cosx=2\\cos^{2}\\frac{x}{2}$.\n\n$∫\\frac{dx}{2\\cos^{2}\\frac{x}{2}}=\\frac{1}{2}∫\\sec^{2}\\frac{x}{2} dx$\n\n**Step 2:** Integrate.\n\n$\\frac{1}{2}⋅2tan\\frac{x}{2}+C=tan\\frac{x}{2}+C$\n\n**Answer: (D)**"
+            },
+            {
+              "id": "pyq2026_061",
+              "number": 61,
+              "type": "mcq",
+              "variate": false,
+              "question": "The direction cosines of the line $x=y=1-z$ are",
+              "options": [
+                "(A) $1,1,1$",
+                "(B) $\\frac{1}{\\sqrt{3}},\\frac{1}{\\sqrt{3}},-\\frac{1}{\\sqrt{3}}$",
+                "(C) $0,0,1$",
+                "(D) $\\frac{1}{\\sqrt{3}},\\frac{1}{\\sqrt{3}},\\frac{1}{\\sqrt{3}}$"
+              ],
+              "answer": "(B) $\\frac{1}{\\sqrt{3}},\\frac{1}{\\sqrt{3}},-\\frac{1}{\\sqrt{3}}$",
+              "hints": [
+                "Write the line as $\\frac{x}{a}=\\frac{y}{b}=\\frac{z-z_{1}}{c}$. Be careful with the sign of $z$ in $1-z$. Then divide the direction ratios by their magnitude."
+              ],
+              "solution": "**Step 1:** Symmetric form.\n\n$\\frac{x}{1}=\\frac{y}{1}=\\frac{z-1}{-1}$\n\n**Step 2:** Direction ratios $(1,1,-1)$, magnitude $\\sqrt{3}$.\n\n**Step 3:** Direction cosines.\n\n$(\\frac{1}{\\sqrt{3}},\\frac{1}{\\sqrt{3}},-\\frac{1}{\\sqrt{3}})$\n\n**Answer: (B)**"
+            },
+            {
+              "id": "pyq2026_062",
+              "number": 62,
+              "type": "mcq",
+              "variate": false,
+              "question": "A relation $R$ on $A=\\{1,2,3\\}$ is defined as $R=\\{(1,2),(2,1),(2,2)\\}$. Then $R$ is",
+              "options": [
+                "(A) reflexive only",
+                "(B) reflexive and transitive",
+                "(C) symmetric and transitive",
+                "(D) symmetric only"
+              ],
+              "answer": "(D) symmetric only",
+              "hints": [
+                "Check each property separately: is $(1,1)$, $(3,3)$ present? Is the reverse of every pair present? For $(1,2),(2,1)$, which pair is needed for transitivity?"
+              ],
+              "solution": "**Step 1:** Reflexive? $(1,1)∉R$, so no.\n\n**Step 2:** Symmetric? $(1,2)↔(2,1)$ are both present and $(2,2)$ is self-paired, so yes.\n\n**Step 3:** Transitive? $(1,2),(2,1)∈R$ but $(1,1)∉R$, so no.\n\n**Answer: (D)**"
+            },
+            {
+              "id": "pyq2026_063",
+              "number": 63,
+              "type": "mcq",
+              "variate": false,
+              "question": "If $A=[\\begin{matrix} \\frac{1}{2}cosx & -sinx \\\\ sinx & \\frac{1}{2}cosx \\end{matrix}]$ and $A+A^{T}=I$, then $x∈(-\\frac{π}{2},\\frac{π}{2})$ is",
+              "options": [
+                "(A) $\\frac{π}{2}$",
+                "(B) $\\frac{π}{3}$",
+                "(C) $0$",
+                "(D) $\\frac{π}{12}$"
+              ],
+              "answer": "(C) $0$",
+              "hints": [
+                "Write $A^{T}$, add it to $A$, and compare with $I$. Which entries survive, and what equation do they give?"
+              ],
+              "solution": "**Step 1:** Write $A^{T}$.\n\n$A^{T}=[\\begin{matrix} \\frac{1}{2}cosx & sinx \\\\ -sinx & \\frac{1}{2}cosx \\end{matrix}]$\n\n**Step 2:** Add.\n\n$A+A^{T}=[\\begin{matrix} cosx & 0 \\\\ 0 & cosx \\end{matrix}]$\n\n**Step 3:** Equate with $I$ and solve.\n\n$cosx=1 ⇒ x=0$\n\n**Answer: (C)**\n\n*Note: if the diagonal entries of *$A$* were *$cosx$* instead of *$\\frac{1}{2}cosx$*, then *$2cosx=1$* would give *$x=\\frac{π}{3}$*. The answer above is for the matrix exactly as printed.*"
+            },
+            {
+              "id": "pyq2026_064",
+              "number": 64,
+              "type": "mcq",
+              "variate": false,
+              "question": "If $∣\\begin{matrix} -1 & -2 & 5 \\\\ -2 & a & -1 \\\\ 0 & 4 & 2a \\end{matrix}∣=-36$, then the sum of all possible values of $a$ is",
+              "options": [
+                "(A) $4$",
+                "(B) $5$",
+                "(C) $-4$",
+                "(D) $9$"
+              ],
+              "answer": "(C) $-4$",
+              "hints": [
+                "Expand along the first row to get a quadratic in $a$. Simplify it and look at whether it is a perfect square."
+              ],
+              "solution": "**Step 1:** Expand along the first row.\n\n$-1(2a^{2}+4)+2(-4a)+5(-8)=-2a^{2}-8a-44$\n\n**Step 2:** Equate to $-36$.\n\n$-2a^{2}-8a-8=0 ⇒ a^{2}+4a+4=0$\n\n**Step 3:** Solve.\n\n${(a+2)}^{2}=0 ⇒ a=-2\\text{ (twice)}$\n\nThe sum of the roots, counted with multiplicity, is $-4$.\n\n**Answer: (C)**"
+            },
+            {
+              "id": "pyq2026_065",
+              "number": 65,
+              "type": "mcq",
+              "variate": false,
+              "question": "If $e^{x+y}=3x$, then $\\frac{dy}{dx}$ is",
+              "options": [
+                "(A) $\\frac{3}{e^{x+y}}$",
+                "(B) $\\frac{1}{e^{x+y}}$",
+                "(C) $\\frac{3-e^{x+y}}{e^{x+y}}$",
+                "(D) $\\frac{3+e^{x+y}}{e^{x+y}}$"
+              ],
+              "answer": "(C) $\\frac{3-e^{x+y}}{e^{x+y}}$",
+              "hints": [
+                "Differentiate both sides with respect to $x$. The derivative of $e^{x+y}$ is $e^{x+y}(1+\\frac{dy}{dx})$. Then solve for $\\frac{dy}{dx}$."
+              ],
+              "solution": "**Step 1:** Differentiate both sides.\n\n$e^{x+y}(1+\\frac{dy}{dx})=3$\n\n**Step 2:** Solve for $\\frac{dy}{dx}$.\n\n$\\frac{dy}{dx}=\\frac{3}{e^{x+y}}-1$\n\n**Step 3:** Combine.\n\n$\\frac{dy}{dx}=\\frac{3-e^{x+y}}{e^{x+y}}$\n\n**Answer: (C)**"
+            },
+            {
+              "id": "pyq2026_066",
+              "number": 66,
+              "type": "mcq",
+              "variate": false,
+              "question": "If the feasible region of an LPP with objective function $Z=ax+by$ is bounded, then which is correct?",
+              "options": [
+                "(A) only a maximum value",
+                "(B) only a minimum value",
+                "(C) both maximum and minimum values",
+                "(D) neither maximum nor minimum"
+              ],
+              "answer": "(C) both maximum and minimum values",
+              "hints": [
+                "Recall the corner point theorem and what “bounded” tells you about the number of corner points of the region."
+              ],
+              "solution": "**Step 1:** By the corner point theorem, optimal values occur at corner points.\n\n**Step 2:** A bounded region is a closed polygon with finitely many corner points, so $Z$ attains both a largest and a smallest value there.\n\n**Answer: (C)**"
+            },
+            {
+              "id": "pyq2026_067",
+              "number": 67,
+              "type": "mcq",
+              "variate": false,
+              "question": "The unit vector perpendicular to the vectors $\\hat{i}-\\hat{j}$ and $\\hat{i}+\\hat{j}$ is",
+              "options": [
+                "(A) $\\hat{k}$",
+                "(B) $-\\hat{k}$",
+                "(C) $\\frac{\\hat{i}-\\hat{j}}{\\sqrt{2}}$",
+                "(D) $\\frac{\\hat{i}+\\hat{j}}{\\sqrt{2}}$"
+              ],
+              "answer": "(A) $\\hat{k}$",
+              "hints": [
+                "The cross product of two vectors is perpendicular to both. Compute it, then divide by its magnitude to get a unit vector."
+              ],
+              "solution": "**Step 1:** Cross product.\n\n$(\\hat{i}-\\hat{j})×(\\hat{i}+\\hat{j})=∣\\begin{matrix} \\hat{i} & \\hat{j} & \\hat{k} \\\\ 1 & -1 & 0 \\\\ 1 & 1 & 0 \\end{matrix}∣=2\\hat{k}$\n\n**Step 2:** Divide by the magnitude $2$.\n\n$\\frac{2\\hat{k}}{2}=\\hat{k}$\n\n**Answer: (A)**\n\n*Note: *$-\\hat{k}$* is also a unit vector perpendicular to both; the expected key here is (A), which comes from the order of the cross product as given.*"
+            },
+            {
+              "id": "pyq2026_068",
+              "number": 68,
+              "type": "mcq",
+              "variate": false,
+              "question": "If $\\int_{0}^{1}{\\frac{e^{x}}{1+x}} dx=α$, then $\\int_{0}^{1}{\\frac{e^{x}}{{(1+x)}^{2}}} dx$ is equal to",
+              "options": [
+                "(A) $α-1+\\frac{e}{2}$",
+                "(B) $α+1-\\frac{e}{2}$",
+                "(C) $α-1-\\frac{e}{2}$",
+                "(D) $α+1+\\frac{e}{2}$"
+              ],
+              "answer": "(B) $α+1-\\frac{e}{2}$",
+              "hints": [
+                "Integrate by parts taking $u=e^{x}$ and $dv=\\frac{dx}{{(1+x)}^{2}}$. A part of the result will be exactly the integral $α$."
+              ],
+              "solution": "**Step 1:** Integrate by parts.\n\n$\\int_{0}^{1}{\\frac{e^{x}}{{(1+x)}^{2}}} dx={[-\\frac{e^{x}}{1+x}]}_{0}^{1}+\\int_{0}^{1}{\\frac{e^{x}}{1+x}} dx$\n\n**Step 2:** Evaluate the bracket.\n\n$(-\\frac{e}{2})-(-1)=1-\\frac{e}{2}$\n\n**Step 3:** Add the remaining integral.\n\n$α+1-\\frac{e}{2}$\n\n**Answer: (B)**"
+            },
+            {
+              "id": "pyq2026_069",
+              "number": 69,
+              "type": "mcq",
+              "variate": false,
+              "question": "If $∫\\frac{2^{1/x}}{x^{2}} dx=k 2^{1/x}+C$, then $k$ is equal to",
+              "options": [
+                "(A) $-\\frac{1}{log2}$",
+                "(B) $-log2$",
+                "(C) $-1$",
+                "(D) $\\frac{1}{2}$"
+              ],
+              "answer": "(A) $-\\frac{1}{log2}$",
+              "hints": [
+                "Substitute $t=\\frac{1}{x}$, and find $dt$ in terms of $\\frac{dx}{x^{2}}$. Recall $∫a^{t} dt=\\frac{a^{t}}{loga}$."
+              ],
+              "solution": "**Step 1:** Put $t=\\frac{1}{x}$, so $dt=-\\frac{dx}{x^{2}}$.\n\n**Step 2:** Rewrite and integrate.\n\n$∫\\frac{2^{1/x}}{x^{2}} dx=-∫2^{t} dt=-\\frac{2^{t}}{log2}+C$\n\n**Step 3:** Back-substitute and compare.\n\n$-\\frac{1}{log2} 2^{1/x}+C ⇒ k=-\\frac{1}{log2}$\n\n**Answer: (A)**"
+            },
+            {
+              "id": "pyq2026_070",
+              "number": 70,
+              "type": "mcq",
+              "variate": false,
+              "question": "If $A=[\\begin{matrix} -1 & 0 & 0 \\\\ 0 & 1 & 0 \\\\ 0 & 0 & 1 \\end{matrix}]$, then $A^{-1}$ is",
+              "options": [
+                "(A) $[\\begin{matrix} -1 & 0 & 0 \\\\ 0 & -1 & 0 \\\\ 0 & 0 & -1 \\end{matrix}]$",
+                "(B) $[\\begin{matrix} 1 & 0 & 0 \\\\ 0 & -1 & 0 \\\\ 0 & 0 & -1 \\end{matrix}]$",
+                "(C) $[\\begin{matrix} -1 & 0 & 0 \\\\ 0 & -1 & 0 \\\\ 0 & 0 & 1 \\end{matrix}]$",
+                "(D) $[\\begin{matrix} -1 & 0 & 0 \\\\ 0 & 1 & 0 \\\\ 0 & 0 & 1 \\end{matrix}]$"
+              ],
+              "answer": "(D) $[\\begin{matrix} -1 & 0 & 0 \\\\ 0 & 1 & 0 \\\\ 0 & 0 & 1 \\end{matrix}]$",
+              "hints": [
+                "For a diagonal matrix with non-zero diagonal entries, the inverse is also diagonal. What is the reciprocal of each diagonal entry?"
+              ],
+              "solution": "**Step 1:** Invert each diagonal entry.\n\n$\\frac{1}{-1}=-1,  \\frac{1}{1}=1,  \\frac{1}{1}=1$\n\n**Step 2:** Hence $A^{-1}=A$.\n\n**Answer: (D)**"
+            },
+            {
+              "id": "pyq2026_071",
+              "number": 71,
+              "type": "mcq",
+              "variate": false,
+              "question": "If $[\\begin{matrix} x+y & 3y \\\\ 3x & x+3 \\end{matrix}]=[\\begin{matrix} 9 & 4x+y \\\\ x+6 & y \\end{matrix}]$, then $x-y=$",
+              "options": [
+                "(A) $-7$",
+                "(B) $-3$",
+                "(C) $3$",
+                "(D) $7$"
+              ],
+              "answer": "(B) $-3$",
+              "hints": [
+                "Two matrices are equal when all corresponding entries are equal. Pick the two equations that each contain only one unknown after simplifying, solve, then check the others."
+              ],
+              "solution": "**Step 1:** Equate corresponding entries.\n\n$x+y=9, 3y=4x+y, 3x=x+6, x+3=y$\n\n**Step 2:** From $3x=x+6$: $x=3$.\n\n**Step 3:** From $x+3=y$: $y=6$. Check: $x+y=9$ and $3y=18=4x+y=18$.\n\n**Step 4:** Compute.\n\n$x-y=3-6=-3$\n\n**Answer: (B)**"
+            },
+            {
+              "id": "pyq2026_072",
+              "number": 72,
+              "type": "short",
+              "variate": false,
+              "question": "Let $M,N$ be events with $P(M)=0.6$, $P(N)=0.2$ and $P(M∩N)=0.15$. Find $P(M\\vert N)$.",
+              "answer": "3/4",
+              "hints": [
+                "Use the definition $P(M\\vert N)=\\frac{P(M∩N)}{P(N)}$. Which event goes in the denominator?"
+              ],
+              "solution": "**Step 1:** Conditional probability.\n\n$P(M\\vert N)=\\frac{P(M∩N)}{P(N)}$\n\n**Step 2:** Substitute.\n\n$\\frac{0.15}{0.20}=\\frac{3}{4}$\n\n**Answer:** $\\frac{3}{4}$"
+            },
+            {
+              "id": "pyq2026_073",
+              "number": 73,
+              "type": "mcq",
+              "variate": false,
+              "question": "Which of the following is **not** a homogeneous function of $x$ and $y$?",
+              "options": [
+                "(A) $y^{2}-xy$",
+                "(B) $7x-3y$",
+                "(C) $\\sin^{2}\\frac{x}{y}+\\frac{x}{y}$",
+                "(D) $tanx-secy$"
+              ],
+              "answer": "(D) $tanx-secy$",
+              "hints": [
+                "A function is homogeneous of degree $n$ if $f(λx,λy)=λ^{n}f(x,y)$. Replace $x,y$ by $λx,λy$ in each option and see if $λ$ factors out cleanly."
+              ],
+              "solution": "**Step 1:** The test is $f(λx,λy)=λ^{n}f(x,y)$.\n\n**Step 2:** (A) has degree $2$; (B) has degree $1$; (C) has degree $0$, since it depends only on $\\frac{x}{y}$.\n\n**Step 3:** (D) gives $tanλx-secλy$, which cannot be written as $λ^{n}(tanx-secy)$.\n\n**Answer: (D)**"
+            },
+            {
+              "id": "pyq2026_074",
+              "number": 74,
+              "type": "mcq",
+              "variate": false,
+              "question": "If $\\vec{a}+\\vec{b}+\\vec{c}=\\vec{0}$, $\\lvert\\vec{a}\\rvert=\\sqrt{37}$, $\\lvert\\vec{b}\\rvert=3$, $\\lvert\\vec{c}\\rvert=4$, then the angle between $\\vec{b}$ and $\\vec{c}$ is",
+              "options": [
+                "(A) $\\frac{π}{6}$",
+                "(B) $\\frac{π}{4}$",
+                "(C) $\\frac{π}{3}$",
+                "(D) $\\frac{π}{2}$"
+              ],
+              "answer": "(C) $\\frac{π}{3}$",
+              "hints": [
+                "Write $\\vec{a}=-(\\vec{b}+\\vec{c})$ and take magnitudes squared. Expand ${\\lvert\\vec{b}+\\vec{c}\\rvert}^{2}$ using the dot product."
+              ],
+              "solution": "**Step 1:** $\\vec{a}=-(\\vec{b}+\\vec{c})$, so\n\n${\\lvert\\vec{a}\\rvert}^{2}={\\lvert\\vec{b}\\rvert}^{2}+{\\lvert\\vec{c}\\rvert}^{2}+2 \\vec{b}⋅\\vec{c}$\n\n**Step 2:** Substitute.\n\n$37=9+16+24cosθ$\n\n**Step 3:** Solve.\n\n$cosθ=\\frac{1}{2} ⇒ θ=\\frac{π}{3}$\n\n**Answer: (C)**"
+            },
+            {
+              "id": "pyq2026_075",
+              "number": 75,
+              "type": "mcq",
+              "variate": false,
+              "question": "If $f(x)=\\lvert x\\rvert+\\lvert x-1\\rvert$, which is correct?",
+              "options": [
+                "(A) continuous and differentiable at $x=0,1$",
+                "(B) differentiable but not continuous at $x=0,1$",
+                "(C) continuous but not differentiable at $x=0,1$",
+                "(D) neither continuous nor differentiable at $x=0,1$"
+              ],
+              "answer": "(C) continuous but not differentiable at $x=0,1$",
+              "hints": [
+                "Write $f$ without modulus signs on each interval ($x<0$, $0≤x≤1$, $x>1$). Compare the left and right derivatives at each junction."
+              ],
+              "solution": "**Step 1:** A sum of continuous functions is continuous, so $f$ is continuous everywhere.\n\n**Step 2:** Piecewise form.\n\n$f(x)=\\left\\{\\begin{matrix} 1-2x, & x<0 \\\\ 1, & 0≤x≤1 \\\\ 2x-1, & x>1 \\end{matrix}\\right.$\n\n**Step 3:** Compare one-sided derivatives.\n\n$x=0: -2≠0,  x=1: 0≠2$\n\n**Answer: (C)**"
+            },
+            {
+              "id": "pyq2026_076",
+              "number": 76,
+              "type": "mcq",
+              "variate": false,
+              "question": "For a system $AX=B$ of linear equations, where $A$ is the coefficient matrix, which of the following is correct?",
+              "options": [
+                "(A) Consistent if $\\lvert A\\rvert≠0$; the solution is $X=A^{-1}B$",
+                "(B) Inconsistent if $\\lvert A\\rvert=0$ and $(adjA)B=O$",
+                "(C) Inconsistent if $\\lvert A\\rvert=0$",
+                "(D) May or may not be consistent if $\\lvert A\\rvert=0$ and $(adjA)B=O$"
+              ],
+              "answer": "(A) Consistent if $\\lvert A\\rvert≠0$; the solution is $X=A^{-1}B$",
+              "hints": [
+                "Recall the three cases for $AX=B$: $\\lvert A\\rvert≠0$; $\\lvert A\\rvert=0$ with $(adjA)B≠O$; and $\\lvert A\\rvert=0$ with $(adjA)B=O$. State what happens in each."
+              ],
+              "solution": "**Step 1:** If $\\lvert A\\rvert≠0$, $A^{-1}$ exists and $AX=B⇒X=A^{-1}B$, a unique solution. So the system is consistent.\n\n**Step 2:** If $\\lvert A\\rvert=0$ and $(adjA)B=O$, the system is either consistent with infinitely many solutions or inconsistent, so (B) and (C) are false. The best answer is the clear general statement in (A).\n\n**Answer: (A)**"
+            },
+            {
+              "id": "pyq2026_077",
+              "number": 77,
+              "type": "mcq",
+              "variate": false,
+              "question": "The absolute maximum value of $f(x)=x^{3}-3x+2$ on $[0,2]$ is",
+              "options": [
+                "(A) $0$",
+                "(B) $2$",
+                "(C) $4$",
+                "(D) $5$"
+              ],
+              "answer": "(C) $4$",
+              "hints": [
+                "Find the critical point inside $[0,2]$ and compare $f$ there with its values at $x=0$ and $x=2$."
+              ],
+              "solution": "**Step 1:** Critical point.\n\n$f'(x)=3x^{2}-3=0 ⇒ x=1∈[0,2]$\n\n**Step 2:** Evaluate.\n\n$f(0)=2,  f(1)=0,  f(2)=8-6+2=4$\n\n**Step 3:** The largest value is $4$.\n\n**Answer: (C)**"
+            },
+            {
+              "id": "pyq2026_078",
+              "number": 78,
+              "type": "mcq",
+              "variate": false,
+              "question": "The order and degree of the differential equation $1+{(\\frac{dy}{dx})}^{2}=\\frac{d^{2}y}{dx^{2}}$ are",
+              "options": [
+                "(A) order 1, degree 1",
+                "(B) order 1, degree 2",
+                "(C) order 2, degree 1",
+                "(D) order 2, degree 2"
+              ],
+              "answer": "(C) order 2, degree 1",
+              "hints": [
+                "Identify the highest-order derivative first (that is the order), then note the power of only that derivative (that is the degree)."
+              ],
+              "solution": "**Step 1:** The highest derivative is $\\frac{d^{2}y}{dx^{2}}$, so the order is $2$.\n\n**Step 2:** Its power is $1$, so the degree is $1$.\n\n**Answer: (C)**"
+            },
+            {
+              "id": "pyq2026_079",
+              "number": 79,
+              "type": "mcq",
+              "variate": false,
+              "question": "The graph of the principal branch of the cosine function (domain $[0,π]$, range $[-1,1]$) is shown. Which option shows the graph of its inverse?\n\n*(The four graphs were not included in the source file, so they are not shown here.)*",
+              "answer": "Graph (C)",
+              "hints": [
+                "The graph of an inverse function is the reflection of the original graph in the line $y=x$. Swap the domain and range and decide whether the curve rises or falls."
+              ],
+              "solution": "**Step 1:** The graph of the inverse is the reflection in $y=x$; domain and range are interchanged.\n\n**Step 2:** The inverse has domain $[-1,1]$ and range $[0,π]$ and is decreasing.\n\n$y=\\cos^{-1}x$\n\n**Step 3:** This is the decreasing curve from $(-1,π)$ to $(1,0)$, which is Graph (C).\n\n**Answer:** (C)",
+              "options": [
+                "Graph (A)",
+                "Graph (B)",
+                "Graph (C)",
+                "Graph (D)"
+              ]
+            },
+            {
+              "id": "pyq2026_080",
+              "number": 80,
+              "type": "mcq",
+              "variate": false,
+              "question": "The corner points of the feasible region of an LPP are $(72,15),(40,15),(40,10)$. If $Z=18x+19y$, then",
+              "options": [
+                "(A) max at $(72,15)$, min at $(40,10)$",
+                "(B) max at $(15,20)$, min at $(40,15)$",
+                "(C) max at $(40,15)$, min at $(15,20)$",
+                "(D) max at $(40,15)$, min at $(72,15)$"
+              ],
+              "answer": "(A) max at $(72,15)$, min at $(40,10)$",
+              "hints": [
+                "Evaluate $Z=18x+19y$ at the three given corner points and compare. Ignore any option that names a point not in the list."
+              ],
+              "solution": "**Step 1:** Evaluate $Z$.\n\n$Z(72,15)=1296+285=1581, Z(40,15)=720+285=1005, Z(40,10)=720+190=910$\n\n**Step 2:** The maximum is at $(72,15)$ and the minimum is at $(40,10)$.\n\n**Answer: (A)**"
+            },
+            {
+              "id": "pyq2026_081",
+              "number": 81,
+              "type": "mcq",
+              "variate": false,
+              "question": "Let $A=[\\begin{matrix} 1 & -2 & -1 \\\\ 3 & 4 & -1 \\\\ -3 & 2 & 1 \\end{matrix}]$, $B=[\\begin{matrix} -2 \\\\ -5 \\\\ -7 \\end{matrix}]$, $C=[\\begin{matrix} 9 & 8 & 7 \\end{matrix}]$. Which of the following is defined?",
+              "options": [
+                "(A) only $AB$",
+                "(B) only $AC$",
+                "(C) only $BA$",
+                "(D) all of $AB$, $AC$, $BA$"
+              ],
+              "answer": "(A) only $AB$",
+              "hints": [
+                "Write the order of each matrix. A product $XY$ is defined only when the number of columns of $X$ equals the number of rows of $Y$."
+              ],
+              "solution": "**Step 1:** Orders: $A$ is $3×3$, $B$ is $3×1$, $C$ is $1×3$.\n\n**Step 2:** $AB$: $(3×3)(3×1)$, columns of $A=3$ equal rows of $B=3$, so it is defined.\n\n**Step 3:** $AC$: $(3×3)(1×3)$, $3≠1$. $BA$: $(3×1)(3×3)$, $1≠3$. Neither is defined.\n\n**Answer: (A)**"
+            },
+            {
+              "id": "pyq2026_082",
+              "number": 82,
+              "type": "mcq",
+              "variate": false,
+              "question": "If $A$ and $B$ are invertible matrices, which of the following is **not** correct?",
+              "options": [
+                "(A) ${(A+B)}^{-1}=B^{-1}+A^{-1}$",
+                "(B) ${(AB)}^{-1}=B^{-1}A^{-1}$",
+                "(C) $adj(A)=\\lvert A\\rvert A^{-1}$",
+                "(D) $I^{-1}=I$"
+              ],
+              "answer": "(A) ${(A+B)}^{-1}=B^{-1}+A^{-1}$",
+              "hints": [
+                "Three of these are standard results. To spot the false one, test with the simplest invertible matrices, $A=B=I$."
+              ],
+              "solution": "**Step 1:** (B), (C) and (D) are standard results.\n\n**Step 2:** (A) fails in general. For $A=B=I$:\n\n${(2I)}^{-1}=\\frac{1}{2}I≠2I=I^{-1}+I^{-1}$\n\n**Answer: (A)**"
+            },
+            {
+              "id": "pyq2026_083",
+              "number": 83,
+              "type": "mcq",
+              "variate": false,
+              "question": "The area of the shaded region bounded by $y^{2}=x$, $x=4$ and the $x$-axis is given by",
+              "options": [
+                "(A) $\\int_{0}^{4}{x} dx$",
+                "(B) $\\int_{0}^{2}{y^{2}} dy$",
+                "(C) $2\\int_{0}^{4}{\\sqrt{x}} dx$",
+                "(D) $\\int_{0}^{4}{\\sqrt{x}} dx$"
+              ],
+              "answer": "(D) $\\int_{0}^{4}{\\sqrt{x}} dx$",
+              "hints": [
+                "The shaded region lies above the $x$-axis only. Solve $y^{2}=x$ for the upper branch $y$ and integrate it from $x=0$ to $x=4$."
+              ],
+              "solution": "**Step 1:** The shaded region lies between the upper branch $y=\\sqrt{x}$ and the $x$-axis for $0≤x≤4$.\n\n**Step 2:** Area.\n\n$A=\\int_{0}^{4}{\\sqrt{x}} dx$\n\n**Answer: (D)**"
+            },
+            {
+              "id": "pyq2026_084",
+              "number": 84,
+              "type": "mcq",
+              "variate": false,
+              "question": "**Assertion (A):** $f(x)=\\left\\{\\begin{matrix} 3x-8, & x≤5 \\\\ 2x, & x>5 \\end{matrix}\\right.$ is continuous at $x=5$.\n\n**Reason (R):** $f$ is continuous at $a$ if $\\lim_{x→a^{-}}f(x)=\\lim_{x→a^{+}}f(x)=f(a)$.",
+              "options": [
+                "(A) Both true and R explains A.",
+                "(B) Both true, R does not explain A.",
+                "(C) A true, R false.",
+                "(D) A false, R true."
+              ],
+              "answer": "(D) A false, R true.",
+              "hints": [
+                "Find the left-hand limit using the first rule and the right-hand limit using the second rule at $x=5$. Compare them."
+              ],
+              "solution": "**Step 1:** Left limit.\n\n$\\lim_{x→5^{-}}(3x-8)=7$\n\n**Step 2:** Right limit.\n\n$\\lim_{x→5^{+}}2x=10$\n\n**Step 3:** $7≠10$, so $f$ is not continuous at $5$ and A is false. R is the correct definition, so R is true.\n\n**Answer: (D)**"
+            },
+            {
+              "id": "pyq2026_085",
+              "number": 85,
+              "type": "mcq",
+              "variate": false,
+              "question": "**Assertion (A):** $f\\mathbb{:Z→Z}$, $f(x)=3x-5$ is a bijective function.\n\n**Reason (R):** A function is bijective if it is both injective and surjective.",
+              "options": [
+                "(A) Both true and R explains A.",
+                "(B) Both true, R does not explain A.",
+                "(C) A true, R false.",
+                "(D) A false, R true."
+              ],
+              "answer": "(D) A false, R true.",
+              "hints": [
+                "Check one-one by assuming $f(x_{1})=f(x_{2})$. For onto, solve $3x-5=y$ for $x$ and ask whether $x$ is always an integer when $y$ is an integer."
+              ],
+              "solution": "**Step 1:** Injective: $3x_{1}-5=3x_{2}-5⇒x_{1}=x_{2}$.\n\n**Step 2:** Surjective? Solve $3x-5=y$.\n\n$x=\\frac{y+5}{3}\\mathbb{∉Z}\\text{ for }y=0$\n\n**Step 3:** So $f$ is not onto, hence not bijective: A is false. R is true.\n\n**Answer: (D)**"
+            },
+            {
+              "id": "pyq2026_086",
+              "number": 86,
+              "type": "very_short",
+              "variate": false,
+              "question": "Check whether $f(x)=\\left\\{\\begin{matrix} \\frac{\\lvert x-3\\rvert}{2(x-3)}, & x<3 \\\\ \\frac{x-6}{6}, & x≥3 \\end{matrix}\\right.$ is continuous at $x=3$.",
+              "answer": "$f$ is continuous at $x=3$.",
+              "hints": [
+                "Continuity at $x=3$ needs LHL $=$ RHL $=f(3)$. For $x<3$, replace $\\lvert x-3\\rvert$ by $-(x-3)$."
+              ],
+              "solution": "**Step 1:** Left-hand limit. For $x<3$, $\\lvert x-3\\rvert=-(x-3)$.\n\n$\\lim_{x→3^{-}}f(x)=\\lim_{x→3^{-}}\\frac{-(x-3)}{2(x-3)}=-\\frac{1}{2}$\n\n**Step 2:** Right-hand limit.\n\n$\\lim_{x→3^{+}}\\frac{x-6}{6}=\\frac{3-6}{6}=-\\frac{1}{2}$\n\n**Step 3:** Value of the function.\n\n$f(3)=\\frac{3-6}{6}=-\\frac{1}{2}$\n\n**Step 4:** LHL $=$ RHL $=f(3)$.\n\n**Answer:** $f$ is continuous at $x=3$."
+            },
+            {
+              "id": "pyq2026_087",
+              "number": 87,
+              "type": "very_short",
+              "variate": false,
+              "question": "If $\\sqrt{3}(x^{2}+y^{2})=4xy$, find $\\frac{dy}{dx}$ at $(\\frac{1}{2},\\frac{\\sqrt{3}}{2})$.",
+              "answer": "$\\frac{dy}{dx}=\\sqrt{3}$",
+              "hints": [
+                "Differentiate implicitly with respect to $x$, using the product rule on $xy$. Collect $\\frac{dy}{dx}$ terms, then substitute the point."
+              ],
+              "solution": "**Step 1:** Differentiate with respect to $x$.\n\n$\\sqrt{3}(2x+2y\\frac{dy}{dx})=4(y+x\\frac{dy}{dx})$\n\n**Step 2:** Collect $\\frac{dy}{dx}$.\n\n$\\frac{dy}{dx}(2\\sqrt{3} y-4x)=4y-2\\sqrt{3} x$\n\n**Step 3:** Substitute $x=\\frac{1}{2}$, $y=\\frac{\\sqrt{3}}{2}$.\n\n$\\frac{dy}{dx}(3-2)=2\\sqrt{3}-\\sqrt{3}$\n\n**Step 4:** Solve.\n\n**Answer:** $\\frac{dy}{dx}=\\sqrt{3}$"
+            },
+            {
+              "id": "pyq2026_088",
+              "number": 88,
+              "type": "very_short",
+              "variate": false,
+              "question": "A room freshener bottle shaped like an inverted cone (semi-vertical angle $\\frac{π}{6}$) sprays perfume so that its volume decreases at $1 {\\text{mm}}^{3}/\\text{min}$. Find the rate at which the level drops when the level is $10$ mm.",
+              "answer": "the level drops at $\\frac{3}{100π}$ mm/min.",
+              "hints": [
+                "Express the radius in terms of the height using $tan\\frac{π}{6}$, so the volume depends on $h$ only. Differentiate with respect to $t$ and use the chain rule."
+              ],
+              "solution": "**Step 1:** Relate $r$ and $h$.\n\n$r=htan\\frac{π}{6}=\\frac{h}{\\sqrt{3}}$\n\n**Step 2:** Volume of the cone.\n\n$V=\\frac{1}{3}πr^{2}h=\\frac{πh^{3}}{9}$\n\n**Step 3:** Differentiate with respect to $t$.\n\n$\\frac{dV}{dt}=\\frac{πh^{2}}{3}\\frac{dh}{dt}$\n\n**Step 4:** Substitute $\\frac{dV}{dt}=-1$, $h=10$.\n\n$-1=\\frac{100π}{3}\\frac{dh}{dt} ⇒ \\frac{dh}{dt}=-\\frac{3}{100π}$\n\n**Answer:** the level drops at $\\frac{3}{100π}$ mm/min."
+            },
+            {
+              "id": "pyq2026_089",
+              "number": 89,
+              "type": "very_short",
+              "variate": false,
+              "question": "The diagonals of a parallelogram are $\\vec{a}=2\\hat{i}-\\hat{j}+\\hat{k}$ and $\\vec{b}=\\hat{i}+3\\hat{j}-\\hat{k}$. Find its area.",
+              "answer": "$\\frac{\\sqrt{62}}{2}$ square units",
+              "hints": [
+                "When the diagonals are given, the area of a parallelogram is half the magnitude of their cross product."
+              ],
+              "solution": "**Step 1:** Area $=\\frac{1}{2}\\lvert\\vec{a}×\\vec{b}\\rvert$.\n\n**Step 2:** Cross product.\n\n$\\vec{a}×\\vec{b}=∣\\begin{matrix} \\hat{i} & \\hat{j} & \\hat{k} \\\\ 2 & -1 & 1 \\\\ 1 & 3 & -1 \\end{matrix}∣=-2\\hat{i}+3\\hat{j}+7\\hat{k}$\n\n**Step 3:** Magnitude.\n\n$\\lvert\\vec{a}×\\vec{b}\\rvert=\\sqrt{4+9+49}=\\sqrt{62}$\n\n**Step 4:** Area $=\\frac{1}{2}\\sqrt{62}$.\n\n**Answer:** $\\frac{\\sqrt{62}}{2}$ square units"
+            },
+            {
+              "id": "pyq2026_090",
+              "number": 90,
+              "type": "very_short",
+              "variate": false,
+              "question": "Two kite strings are represented by $\\vec{a}=3\\hat{i}+\\hat{j}+2\\hat{k}$ and $\\vec{b}=2\\hat{i}-2\\hat{j}+4\\hat{k}$. Find the angle between them.",
+              "answer": "$θ=\\cos^{-1}\\frac{\\sqrt{21}}{7}$",
+              "hints": [
+                "Use $cosθ=\\frac{\\vec{a}⋅\\vec{b}}{\\lvert\\vec{a}\\rvert\\lvert\\vec{b}\\rvert}$. Simplify the surd carefully."
+              ],
+              "solution": "**Step 1:** Dot product.\n\n$\\vec{a}⋅\\vec{b}=6-2+8=12$\n\n**Step 2:** Magnitudes.\n\n$\\lvert\\vec{a}\\rvert=\\sqrt{14},  \\lvert\\vec{b}\\rvert=\\sqrt{24}=2\\sqrt{6}$\n\n**Step 3:** Cosine of the angle.\n\n$cosθ=\\frac{12}{\\sqrt{14}⋅2\\sqrt{6}}=\\frac{6}{\\sqrt{84}}=\\frac{3}{\\sqrt{21}}=\\frac{\\sqrt{21}}{7}$\n\n**Answer:** $θ=\\cos^{-1}\\frac{\\sqrt{21}}{7}$"
+            },
+            {
+              "id": "pyq2026_091",
+              "number": 91,
+              "type": "very_short",
+              "variate": false,
+              "question": "Find a vector of magnitude $21$ units in the direction opposite to $\\vec{AB}$, where $A(2,1,3)$ and $B(6,-1,0)$.",
+              "answer": "$\\frac{21}{\\sqrt{29}}(-4\\hat{i}+2\\hat{j}+3\\hat{k})$",
+              "hints": [
+                "Find $\\vec{AB}$ as (end $-$ start). The opposite direction is $-\\vec{AB}$. Make it a unit vector, then scale by $21$."
+              ],
+              "solution": "**Step 1:** Find $\\vec{AB}$.\n\n$\\vec{AB}=4\\hat{i}-2\\hat{j}-3\\hat{k}$\n\n**Step 2:** Magnitude.\n\n$\\lvert\\vec{AB}\\rvert=\\sqrt{16+4+9}=\\sqrt{29}$\n\n**Step 3:** Opposite unit vector, scaled by $21$.\n\n$-\\frac{21}{\\sqrt{29}}(4\\hat{i}-2\\hat{j}-3\\hat{k})$\n\n**Answer:** $\\frac{21}{\\sqrt{29}}(-4\\hat{i}+2\\hat{j}+3\\hat{k})$"
+            },
+            {
+              "id": "pyq2026_092",
+              "number": 92,
+              "type": "very_short",
+              "variate": false,
+              "question": "Solve for $x$: $2\\tan^{-1}x+\\sin^{-1}(\\frac{2x}{1+x^{2}})=4\\sqrt{3}$",
+              "answer": "no real $x$ satisfies the equation as printed.\n\n*Note: the right side is probably a typing error in the source (for example, a multiple of *$π$*). Check it before using this question.*",
+              "hints": [
+                "The identity $\\sin^{-1}\\frac{2x}{1+x^{2}}$ depends on whether $\\lvert x\\rvert≤1$, $x>1$ or $x<-1$. Find the value the left side can take in each case and compare with the right side."
+              ],
+              "solution": "**Step 1:** For $\\lvert x\\rvert≤1$, $\\sin^{-1}\\frac{2x}{1+x^{2}}=2\\tan^{-1}x$, so the left side is $4\\tan^{-1}x∈[-π,π]$.\n\n**Step 2:** For $x>1$ it equals $π-2\\tan^{-1}x$, so the left side is $π$. For $x<-1$ the left side is $-π$.\n\n**Step 3:** Compare with the right side.\n\n$4\\sqrt{3}≈6.93>π$\n\n**Answer:** no real $x$ satisfies the equation as printed.\n\n*Note: the right side is probably a typing error in the source (for example, a multiple of *$π$*). Check it before using this question.*"
+            },
+            {
+              "id": "pyq2026_093",
+              "number": 93,
+              "type": "very_short",
+              "variate": false,
+              "question": "Differentiate $2^{\\cos^{2}x}$ with respect to $\\cos^{2}x$.",
+              "answer": "$2^{\\cos^{2}x}log2$",
+              "hints": [
+                "Let $u=\\cos^{2}x$. The question then asks for $\\frac{d}{du}(2^{u})$."
+              ],
+              "solution": "**Step 1:** Let $u=\\cos^{2}x$, so the function is $2^{u}$.\n\n**Step 2:** Differentiate with respect to $u$.\n\n$\\frac{d}{du}(2^{u})=2^{u}log2$\n\n**Step 3:** Substitute back.\n\n**Answer:** $2^{\\cos^{2}x}log2$"
+            },
+            {
+              "id": "pyq2026_094",
+              "number": 94,
+              "type": "very_short",
+              "variate": false,
+              "question": "If $\\tan^{-1}(x^{2}+y^{2})=a^{2}$, find $\\frac{dy}{dx}$.",
+              "answer": "$\\frac{dy}{dx}=-\\frac{x}{y}$",
+              "hints": [
+                "Take the tangent of both sides first. The right side becomes a constant, so differentiating it gives zero."
+              ],
+              "solution": "**Step 1:** Take the tangent of both sides.\n\n$x^{2}+y^{2}=tana^{2}=\\text{constant}$\n\n**Step 2:** Differentiate.\n\n$2x+2y\\frac{dy}{dx}=0$\n\n**Answer:** $\\frac{dy}{dx}=-\\frac{x}{y}$"
+            },
+            {
+              "id": "pyq2026_095",
+              "number": 95,
+              "type": "very_short",
+              "variate": false,
+              "question": "Find the absolute maximum value of $f(x)=cosx+\\sin^{2}x$, $x∈[0,π]$.",
+              "answer": "absolute maximum value $=\\frac{5}{4}$ (at $x=\\frac{π}{3}$)",
+              "hints": [
+                "Write $\\sin^{2}x=1-\\cos^{2}x$ and put $t=cosx$. Then $f$ is a quadratic in $t$ with $t∈[-1,1]$. Check the vertex and the end values."
+              ],
+              "solution": "**Step 1:** Write $f$ in terms of $t=cosx∈[-1,1]$.\n\n$f=1+t-t^{2}$\n\n**Step 2:** Critical point.\n\n$\\frac{df}{dt}=1-2t=0 ⇒ t=\\frac{1}{2} (x=\\frac{π}{3})$\n\n**Step 3:** Compare values.\n\n$t=\\frac{1}{2}: \\frac{5}{4},  t=1: 1,  t=-1: -1$\n\n**Answer:** absolute maximum value $=\\frac{5}{4}$ (at $x=\\frac{π}{3}$)"
+            },
+            {
+              "id": "pyq2026_096",
+              "number": 96,
+              "type": "very_short",
+              "variate": false,
+              "question": "If the volume of a solid hemisphere increases at a uniform rate, prove that its surface area varies inversely as its radius.",
+              "answer": "$\\frac{dS}{dt}∝\\frac{1}{r}$, so the rate of change of surface area varies inversely as the radius.",
+              "hints": [
+                "Use $V=\\frac{2}{3}πr^{3}$ and total surface area $S=3πr^{2}$. A uniform rate means $\\frac{dV}{dt}$ is constant. Express $\\frac{dS}{dt}$ in terms of $r$."
+              ],
+              "solution": "**Step 1:** Volume and total surface area.\n\n$V=\\frac{2}{3}πr^{3},  S=3πr^{2}$\n\n**Step 2:** Uniform rate: $\\frac{dV}{dt}=k$ (constant).\n\n$2πr^{2}\\frac{dr}{dt}=k ⇒ \\frac{dr}{dt}=\\frac{k}{2πr^{2}}$\n\n**Step 3:** Rate of change of surface area.\n\n$\\frac{dS}{dt}=6πr\\frac{dr}{dt}=6πr⋅\\frac{k}{2πr^{2}}=\\frac{3k}{r}$\n\n**Answer:** $\\frac{dS}{dt}∝\\frac{1}{r}$, so the rate of change of surface area varies inversely as the radius."
+            },
+            {
+              "id": "pyq2026_097",
+              "number": 97,
+              "type": "very_short",
+              "variate": false,
+              "question": "If $\\vec{AB}=\\hat{j}+\\hat{k}$ and $\\vec{AC}=3\\hat{i}-\\hat{j}+4\\hat{k}$ are two sides of $△ABC$, prove that the median $\\vec{AD}=\\frac{\\vec{AB}+\\vec{AC}}{2}$ ($D$ is the midpoint of $BC$). Hence find the length of $AD$.",
+              "answer": "$AD=\\frac{\\sqrt{34}}{2}$",
+              "hints": [
+                "Use the triangle law: $\\vec{AD}=\\vec{AB}+\\vec{BD}$, and $\\vec{BD}=\\frac{1}{2}\\vec{BC}$ where $\\vec{BC}=\\vec{AC}-\\vec{AB}$."
+              ],
+              "solution": "**Step 1:** $D$ is the midpoint of $BC$, so $\\vec{BD}=\\frac{1}{2}\\vec{BC}$ and $\\vec{BC}=\\vec{AC}-\\vec{AB}$.\n\n**Step 2:** Triangle law.\n\n$\\vec{AD}=\\vec{AB}+\\frac{1}{2}(\\vec{AC}-\\vec{AB})=\\frac{\\vec{AB}+\\vec{AC}}{2}$\n\n**Step 3:** Substitute.\n\n$\\vec{AD}=\\frac{3\\hat{i}+0\\hat{j}+5\\hat{k}}{2}$\n\n**Step 4:** Length.\n\n$\\lvert\\vec{AD}\\rvert=\\frac{\\sqrt{9+25}}{2}=\\frac{\\sqrt{34}}{2}$\n\n**Answer:** $AD=\\frac{\\sqrt{34}}{2}$"
+            },
+            {
+              "id": "pyq2026_098",
+              "number": 98,
+              "type": "very_short",
+              "variate": false,
+              "question": "Find the coordinates of the foot of the perpendicular drawn from $(0,0,0)$ to the line $\\frac{x}{1}=\\frac{y+1}{-1}=\\frac{z-3}{-2}$.",
+              "answer": "$(\\frac{5}{6},-\\frac{11}{6},\\frac{4}{3})$",
+              "hints": [
+                "Write a general point $M$ of the line using a parameter $λ$. The vector $\\vec{OM}$ must be perpendicular to the line’s direction $(1,-1,-2)$, so their dot product is zero."
+              ],
+              "solution": "**Step 1:** A general point on the line.\n\n$M(λ, -1-λ, 3-2λ)$\n\n**Step 2:** $\\vec{OM}⊥(1,-1,-2)$.\n\n$λ(1)+(-1-λ)(-1)+(3-2λ)(-2)=0$\n\n**Step 3:** Simplify.\n\n$6λ-5=0 ⇒ λ=\\frac{5}{6}$\n\n**Step 4:** Foot of the perpendicular.\n\n$M(\\frac{5}{6}, -\\frac{11}{6}, \\frac{4}{3})$\n\n**Answer:** $(\\frac{5}{6},-\\frac{11}{6},\\frac{4}{3})$"
+            },
+            {
+              "id": "pyq2026_099",
+              "number": 99,
+              "type": "very_short",
+              "variate": false,
+              "question": "Check whether $f\\mathbb{:R-\\{}3\\mathbb{\\}→R}$, $f(x)=\\frac{x-2}{x-3}$ is onto.",
+              "answer": "$f$ is not onto.",
+              "hints": [
+                "Put $y=f(x)$ and solve for $x$ in terms of $y$. Look for a value of $y$ for which no valid $x$ exists."
+              ],
+              "solution": "**Step 1:** Put $y=\\frac{x-2}{x-3}$ and solve for $x$.\n\n$y(x-3)=x-2 ⇒ x(y-1)=3y-2$\n\n**Step 2:** For $y=1$ this gives $0=1$, which is impossible.\n\n**Step 3:** So $y=1$ has no pre-image.\n\n**Answer:** $f$ is not onto."
+            },
+            {
+              "id": "pyq2026_100",
+              "number": 100,
+              "type": "very_short",
+              "variate": false,
+              "question": "Check whether $f\\mathbb{:Z×Z→Z×Z}$, $f(x,y)=(2y,3x)$ is injective.",
+              "answer": "$(x_{1},y_{1})=(x_{2},y_{2})$, so $f$ is injective.",
+              "hints": [
+                "Assume $f(x_{1},y_{1})=f(x_{2},y_{2})$ and compare each coordinate of the ordered pairs."
+              ],
+              "solution": "**Step 1:** Assume $f(x_{1},y_{1})=f(x_{2},y_{2})$.\n\n$(2y_{1},3x_{1})=(2y_{2},3x_{2})$\n\n**Step 2:** Equate components.\n\n$2y_{1}=2y_{2}⇒y_{1}=y_{2},  3x_{1}=3x_{2}⇒x_{1}=x_{2}$\n\n**Answer:** $(x_{1},y_{1})=(x_{2},y_{2})$, so $f$ is injective."
+            },
+            {
+              "id": "pyq2026_101",
+              "number": 101,
+              "type": "very_short",
+              "variate": false,
+              "question": "If $x=sint-cost$ and $y=sintcost$, find $\\frac{dy}{dx}$ at $t=\\frac{π}{4}$.",
+              "answer": "$0$",
+              "hints": [
+                "For parametric equations, $\\frac{dy}{dx}=\\frac{dy/dt}{dx/dt}$. Use $\\cos^{2}t-\\sin^{2}t=(cost-sint)(cost+sint)$ to cancel a common factor."
+              ],
+              "solution": "**Step 1:** Differentiate with respect to $t$.\n\n$\\frac{dx}{dt}=cost+sint,  \\frac{dy}{dt}=\\cos^{2}t-\\sin^{2}t=(cost-sint)(cost+sint)$\n\n**Step 2:** Divide.\n\n$\\frac{dy}{dx}=cost-sint$\n\n**Step 3:** Put $t=\\frac{π}{4}$.\n\n$\\frac{dy}{dx}=\\frac{1}{\\sqrt{2}}-\\frac{1}{\\sqrt{2}}=0$\n\n**Answer:** $0$"
+            },
+            {
+              "id": "pyq2026_102",
+              "number": 102,
+              "type": "very_short",
+              "variate": false,
+              "question": "Find the coordinates of the point on the line $x=\\frac{y-1}{2}=\\frac{z-2}{3}$ whose $y$-coordinate is $3$ times the $x$-coordinate.",
+              "answer": "$(1,3,5)$",
+              "hints": [
+                "Set each ratio equal to a parameter $λ$ and write $x,y,z$ in terms of $λ$. Then impose $y=3x$."
+              ],
+              "solution": "**Step 1:** Parametrise.\n\n$x=λ,  y=1+2λ,  z=2+3λ$\n\n**Step 2:** Impose $y=3x$.\n\n$1+2λ=3λ ⇒ λ=1$\n\n**Step 3:** Point.\n\n**Answer:** $(1,3,5)$"
+            },
+            {
+              "id": "pyq2026_103",
+              "number": 103,
+              "type": "very_short",
+              "variate": false,
+              "question": "If $x=e^{\\sin^{-1}t}$ and $y=e^{\\cos^{-1}t}$, find $\\frac{dy}{dx}$ at $t=\\frac{1}{\\sqrt{2}}$.",
+              "answer": "$-1$",
+              "hints": [
+                "Differentiate $x$ and $y$ separately with respect to $t$ (remember $\\frac{d}{dt}\\sin^{-1}t=-\\frac{d}{dt}\\cos^{-1}t$), then divide. Evaluate both inverse functions at $t=\\frac{1}{\\sqrt{2}}$."
+              ],
+              "solution": "**Step 1:** Differentiate with respect to $t$.\n\n$\\frac{dx}{dt}=\\frac{e^{\\sin^{-1}t}}{\\sqrt{1-t^{2}}},  \\frac{dy}{dt}=-\\frac{e^{\\cos^{-1}t}}{\\sqrt{1-t^{2}}}$\n\n**Step 2:** Divide.\n\n$\\frac{dy}{dx}=-e^{\\cos^{-1}t-\\sin^{-1}t}$\n\n**Step 3:** At $t=\\frac{1}{\\sqrt{2}}$, both inverse functions equal $\\frac{π}{4}$.\n\n$\\frac{dy}{dx}=-e^{0}=-1$\n\n**Answer:** $-1$"
+            },
+            {
+              "id": "pyq2026_104",
+              "number": 104,
+              "type": "short",
+              "variate": false,
+              "question": "Solve graphically: Maximise $Z=8x+9y$ subject to $2x+3y≤6$, $3x-2y≤6$, $y≤1$, $x≥0$, $y≥0$.",
+              "answer": "maximum $Z=\\frac{294}{13}$ at $(\\frac{30}{13},\\frac{6}{13})$",
+              "hints": [
+                "Draw each boundary line using its intercepts and shade the feasible side. Find the corner points of the feasible region (solve pairs of boundary lines where needed), then evaluate $Z$ at each corner."
+              ],
+              "solution": "**Step 1:** Draw the boundary lines.\n\n$2x+3y=6: (3,0),(0,2);  3x-2y=6: (2,0),(0,-3);  y=1$\n\n**Step 2:** Find the intersection points that bound the region.\n\n$2x+3y=6, 3x-2y=6 ⇒ (\\frac{30}{13},\\frac{6}{13});  2x+3y=6, y=1 ⇒ (\\frac{3}{2},1)$\n\n**Step 3:** Corner points of the feasible region.\n\n$(0,0), (2,0), (\\frac{30}{13},\\frac{6}{13}), (\\frac{3}{2},1), (0,1)$\n\n**Step 4:** Evaluate $Z=8x+9y$.\n\n$Z(0,0)=0, Z(2,0)=16, Z​(\\frac{30}{13},\\frac{6}{13})=\\frac{240+54}{13}=\\frac{294}{13}, Z​(\\frac{3}{2},1)=21, Z(0,1)=9$\n\n**Step 5:** Compare: $\\frac{294}{13}≈22.6>21>16>9>0$.\n\n**Answer:** maximum $Z=\\frac{294}{13}$ at $(\\frac{30}{13},\\frac{6}{13})$"
+            },
+            {
+              "id": "pyq2026_105",
+              "number": 105,
+              "type": "short",
+              "variate": false,
+              "question": "Find: $∫\\frac{2x-1}{(x-1)(x+2)(x-3)} dx$",
+              "answer": "$-\\frac{1}{6}log\\lvert x-1\\rvert-\\frac{1}{3}log\\lvert x+2\\rvert+\\frac{1}{2}log\\lvert x-3\\rvert+C$",
+              "hints": [
+                "Use partial fractions with three simple linear factors. The cover-up method gives each constant quickly. Each term then integrates to a logarithm."
+              ],
+              "solution": "**Step 1:** Partial fractions.\n\n$\\frac{2x-1}{(x-1)(x+2)(x-3)}=\\frac{A}{x-1}+\\frac{B}{x+2}+\\frac{C}{x-3}$\n\n**Step 2:** Cover-up method.\n\n$A=\\frac{2-1}{(3)(-2)}=-\\frac{1}{6},  B=\\frac{-5}{(-3)(-5)}=-\\frac{1}{3},  C=\\frac{5}{(2)(5)}=\\frac{1}{2}$\n\n**Step 3:** Integrate.\n\n**Answer:** $-\\frac{1}{6}log\\lvert x-1\\rvert-\\frac{1}{3}log\\lvert x+2\\rvert+\\frac{1}{2}log\\lvert x-3\\rvert+C$"
+            },
+            {
+              "id": "pyq2026_106",
+              "number": 106,
+              "type": "short",
+              "variate": false,
+              "question": "Evaluate: $\\int_{0}^{5}{(\\lvert x-1\\rvert+\\lvert x-2\\rvert+\\lvert x-5\\rvert)}dx$",
+              "answer": "$\\frac{55}{2}$",
+              "hints": [
+                "Split into three integrals. For each, break the interval at the point where the expression inside the modulus is zero, and use the correct sign on each piece."
+              ],
+              "solution": "**Step 1:** Split.\n\n$I=\\int_{0}^{5}{\\lvert x-1\\rvert} dx+\\int_{0}^{5}{\\lvert x-2\\rvert} dx+\\int_{0}^{5}{\\lvert x-5\\rvert} dx$\n\n**Step 2:** First integral.\n\n$\\int_{0}^{1}{(1-x)} dx+\\int_{1}^{5}{(x-1)} dx=\\frac{1}{2}+8=\\frac{17}{2}$\n\n**Step 3:** Second integral.\n\n$\\int_{0}^{2}{(2-x)} dx+\\int_{2}^{5}{(x-2)} dx=2+\\frac{9}{2}=\\frac{13}{2}$\n\n**Step 4:** Third integral.\n\n$\\int_{0}^{5}{(5-x)} dx=\\frac{25}{2}$\n\n**Step 5:** Add.\n\n$I=\\frac{17+13+25}{2}=\\frac{55}{2}$\n\n**Answer:** $\\frac{55}{2}$"
+            },
+            {
+              "id": "pyq2026_107",
+              "number": 107,
+              "type": "short",
+              "variate": false,
+              "question": "A spherical medicine ball dissolves in water so that the rate of decrease of its volume at any instant is proportional to its surface area. Calculate the rate of decrease of its radius.",
+              "answer": "the radius decreases at a constant rate $k$.",
+              "hints": [
+                "Write “rate of decrease of volume is proportional to surface area” as an equation with a constant $k$. Use $V=\\frac{4}{3}πr^{3}$ and $S=4πr^{2}$; something cancels."
+              ],
+              "solution": "**Step 1:** With a constant $k>0$,\n\n$\\frac{dV}{dt}=-kS$\n\n**Step 2:** Use $V=\\frac{4}{3}πr^{3}$ and $S=4πr^{2}$.\n\n$4πr^{2}\\frac{dr}{dt}=-k⋅4πr^{2}$\n\n**Step 3:** Cancel $4πr^{2}$.\n\n$\\frac{dr}{dt}=-k$\n\n**Answer:** the radius decreases at a constant rate $k$."
+            },
+            {
+              "id": "pyq2026_108",
+              "number": 108,
+              "type": "short",
+              "variate": false,
+              "question": "Sketch the graph of $y=\\lvert x+3\\rvert$ and find the area of the region enclosed by the curve and the $x$-axis between $x=-6$ and $x=0$.",
+              "answer": "$9$ square units",
+              "hints": [
+                "Write $y=\\lvert x+3\\rvert$ in two pieces, changing at $x=-3$. The graph is a V-shape, so find its vertex and the points at $x=-6$ and $x=0$. Integrate each piece separately."
+              ],
+              "solution": "**Step 1:** Graph: $y=-(x+3)$ for $x<-3$ and $y=x+3$ for $x≥-3$. It is a V-shape with vertex $(-3,0)$, passing through $(-6,3)$ and $(0,3)$.\n\n**Step 2:** Set up the area.\n\n$A=\\int_{-6}^{-3}{-}(x+3) dx+\\int_{-3}^{0}{(x+3)} dx$\n\n**Step 3:** Evaluate.\n\n$A={[-\\frac{{(x+3)}^{2}}{2}]}_{-6}^{-3}+{[\\frac{{(x+3)}^{2}}{2}]}_{-3}^{0}=\\frac{9}{2}+\\frac{9}{2}$\n\n**Answer:** $9$ square units"
+            },
+            {
+              "id": "pyq2026_109",
+              "number": 109,
+              "type": "short",
+              "variate": false,
+              "question": "Verify that the lines $\\vec{r}=(1-λ)\\hat{i}-2λ\\hat{j}+(3-2λ)\\hat{k}$ and $\\vec{r}=(μ+1)\\hat{i}+(2μ-1)\\hat{j}-(2μ+1)\\hat{k}$ are skew lines. Hence find the shortest distance between them.",
+              "answer": "$\\frac{1}{\\sqrt{5}}$ unit",
+              "hints": [
+                "Write both lines as $\\vec{a}+λ\\vec{b}$. Lines are skew if $({\\vec{a}}_{2}-{\\vec{a}}_{1})⋅({\\vec{b}}_{1}×{\\vec{b}}_{2})≠0$. The shortest distance is that scalar triple product divided by $\\lvert{\\vec{b}}_{1}×{\\vec{b}}_{2}\\rvert$."
+              ],
+              "solution": "**Step 1:** Write in the form $\\vec{a}+λ\\vec{b}$.\n\n${\\vec{a}}_{1}=\\hat{i}+3\\hat{k}, {\\vec{b}}_{1}=-\\hat{i}-2\\hat{j}-2\\hat{k};  {\\vec{a}}_{2}=\\hat{i}-\\hat{j}-\\hat{k}, {\\vec{b}}_{2}=\\hat{i}+2\\hat{j}-2\\hat{k}$\n\n**Step 2:** Compute ${\\vec{b}}_{1}×{\\vec{b}}_{2}$.\n\n${\\vec{b}}_{1}×{\\vec{b}}_{2}=∣\\begin{matrix} \\hat{i} & \\hat{j} & \\hat{k} \\\\ -1 & -2 & -2 \\\\ 1 & 2 & -2 \\end{matrix}∣=8\\hat{i}-4\\hat{j},  \\lvert{\\vec{b}}_{1}×{\\vec{b}}_{2}\\rvert=\\sqrt{80}=4\\sqrt{5}$\n\n**Step 3:** Test for skew lines.\n\n${\\vec{a}}_{2}-{\\vec{a}}_{1}=-\\hat{j}-4\\hat{k},  ({\\vec{a}}_{2}-{\\vec{a}}_{1})⋅({\\vec{b}}_{1}×{\\vec{b}}_{2})=0+4+0=4≠0$\n\n**Step 4:** The lines are not parallel and the scalar triple product is non-zero, so they are skew. Shortest distance:\n\n$d=\\frac{\\lvert({\\vec{a}}_{2}-{\\vec{a}}_{1})⋅({\\vec{b}}_{1}×{\\vec{b}}_{2})\\rvert}{\\lvert{\\vec{b}}_{1}×{\\vec{b}}_{2}\\rvert}=\\frac{4}{4\\sqrt{5}}$\n\n**Answer:** $\\frac{1}{\\sqrt{5}}$ unit"
+            },
+            {
+              "id": "pyq2026_110",
+              "number": 110,
+              "type": "short",
+              "variate": false,
+              "question": "The positions of the bowler, wicket keeper and leg slip are $\\vec{B}=2\\hat{i}+8\\hat{j}$, $\\vec{W}=6\\hat{i}+12\\hat{j}$, $\\vec{F}=12\\hat{i}+18\\hat{j}$. Find the ratio in which the wicket keeper divides the line segment joining the bowler and the leg slip.",
+              "answer": "$2:3$ (internally)",
+              "hints": [
+                "Use the section formula: if $W$ divides $BF$ in the ratio $m:n$, then $\\vec{W}=\\frac{m\\vec{F}+n\\vec{B}}{m+n}$. Compare one component, then verify with the other."
+              ],
+              "solution": "**Step 1:** Let $W$ divide $BF$ in the ratio $m:n$.\n\n$\\vec{W}=\\frac{m\\vec{F}+n\\vec{B}}{m+n}$\n\n**Step 2:** Use the $\\hat{i}$-component.\n\n$\\frac{12m+2n}{m+n}=6 ⇒ 6m=4n ⇒ m:n=2:3$\n\n**Step 3:** Check with the $\\hat{j}$-component.\n\n$\\frac{18(2)+8(3)}{5}=12 ✓$\n\n**Answer:** $2:3$ (internally)"
+            },
+            {
+              "id": "pyq2026_111",
+              "number": 111,
+              "type": "short",
+              "variate": false,
+              "question": "The probability distribution of the number of students absent on a Saturday is\n\n| $X$ | 0 | 2 | 4 | 5 |\n| --- | --- | --- | --- | --- |\n| $P(X)$ | $p$ | $2p$ | $3p$ | $p$ |\n\n(i) Calculate $p$. (ii) Calculate the mean number of absent students.",
+              "answer": "(i) $p=\\frac{1}{7}$   (ii) Mean $=3$",
+              "hints": [
+                "(i) The probabilities of a distribution add to $1$. (ii) Mean $=∑x P(x)$; express it in terms of $p$ first."
+              ],
+              "solution": "**Step 1:** The probabilities add up to $1$.\n\n$p+2p+3p+p=1 ⇒ 7p=1 ⇒ p=\\frac{1}{7}$\n\n**Step 2:** Mean $=∑xP(X)$.\n\n$E(X)=0⋅p+2⋅2p+4⋅3p+5⋅p=21p$\n\n**Step 3:** Substitute $p=\\frac{1}{7}$.\n\n$E(X)=21⋅\\frac{1}{7}=3$\n\n**Answer:** (i) $p=\\frac{1}{7}$   (ii) Mean $=3$"
+            },
+            {
+              "id": "pyq2026_112",
+              "number": 112,
+              "type": "short",
+              "variate": false,
+              "question": "Of $3000$ applicants, two-thirds are females and the rest are males. The probability that a male gets a distinction is $0.4$ and that a female gets a distinction is $0.35$. Find the probability that a randomly chosen candidate has a distinction.",
+              "answer": "$\\frac{11}{30}$",
+              "hints": [
+                "Use the theorem of total probability: split the event “distinction” over the two mutually exclusive groups, male and female."
+              ],
+              "solution": "**Step 1:** Probabilities of gender.\n\n$P(F)=\\frac{2}{3},  P(M)=\\frac{1}{3}$\n\n**Step 2:** Total probability theorem.\n\n$P(D)=P(M)P(D\\vert M)+P(F)P(D\\vert F)$\n\n**Step 3:** Substitute.\n\n$P(D)=\\frac{1}{3}(0.4)+\\frac{2}{3}(0.35)=\\frac{0.4+0.7}{3}=\\frac{1.1}{3}$\n\n**Answer:** $\\frac{11}{30}$"
+            },
+            {
+              "id": "pyq2026_113",
+              "number": 113,
+              "type": "short",
+              "variate": false,
+              "question": "If $\\frac{d}{dx}(F(x))=\\frac{1}{e^{x}+1}$ and $F(0)=log\\frac{1}{2}$, find $F(x)$.",
+              "answer": "$F(x)=-log(1+e^{-x})$",
+              "hints": [
+                "Divide the numerator and denominator by $e^{x}$ so that the numerator becomes the derivative of the denominator (up to sign). Use $F(0)$ to find the constant."
+              ],
+              "solution": "**Step 1:** Write the integrand as $\\frac{e^{-x}}{1+e^{-x}}$ and integrate.\n\n$F(x)=∫\\frac{e^{-x}}{1+e^{-x}} dx=-log(1+e^{-x})+C$\n\n**Step 2:** Use $F(0)=log\\frac{1}{2}=-log2$.\n\n$-log2+C=-log2 ⇒ C=0$\n\n**Step 3:** Simplify.\n\n$F(x)=-log(1+e^{-x})=x-log(1+e^{x})$\n\n**Answer:** $F(x)=-log(1+e^{-x})$"
+            },
+            {
+              "id": "pyq2026_114",
+              "number": 114,
+              "type": "short",
+              "variate": false,
+              "question": "Solve $x\\frac{dy}{dx}=y-x\\sin^{2}​(\\frac{y}{x})$, given $y(1)=\\frac{π}{6}$.",
+              "answer": "$cot\\frac{y}{x}=log\\lvert x\\rvert+\\sqrt{3}$",
+              "hints": [
+                "The equation is homogeneous. Substitute $y=vx$ so that $\\frac{dy}{dx}=v+x\\frac{dv}{dx}$, separate the variables, integrate, then use the condition."
+              ],
+              "solution": "**Step 1:** Put $y=vx$, $\\frac{dy}{dx}=v+x\\frac{dv}{dx}$.\n\n$v+x\\frac{dv}{dx}=v-\\sin^{2}v ⇒ x\\frac{dv}{dx}=-\\sin^{2}v$\n\n**Step 2:** Separate the variables.\n\n${cosec}^{2}v dv=-\\frac{dx}{x}$\n\n**Step 3:** Integrate.\n\n$-cotv=-log\\lvert x\\rvert+c ⇒ cot\\frac{y}{x}=log\\lvert x\\rvert+C$\n\n**Step 4:** Use $y(1)=\\frac{π}{6}$: $cot\\frac{π}{6}=log1+C$.\n\n$C=\\sqrt{3}$\n\n**Answer:** $cot\\frac{y}{x}=log\\lvert x\\rvert+\\sqrt{3}$"
+            },
+            {
+              "id": "pyq2026_115",
+              "number": 115,
+              "type": "short",
+              "variate": false,
+              "question": "Find the general solution of $ylogy \\frac{dx}{dy}+x=\\frac{2}{y}$.",
+              "answer": "$xlogy=-\\frac{2}{y}+C$",
+              "hints": [
+                "Divide by $ylogy$ to get $\\frac{dx}{dy}+Px=Q$ with $x$ as the dependent variable. Find $e^{∫P dy}$, multiply through, and integrate."
+              ],
+              "solution": "**Step 1:** Standard linear form in $x$.\n\n$\\frac{dx}{dy}+\\frac{x}{ylogy}=\\frac{2}{y^{2}logy}$\n\n**Step 2:** Integrating factor.\n\n$\\text{I.F.}=e^{∫\\frac{dy}{ylogy}}=e^{loglogy}=logy$\n\n**Step 3:** Multiply and integrate.\n\n$xlogy=∫\\frac{2}{y^{2}} dy=-\\frac{2}{y}+C$\n\n**Answer:** $xlogy=-\\frac{2}{y}+C$"
+            },
+            {
+              "id": "pyq2026_116",
+              "number": 116,
+              "type": "short",
+              "variate": false,
+              "question": "Solve graphically: Maximise $Z=8000x+12000y$ subject to $3x+4y≤60$, $x+3y≤30$, $x≥0$, $y≥0$.",
+              "answer": "maximum $Z=168000$ at $(12,6)$",
+              "hints": [
+                "Draw both lines from their intercepts and identify the feasible region. Find where the two lines meet. Evaluate $Z$ at each corner point."
+              ],
+              "solution": "**Step 1:** Boundary lines.\n\n$3x+4y=60: (20,0),(0,15);  x+3y=30: (30,0),(0,10)$\n\n**Step 2:** Intersection of the two lines.\n\n$x=30-3y ⇒ 90-9y+4y=60 ⇒ y=6, x=12$\n\n**Step 3:** Corner points of the feasible region.\n\n$(0,0), (20,0), (12,6), (0,10)$\n\n**Step 4:** Evaluate $Z$.\n\n$Z(0,0)=0, Z(20,0)=160000, Z(12,6)=96000+72000=168000, Z(0,10)=120000$\n\n**Answer:** maximum $Z=168000$ at $(12,6)$"
+            },
+            {
+              "id": "pyq2026_117",
+              "number": 117,
+              "type": "short",
+              "variate": false,
+              "question": "The probability of hitting a target by a trained sniper is three times the probability of not hitting it on a stormy day. The sniper fires two shots. Find the probability that (i) the target is hit by both shots, (ii) at least one shot misses.",
+              "answer": "(i) $\\frac{9}{16}$   (ii) $\\frac{7}{16}$",
+              "hints": [
+                "Let $p$ be the probability of a hit and translate “three times the probability of not hitting” into an equation for $p$. The shots are independent. For (ii), use the complement of (i)."
+              ],
+              "solution": "**Step 1:** Let $p=P(\\text{hit})$. Then $p=3(1-p)$.\n\n$4p=3 ⇒ p=\\frac{3}{4},  P(\\text{miss})=\\frac{1}{4}$\n\n**Step 2:** (i) Both shots hit.\n\n${(\\frac{3}{4})}^{2}=\\frac{9}{16}$\n\n**Step 3:** (ii) At least one miss is the complement of both hitting.\n\n$1-\\frac{9}{16}=\\frac{7}{16}$\n\n**Answer:** (i) $\\frac{9}{16}$   (ii) $\\frac{7}{16}$"
+            },
+            {
+              "id": "pyq2026_118",
+              "number": 118,
+              "type": "short",
+              "variate": false,
+              "question": "Mother, Father and Son line up at random for a family picture. Let $E$: Son on one end, $F$: Father in the middle. Find $P(E\\vert F)$.",
+              "answer": "$1$",
+              "hints": [
+                "List all $3!$ arrangements. Count those where the Father is in the middle, and among those, check whether the Son is at an end."
+              ],
+              "solution": "**Step 1:** Total arrangements $=3!=6$. For $F$ (Father in the middle), the other two take the ends in $2$ ways.\n\n$P(F)=\\frac{2}{6}=\\frac{1}{3}$\n\n**Step 2:** In both arrangements of $F$, the Son is at an end, so $E∩F=F$.\n\n$P(E∩F)=\\frac{1}{3}$\n\n**Step 3:** Conditional probability.\n\n$P(E\\vert F)=\\frac{1/3}{1/3}=1$\n\n**Answer:** $1$"
+            },
+            {
+              "id": "pyq2026_119",
+              "number": 119,
+              "type": "short",
+              "variate": false,
+              "question": "Find: $∫\\frac{2x+1}{\\sqrt{6x+x^{2}}} dx$",
+              "answer": "$2\\sqrt{x^{2}+6x}-5log\\lvert x+3+\\sqrt{x^{2}+6x}\\rvert+C$",
+              "hints": [
+                "The derivative of $x^{2}+6x$ is $2x+6$. Write the numerator as $(2x+6)$ plus a constant, split the integral, and complete the square in the second part."
+              ],
+              "solution": "**Step 1:** Write the numerator using the derivative of $x^{2}+6x$.\n\n$2x+1=(2x+6)-5$\n\n**Step 2:** Split.\n\n$∫\\frac{2x+6}{\\sqrt{x^{2}+6x}} dx-5∫\\frac{dx}{\\sqrt{{(x+3)}^{2}-3^{2}}}$\n\n**Step 3:** Integrate each part.\n\n**Answer:** $2\\sqrt{x^{2}+6x}-5log\\lvert x+3+\\sqrt{x^{2}+6x}\\rvert+C$"
+            },
+            {
+              "id": "pyq2026_120",
+              "number": 120,
+              "type": "short",
+              "variate": false,
+              "question": "Evaluate: $\\int_{-π/6}^{π/6}{(sin\\lvert x\\rvert+cos\\lvert x\\rvert)}dx$",
+              "answer": "$3-\\sqrt{3}$",
+              "hints": [
+                "Check whether the integrand is even, using $\\lvert-x\\rvert=\\lvert x\\rvert$. For an even function, the integral over $[-a,a]$ is twice the integral over $[0,a]$."
+              ],
+              "solution": "**Step 1:** The integrand is even since $\\lvert-x\\rvert=\\lvert x\\rvert$.\n\n$I=2\\int_{0}^{π/6}{(sinx+cosx)} dx$\n\n**Step 2:** Integrate.\n\n$I=2[-cosx+sinx]_{0}^{π/6}$\n\n**Step 3:** Substitute.\n\n$I=2[(-\\frac{\\sqrt{3}}{2}+\\frac{1}{2})-(-1)]=2⋅\\frac{3-\\sqrt{3}}{2}$\n\n**Answer:** $3-\\sqrt{3}$"
+            },
+            {
+              "id": "pyq2026_121",
+              "number": 121,
+              "type": "short",
+              "variate": false,
+              "question": "Find: $∫\\frac{3x-1}{\\sqrt{x^{2}-4x}} dx$",
+              "answer": "$3\\sqrt{x^{2}-4x}+5log\\lvert x-2+\\sqrt{x^{2}-4x}\\rvert+C$",
+              "hints": [
+                "Write $3x-1=A (2x-4)+B$, where $2x-4$ is the derivative of $x^{2}-4x$. Find $A$ and $B$, split, and complete the square for the second integral."
+              ],
+              "solution": "**Step 1:** Write $3x-1=\\frac{3}{2}(2x-4)+5$, where $2x-4=\\frac{d}{dx}(x^{2}-4x)$.\n\n**Step 2:** Split.\n\n$\\frac{3}{2}∫\\frac{2x-4}{\\sqrt{x^{2}-4x}} dx+5∫\\frac{dx}{\\sqrt{{(x-2)}^{2}-2^{2}}}$\n\n**Step 3:** Integrate each part.\n\n**Answer:** $3\\sqrt{x^{2}-4x}+5log\\lvert x-2+\\sqrt{x^{2}-4x}\\rvert+C$"
+            },
+            {
+              "id": "pyq2026_122",
+              "number": 122,
+              "type": "short",
+              "variate": false,
+              "question": "Evaluate: $\\int_{π/12}^{5π/12}{\\frac{dx}{1+\\sqrt{cotx}}}$",
+              "answer": "$\\frac{π}{6}$",
+              "hints": [
+                "Write $\\sqrt{cotx}=\\frac{\\sqrt{cosx}}{\\sqrt{sinx}}$ to get an integrand in $sin$ and $cos$. Then use the property $\\int_{a}^{b}{f}(x) dx=\\int_{a}^{b}{f}(a+b-x) dx$ and add the two forms."
+              ],
+              "solution": "**Step 1:** Let\n\n$I=\\int_{π/12}^{5π/12}{\\frac{\\sqrt{sinx}}{\\sqrt{sinx}+\\sqrt{cosx}}} dx$\n\n**Step 2:** Replace $x$ by $\\frac{π}{12}+\\frac{5π}{12}-x=\\frac{π}{2}-x$.\n\n$I=\\int_{π/12}^{5π/12}{\\frac{\\sqrt{cosx}}{\\sqrt{cosx}+\\sqrt{sinx}}} dx$\n\n**Step 3:** Add the two forms.\n\n$2I=\\int_{π/12}^{5π/12}{d}x=\\frac{5π}{12}-\\frac{π}{12}=\\frac{π}{3}$\n\n**Answer:** $\\frac{π}{6}$"
+            },
+            {
+              "id": "pyq2026_123",
+              "number": 123,
+              "type": "short",
+              "variate": false,
+              "question": "Evaluate: $\\int_{-π/6}^{π/2}{(sin\\lvert x\\rvert+cos\\lvert x\\rvert)}dx$",
+              "answer": "$\\frac{7-\\sqrt{3}}{2}$",
+              "hints": [
+                "Split the interval at $0$. For $x<0$, $\\lvert x\\rvert=-x$, so $sin\\lvert x\\rvert=-sinx$ and $cos\\lvert x\\rvert=cosx$. For $x≥0$, $\\lvert x\\rvert=x$."
+              ],
+              "solution": "**Step 1:** Split at $0$.\n\n$I=\\int_{-π/6}^{0}{(-sinx+cosx)} dx+\\int_{0}^{π/2}{(sinx+cosx)} dx$\n\n**Step 2:** First integral.\n\n$[cosx+sinx]_{-π/6}^{0}=1-(\\frac{\\sqrt{3}}{2}-\\frac{1}{2})=\\frac{3-\\sqrt{3}}{2}$\n\n**Step 3:** Second integral.\n\n$[-cosx+sinx]_{0}^{π/2}=1-(-1)=2$\n\n**Step 4:** Add.\n\n$I=2+\\frac{3-\\sqrt{3}}{2}=\\frac{7-\\sqrt{3}}{2}$\n\n**Answer:** $\\frac{7-\\sqrt{3}}{2}$"
+            },
+            {
+              "id": "pyq2026_124",
+              "number": 124,
+              "type": "short",
+              "variate": false,
+              "question": "Solve graphically: Maximise $Z=4500x+5000y$ subject to $x+y≤250$, $25x+40y≤7000$, $x≥0$, $y≥0$.",
+              "answer": "maximum $Z=1150000$ at $(200,50)$",
+              "hints": [
+                "Find the intercepts of both lines and the point where they intersect. List the corner points of the feasible region and evaluate $Z$ at each."
+              ],
+              "solution": "**Step 1:** Boundary lines.\n\n$x+y=250: (250,0),(0,250);  25x+40y=7000: (280,0),(0,175)$\n\n**Step 2:** Intersection.\n\n$25x+40(250-x)=7000 ⇒ -15x=-3000 ⇒ x=200, y=50$\n\n**Step 3:** Corner points.\n\n$(0,0), (250,0), (200,50), (0,175)$\n\n**Step 4:** Evaluate $Z$.\n\n$Z(0,0)=0, Z(250,0)=1125000, Z(200,50)=900000+250000=1150000, Z(0,175)=875000$\n\n**Answer:** maximum $Z=1150000$ at $(200,50)$"
+            },
+            {
+              "id": "pyq2026_125",
+              "number": 125,
+              "type": "long",
+              "variate": false,
+              "question": "A school allocates students to three clubs, Sports ($S$), Music ($M$) and Drama ($D$): $S=M+D$; $M$ is $20$ more than half of $S$; the total is $180$. Find the number of students in each club using the matrix method.",
+              "answer": "Sports $=90$, Music $=65$, Drama $=25$",
+              "hints": [
+                "Translate each sentence into a linear equation in $S,M,D$ and write the system as $AX=B$. Then $X=A^{-1}B=\\frac{1}{\\lvert A\\rvert}(adjA)B$. Find $\\lvert A\\rvert$ first."
+              ],
+              "solution": "**Step 1:** Form the equations.\n\n$S-M-D=0,  -S+2M=40,  S+M+D=180$\n\n**Step 2:** Matrix form $AX=B$.\n\n$[\\begin{matrix} 1 & -1 & -1 \\\\ -1 & 2 & 0 \\\\ 1 & 1 & 1 \\end{matrix}][\\begin{matrix} S \\\\ M \\\\ D \\end{matrix}]=[\\begin{matrix} 0 \\\\ 40 \\\\ 180 \\end{matrix}]$\n\n**Step 3:** Determinant and adjoint.\n\n$\\lvert A\\rvert=1(2)-(-1)(-1)+(-1)(-3)=4,  adjA=[\\begin{matrix} 2 & 0 & 2 \\\\ 1 & 2 & 1 \\\\ -3 & -2 & 1 \\end{matrix}]$\n\n**Step 4:** $X=A^{-1}B=\\frac{1}{4}(adjA) B$.\n\n$X=\\frac{1}{4}[\\begin{matrix} 2(0)+0+2(180) \\\\ 0+2(40)+180 \\\\ 0-2(40)+180 \\end{matrix}]=\\frac{1}{4}[\\begin{matrix} 360 \\\\ 260 \\\\ 100 \\end{matrix}]$\n\n**Answer:** Sports $=90$, Music $=65$, Drama $=25$"
+            },
+            {
+              "id": "pyq2026_126",
+              "number": 126,
+              "type": "long",
+              "variate": false,
+              "question": "Find: $∫\\sin^{-1}\\sqrt{\\frac{x}{a+x}} dx$",
+              "answer": "$(x+a)\\tan^{-1}\\sqrt{\\frac{x}{a}}-\\sqrt{ax}+C$",
+              "hints": [
+                "Substitute $x=a\\tan^{2}θ$ so that the inverse sine simplifies to $θ$. Then integrate by parts, using $∫\\tan^{2}θ dθ=tanθ-θ$."
+              ],
+              "solution": "**Step 1:** Put $x=a\\tan^{2}θ$, so $\\frac{x}{a+x}=\\sin^{2}θ$ and $\\sin^{-1}\\sqrt{\\frac{x}{a+x}}=θ$.\n\n**Step 2:** Rewrite the integral.\n\n$I=∫θ d(a\\tan^{2}θ)$\n\n**Step 3:** Integrate by parts.\n\n$I=aθ\\tan^{2}θ-a∫\\tan^{2}θ dθ=aθ\\tan^{2}θ-a(tanθ-θ)+C$\n\n**Step 4:** Simplify using $\\tan^{2}θ+1=\\sec^{2}θ$.\n\n$I=aθ\\sec^{2}θ-atanθ+C$\n\n**Step 5:** Back-substitute $tanθ=\\sqrt{x/a}$, $\\sec^{2}θ=\\frac{a+x}{a}$.\n\n**Answer:** $(x+a)\\tan^{-1}\\sqrt{\\frac{x}{a}}-\\sqrt{ax}+C$"
+            },
+            {
+              "id": "pyq2026_127",
+              "number": 127,
+              "type": "long",
+              "variate": false,
+              "question": "If $\\sqrt{1-x^{2}}+\\sqrt{1-y^{2}}=a(x-y)$, prove that $\\frac{dy}{dx}=\\sqrt{\\frac{1-y^{2}}{1-x^{2}}}$.",
+              "answer": "$\\frac{dy}{dx}=\\sqrt{\\frac{1-y^{2}}{1-x^{2}}}$",
+              "hints": [
+                "Put $x=sinα$ and $y=sinβ$. Use sum-to-product formulas for $cosα+cosβ$ and $sinα-sinβ$. A common factor cancels and leaves $α-β$ constant."
+              ],
+              "solution": "**Step 1:** Put $x=sinα$, $y=sinβ$.\n\n$cosα+cosβ=a(sinα-sinβ)$\n\n**Step 2:** Use sum-to-product formulas.\n\n$2cos\\frac{α+β}{2}cos\\frac{α-β}{2}=2acos\\frac{α+β}{2}sin\\frac{α-β}{2}$\n\n**Step 3:** Cancel $2cos\\frac{α+β}{2}$.\n\n$cot\\frac{α-β}{2}=a ⇒ α-β=2\\cot^{-1}a (\\text{a constant})$\n\n**Step 4:** So $\\sin^{-1}x-\\sin^{-1}y=\\text{constant}$. Differentiate.\n\n$\\frac{1}{\\sqrt{1-x^{2}}}-\\frac{1}{\\sqrt{1-y^{2}}}\\frac{dy}{dx}=0$\n\n**Answer:** $\\frac{dy}{dx}=\\sqrt{\\frac{1-y^{2}}{1-x^{2}}}$"
+            },
+            {
+              "id": "pyq2026_128",
+              "number": 128,
+              "type": "long",
+              "variate": false,
+              "question": "If $x=a(cosθ+logtan\\frac{θ}{2})$ and $y=asinθ$, find $\\frac{d^{2}y}{dx^{2}}$ at $θ=\\frac{π}{4}$.",
+              "answer": "$\\frac{2\\sqrt{2}}{a}$",
+              "hints": [
+                "Find $\\frac{dx}{dθ}$ and simplify it to a single fraction. Then $\\frac{dy}{dx}=\\frac{dy/dθ}{dx/dθ}$. For the second derivative, differentiate $\\frac{dy}{dx}$ with respect to $θ$ and multiply by $\\frac{dθ}{dx}$."
+              ],
+              "solution": "**Step 1:** Differentiate $x$.\n\n$\\frac{dx}{dθ}=a(-sinθ+\\frac{1}{sinθ})=\\frac{a\\cos^{2}θ}{sinθ}$\n\n**Step 2:** Differentiate $y$ and form $\\frac{dy}{dx}$.\n\n$\\frac{dy}{dθ}=acosθ ⇒ \\frac{dy}{dx}=\\frac{acosθsinθ}{a\\cos^{2}θ}=tanθ$\n\n**Step 3:** Second derivative.\n\n$\\frac{d^{2}y}{dx^{2}}=\\sec^{2}θ⋅\\frac{dθ}{dx}=\\sec^{2}θ⋅\\frac{sinθ}{a\\cos^{2}θ}=\\frac{sinθ}{a\\cos^{4}θ}$\n\n**Step 4:** Put $θ=\\frac{π}{4}$.\n\n$\\frac{\\frac{\\sqrt{2}}{2}}{a⋅\\frac{1}{4}}=\\frac{2\\sqrt{2}}{a}$\n\n**Answer:** $\\frac{2\\sqrt{2}}{a}$"
+            },
+            {
+              "id": "pyq2026_129",
+              "number": 129,
+              "type": "long",
+              "variate": false,
+              "question": "Find the image $A'$ of the point $A(1,6,3)$ in the line $\\frac{x}{1}=\\frac{y-1}{2}=\\frac{z-2}{3}$. Also find the equation of the line joining $A$ and $A'$.",
+              "answer": "$A'=(1,0,7)$; line $AA'$:\n\n$\\frac{x-1}{0}=\\frac{y-6}{-3}=\\frac{z-3}{2}$",
+              "hints": [
+                "Take a general point $F$ on the line. $\\vec{AF}$ must be perpendicular to the direction $(1,2,3)$, which fixes $F$. Then $F$ is the midpoint of $AA'$."
+              ],
+              "solution": "**Step 1:** Foot of the perpendicular $F(λ,1+2λ,2+3λ)$.\n\n**Step 2:** $\\vec{AF}⊥(1,2,3)$.\n\n$(λ-1)+2(2λ-5)+3(3λ-1)=0 ⇒ 14λ-14=0 ⇒ λ=1$\n\n**Step 3:** So $F=(1,3,5)$. $F$ is the midpoint of $AA'$.\n\n$A'=2F-A=(1,0,7)$\n\n**Step 4:** Line $AA'$: direction $(0,-6,4)∼(0,-3,2)$.\n\n**Answer:** $A'=(1,0,7)$; line $AA'$:\n\n$\\frac{x-1}{0}=\\frac{y-6}{-3}=\\frac{z-3}{2}$"
+            },
+            {
+              "id": "pyq2026_130",
+              "number": 130,
+              "type": "long",
+              "variate": false,
+              "question": "Find a point $P$ on the line $\\frac{x+5}{1}=\\frac{y+3}{4}=\\frac{z-6}{-9}$ such that its distance from $Q(2,4,-1)$ is $7$ units. Also find the equation of the line $PQ$.",
+              "answer": "$P(-4,1,-3)$; line $PQ$:\n\n$\\frac{x-2}{6}=\\frac{y-4}{3}=\\frac{z+1}{2}$",
+              "hints": [
+                "Write $P$ in terms of a parameter $t$. Set $PQ^{2}=49$. The equation should reduce to a perfect square, giving a single value of $t$."
+              ],
+              "solution": "**Step 1:** Point on the line: $P(-5+t, -3+4t, 6-9t)$.\n\n**Step 2:** Distance condition $PQ^{2}=49$.\n\n${(t-7)}^{2}+{(4t-7)}^{2}+{(7-9t)}^{2}=49$\n\n**Step 3:** Expand.\n\n$98t^{2}-196t+98=0 ⇒ {(t-1)}^{2}=0 ⇒ t=1$\n\n**Step 4:** Point $P(-4,1,-3)$.\n\n**Step 5:** Direction of $PQ$: $(2+4, 4-1, -1+3)=(6,3,2)$.\n\n**Answer:** $P(-4,1,-3)$; line $PQ$:\n\n$\\frac{x-2}{6}=\\frac{y-4}{3}=\\frac{z+1}{2}$"
+            },
+            {
+              "id": "pyq2026_131",
+              "number": 131,
+              "type": "long",
+              "variate": false,
+              "question": "Find the sub-intervals of $(0,π)$ in which $f(x)=\\tan^{-1}(sinx-cosx)$ is increasing and decreasing.",
+              "answer": "increasing on $(0,\\frac{3π}{4})$, decreasing on $(\\frac{3π}{4},π)$",
+              "hints": [
+                "Differentiate. The denominator $1+{(sinx-cosx)}^{2}$ is always positive, so the sign of $f'$ is the sign of the numerator. Write $sinx+cosx=\\sqrt{2}sin(x+\\frac{π}{4})$."
+              ],
+              "solution": "**Step 1:** Differentiate.\n\n$f'(x)=\\frac{cosx+sinx}{1+{(sinx-cosx)}^{2}}$\n\n**Step 2:** The denominator is $≥1>0$, so the sign of $f'$ is the sign of\n\n$sinx+cosx=\\sqrt{2}sin(x+\\frac{π}{4})$\n\n**Step 3:** For $x∈(0,π)$, $x+\\frac{π}{4}∈(\\frac{π}{4},\\frac{5π}{4})$, and $sin(x+\\frac{π}{4})>0$ iff $x+\\frac{π}{4}<π$.\n\n$f'(x)>0\\text{ for }x∈(0,\\frac{3π}{4}),  f'(x)<0\\text{ for }x∈(\\frac{3π}{4},π)$\n\n**Answer:** increasing on $(0,\\frac{3π}{4})$, decreasing on $(\\frac{3π}{4},π)$"
+            },
+            {
+              "id": "pyq2026_132",
+              "number": 132,
+              "type": "long",
+              "variate": false,
+              "question": "A rectangle of perimeter $24$ cm is revolved about one of its sides to sweep out a cylinder of maximum volume. Find the dimensions of the rectangle.",
+              "answer": "$8$ cm $×$ $4$ cm ($r=8$ cm, $h=4$ cm)",
+              "hints": [
+                "Let the side perpendicular to the axis be the radius $r$ and the other side the height $h$. Use the perimeter to write $h$ in terms of $r$, then maximise $V=πr^{2}h$ using the second derivative test."
+              ],
+              "solution": "**Step 1:** Let the sides be $r$ (radius) and $h$ (axis side), with $2(r+h)=24$.\n\n$h=12-r$\n\n**Step 2:** Volume.\n\n$V=πr^{2}h=π(12r^{2}-r^{3})$\n\n**Step 3:** Critical point.\n\n$\\frac{dV}{dr}=π(24r-3r^{2})=0 ⇒ r=8$\n\n**Step 4:** Second derivative test.\n\n$\\frac{d^{2}V}{dr^{2}}=π(24-6r)=-24π<0 ⇒ \\text{maximum}$\n\n**Answer:** $8$ cm $×$ $4$ cm ($r=8$ cm, $h=4$ cm)"
+            },
+            {
+              "id": "pyq2026_133",
+              "number": 133,
+              "type": "long",
+              "variate": false,
+              "question": "Find the sub-intervals of $(0,\\frac{π}{2})$ in which $f(x)=log(sinx+cosx)$ is increasing and decreasing.",
+              "answer": "increasing on $(0,\\frac{π}{4})$, decreasing on $(\\frac{π}{4},\\frac{π}{2})$",
+              "hints": [
+                "Differentiate. On this interval $sinx+cosx>0$, so the sign of $f'$ depends on $cosx-sinx$. Find where it is zero and check the sign on each side."
+              ],
+              "solution": "**Step 1:** Differentiate.\n\n$f'(x)=\\frac{cosx-sinx}{sinx+cosx}$\n\n**Step 2:** On $(0,\\frac{π}{2})$, $sinx+cosx>0$, so the sign of $f'$ is the sign of $cosx-sinx$.\n\n$cosx-sinx=0 ⇒ x=\\frac{π}{4}$\n\n**Step 3:** Sign analysis.\n\n$f'(x)>0\\text{ on }(0,\\frac{π}{4}),  f'(x)<0\\text{ on }(\\frac{π}{4},\\frac{π}{2})$\n\n**Answer:** increasing on $(0,\\frac{π}{4})$, decreasing on $(\\frac{π}{4},\\frac{π}{2})$"
+            },
+            {
+              "id": "pyq2026_134",
+              "number": 134,
+              "type": "long",
+              "variate": false,
+              "question": "A rectangle of perimeter $30$ cm is revolved about one of its sides to sweep out a cylinder of maximum volume. Find the dimensions of the rectangle.",
+              "answer": "$10$ cm $×$ $5$ cm",
+              "hints": [
+                "Let the sides be $r$ and $h$ with $2(r+h)=30$. Write $V=πr^{2}h$ as a function of $r$ alone, find where $V'=0$, and confirm it is a maximum."
+              ],
+              "solution": "**Step 1:** Let the sides be $r$ and $h$ with $2(r+h)=30$.\n\n$h=15-r$\n\n**Step 2:** Volume.\n\n$V=πr^{2}(15-r)=π(15r^{2}-r^{3})$\n\n**Step 3:** Critical point.\n\n$V'=π(30r-3r^{2})=0 ⇒ r=10$\n\n**Step 4:** Check.\n\n$V″=π(30-6r)=-30π<0 ⇒ \\text{maximum}$\n\n**Answer:** $10$ cm $×$ $5$ cm"
+            },
+            {
+              "id": "pyq2026_135",
+              "number": 135,
+              "type": "long",
+              "variate": false,
+              "question": "Find the domain of $p(x)=\\sin^{-1}(3-2x)$. Hence find $x$ for which $p(x)=\\frac{π}{6}$, and write the range of $2p(x)+\\frac{π}{2}$.",
+              "answer": "Domain $[1,2]$; $x=\\frac{5}{4}$; range $[-\\frac{π}{2},\\frac{3π}{2}]$",
+              "hints": [
+                "The input of $\\sin^{-1}$ must lie in $[-1,1]$. For the range, start from the range of $\\sin^{-1}$, then multiply by $2$ and add $\\frac{π}{2}$."
+              ],
+              "solution": "**Step 1:** Domain: $-1≤3-2x≤1$.\n\n$-4≤-2x≤-2 ⇒ 1≤x≤2$\n\n**Step 2:** $p(x)=\\frac{π}{6}$.\n\n$3-2x=sin\\frac{π}{6}=\\frac{1}{2} ⇒ x=\\frac{5}{4}$\n\n**Step 3:** The range of $p$ is $[-\\frac{π}{2},\\frac{π}{2}]$, so $2p∈[-π,π]$.\n\n$2p(x)+\\frac{π}{2}∈[-\\frac{π}{2},\\frac{3π}{2}]$\n\n**Answer:** Domain $[1,2]$; $x=\\frac{5}{4}$; range $[-\\frac{π}{2},\\frac{3π}{2}]$"
+            },
+            {
+              "id": "pyq2026_136",
+              "number": 136,
+              "type": "long",
+              "variate": false,
+              "question": "Find the domain of $g(x)=\\cos^{-1}(4x^{2}-3)$. Hence find $x$ for which $g(x)=0$, and write the range of $3g(x)-π$.",
+              "answer": "Domain $[-1,-\\frac{1}{\\sqrt{2}}]∪[\\frac{1}{\\sqrt{2}},1]$; $x=±1$; range $[-π,2π]$",
+              "hints": [
+                "The input of $\\cos^{-1}$ must lie in $[-1,1]$, which gives an inequality in $x^{2}$. For the range, start from the range $[0,π]$ of $\\cos^{-1}$."
+              ],
+              "solution": "**Step 1:** Domain: $-1≤4x^{2}-3≤1$.\n\n$\\frac{1}{2}≤x^{2}≤1 ⇒ x∈[-1,-\\frac{1}{\\sqrt{2}}]∪[\\frac{1}{\\sqrt{2}},1]$\n\n**Step 2:** $g(x)=0$.\n\n$4x^{2}-3=cos0=1 ⇒ x^{2}=1 ⇒ x=±1$\n\n**Step 3:** The range of $g$ is $[0,π]$, so $3g∈[0,3π]$.\n\n$3g(x)-π∈[-π,2π]$\n\n**Answer:** Domain $[-1,-\\frac{1}{\\sqrt{2}}]∪[\\frac{1}{\\sqrt{2}},1]$; $x=±1$; range $[-π,2π]$"
+            },
+            {
+              "id": "pyq2026_137",
+              "number": 137,
+              "type": "long",
+              "variate": false,
+              "question": "A line through $A(1,2,3)$ and $B(6,8,11)$ intersects the line $\\vec{r}=4\\hat{i}+\\hat{j}+λ(6\\hat{i}+2\\hat{j}+\\hat{k})$. Find the point of intersection and the line through it perpendicular to both lines.",
+              "answer": "As printed, the two lines do not intersect (they are skew), so there is no point of intersection. The corrected version of this problem is Problem 138.",
+              "hints": [
+                "Write a general point on each line using different parameters and equate coordinates. Solve two of the three equations, then check the third. If it fails, the lines do not meet."
+              ],
+              "solution": "**Step 1:** Points on the two lines.\n\n$(1+5t, 2+6t, 3+8t) \\text{and} (4+6λ, 1+2λ, λ)$\n\n**Step 2:** Equate coordinates.\n\n$1+5t=4+6λ,  2+6t=1+2λ,  3+8t=λ$\n\n**Step 3:** From the third, $λ=3+8t$. Put it in the second.\n\n$2+6t=7+16t ⇒ t=-\\frac{1}{2}, λ=-1$\n\n**Step 4:** Test in the first equation.\n\n$\\text{LHS}=1-\\frac{5}{2}=-\\frac{3}{2},  \\text{RHS}=4-6=-2 ⇒ \\text{not equal}$\n\n**Answer:** As printed, the two lines do not intersect (they are skew), so there is no point of intersection. The corrected version of this problem is Problem 138."
+            },
+            {
+              "id": "pyq2026_138",
+              "number": 138,
+              "type": "long",
+              "variate": false,
+              "question": "A line through $A(1,2,3)$ and $B(5,8,11)$ intersects the line $\\vec{r}=4\\hat{i}+\\hat{j}+λ(5\\hat{i}+2\\hat{j}+\\hat{k})$. Find the point of intersection. Hence write the equation of a line through it perpendicular to both lines.",
+              "answer": "$P(-1,-1,-1)$; required line:\n\n$\\frac{x+1}{-5}=\\frac{y+1}{18}=\\frac{z+1}{-11}$",
+              "hints": [
+                "The direction of $AB$ is $(4,6,8)∼(2,3,4)$. Equate the coordinates of a general point on each line and solve. The perpendicular direction is the cross product of the two direction vectors."
+              ],
+              "solution": "**Step 1:** Points on the two lines.\n\n$(1+2s, 2+3s, 3+4s) \\text{and} (4+5λ, 1+2λ, λ)$\n\n**Step 2:** Equate and solve.\n\n$3+4s=λ,  2+3s=1+2λ ⇒ 2+3s=7+8s ⇒ s=-1, λ=-1$\n\n**Step 3:** Check the first coordinate.\n\n$1+2(-1)=-1=4+5(-1) ✓$\n\n**Step 4:** Point of intersection $P(-1,-1,-1)$.\n\n**Step 5:** Direction perpendicular to both lines: $(2,3,4)×(5,2,1)$.\n\n$∣\\begin{matrix} \\hat{i} & \\hat{j} & \\hat{k} \\\\ 2 & 3 & 4 \\\\ 5 & 2 & 1 \\end{matrix}∣=-5\\hat{i}+18\\hat{j}-11\\hat{k}$\n\n**Answer:** $P(-1,-1,-1)$; required line:\n\n$\\frac{x+1}{-5}=\\frac{y+1}{18}=\\frac{z+1}{-11}$"
+            },
+            {
+              "id": "pyq2026_139",
+              "number": 139,
+              "type": "long",
+              "variate": false,
+              "question": "If $P=[\\begin{matrix} 1 & -1 & 0 \\\\ 2 & 3 & 4 \\\\ 0 & 1 & 2 \\end{matrix}]$ and $Q=[\\begin{matrix} 2 & 2 & -4 \\\\ -4 & 2 & -4 \\\\ 2 & -1 & 5 \\end{matrix}]$, find $QP$ and hence solve $x-y=3$, $2x+3y+4z=17$, $y+2z=7$.",
+              "answer": "$x=2, y=-1, z=4$\n\n*Note: the *$(3,3)$* entry of *$Q$* must be *$5$* for *$QP$* to be a scalar matrix. The matrix above uses *$5$*.*",
+              "hints": [
+                "Multiply $Q$ by $P$. If the product is a scalar multiple of $I$, then $P^{-1}$ follows directly. Write the system as $PX=B$ and use $X=P^{-1}B$."
+              ],
+              "solution": "**Step 1:** Compute $QP$.\n\n$QP=[\\begin{matrix} 2+4+0 & -2+6-4 & 0+8-8 \\\\ -4+4+0 & 4+6-4 & 0+8-8 \\\\ 2-2+0 & -2-3+5 & 0-4+10 \\end{matrix}]=[\\begin{matrix} 6 & 0 & 0 \\\\ 0 & 6 & 0 \\\\ 0 & 0 & 6 \\end{matrix}]=6I$\n\n**Step 2:** Hence $P^{-1}=\\frac{1}{6}Q$.\n\n**Step 3:** Write the system as $PX=B$ with $B=[\\begin{matrix} 3 \\\\ 17 \\\\ 7 \\end{matrix}]$, so $X=P^{-1}B$.\n\n$X=\\frac{1}{6}[\\begin{matrix} 6+34-28 \\\\ -12+34-28 \\\\ 6-17+35 \\end{matrix}]=\\frac{1}{6}[\\begin{matrix} 12 \\\\ -6 \\\\ 24 \\end{matrix}]$\n\n**Answer:** $x=2, y=-1, z=4$\n\n*Note: the *$(3,3)$* entry of *$Q$* must be *$5$* for *$QP$* to be a scalar matrix. The matrix above uses *$5$*.*"
+            },
+            {
+              "id": "pyq2026_140",
+              "number": 140,
+              "type": "long",
+              "variate": false,
+              "question": "Using $P=[\\begin{matrix} 1 & -1 & 0 \\\\ 2 & 3 & 4 \\\\ 0 & 1 & 2 \\end{matrix}]$ and $Q=[\\begin{matrix} 2 & 2 & -4 \\\\ -4 & 2 & -4 \\\\ 2 & -1 & 5 \\end{matrix}]$ (so that $QP=6I$), solve $x-y=8$, $2x+3y+4z=17$, $y+2z=7$ by matrices.",
+              "answer": "$x=\\frac{11}{3}, y=-\\frac{13}{3}, z=\\frac{17}{3}$",
+              "hints": [
+                "Since $QP=6I$, you can read off $P^{-1}$. Write the system as $PX=B$, then compute $X=P^{-1}B$."
+              ],
+              "solution": "**Step 1:** Because $QP=6I$, $P^{-1}=\\frac{1}{6}Q$.\n\n**Step 2:** Matrix equation $PX=B$ with $B=[\\begin{matrix} 8 \\\\ 17 \\\\ 7 \\end{matrix}]$.\n\n**Step 3:** $X=P^{-1}B$.\n\n$X=\\frac{1}{6}[\\begin{matrix} 16+34-28 \\\\ -32+34-28 \\\\ 16-17+35 \\end{matrix}]=\\frac{1}{6}[\\begin{matrix} 22 \\\\ -26 \\\\ 34 \\end{matrix}]$\n\n**Answer:** $x=\\frac{11}{3}, y=-\\frac{13}{3}, z=\\frac{17}{3}$"
+            },
+            {
+              "id": "pyq2026_141",
+              "number": 141,
+              "type": "long",
+              "variate": false,
+              "question": "Obtain the value of $Δ=∣\\begin{matrix} 1+x & 1 & 1 \\\\ 1 & 1+y & 1 \\\\ 1 & 1 & 1+z \\end{matrix}∣$ in terms of $x,y,z$. Further, if $Δ=0$ and $x,y,z$ are non-zero real numbers, prove that $x^{-1}+y^{-1}+z^{-1}=-1$.",
+              "answer": "$Δ=xyz+xy+yz+zx$, and $x^{-1}+y^{-1}+z^{-1}=-1$",
+              "hints": [
+                "Expand along the first row and simplify carefully. For the second part, set $Δ=0$ and divide by $xyz$, which is non-zero."
+              ],
+              "solution": "**Step 1:** Expand along the first row.\n\n$Δ=(1+x)[(1+y)(1+z)-1]-1[(1+z)-1]+1[1-(1+y)]$\n\n**Step 2:** Simplify each bracket.\n\n$Δ=(1+x)(y+z+yz)-z-y$\n\n**Step 3:** Multiply out.\n\n$Δ=y+z+yz+xy+xz+xyz-y-z=xyz+xy+yz+zx$\n\n**Step 4:** Put $Δ=0$ and divide by $xyz≠0$.\n\n$1+\\frac{1}{z}+\\frac{1}{x}+\\frac{1}{y}=0$\n\n**Answer:** $Δ=xyz+xy+yz+zx$, and $x^{-1}+y^{-1}+z^{-1}=-1$"
+            },
+            {
+              "id": "pyq2026_142",
+              "number": 142,
+              "type": "case_study",
+              "variate": false,
+              "question": "A racing track is built around an elliptical ground $9x^{2}+16y^{2}=144$. The width of the track is $3$ m.\n\n(i) Express $y$ as a function of $x$. (ii) Integrate the function in (i) with respect to $x$. (iii) Find the area enclosed within the elliptical ground (excluding the track) using integration.\n\n**OR** (iii) Write the coordinates of the points $P$ and $Q$ where the outer edge of the track cuts the $x$-axis and $y$-axis in the first quadrant, and find the area of $△POQ$ using integration.",
+              "answer": "(i) $y=\\frac{3}{4}\\sqrt{16-x^{2}}$   (ii) $\\frac{3x}{8}\\sqrt{16-x^{2}}+6\\sin^{-1}\\frac{x}{4}+C$   (iii) $12π$ sq. m\n\nOR $P(7,0)$, $Q(0,6)$, area $=21$ sq. units",
+              "hints": [
+                "Divide by $144$ to get the standard ellipse form and read off the semi-axes. Solve for $y$ in the first quadrant. Use $∫\\sqrt{a^{2}-x^{2}} dx=\\frac{x}{2}\\sqrt{a^{2}-x^{2}}+\\frac{a^{2}}{2}\\sin^{-1}\\frac{x}{a}$. By symmetry, total area is $4×$ the first-quadrant area. For the OR part, the outer ellipse has each semi-axis increased by the track width."
+              ],
+              "solution": "**Step 1:** (i) Write the ellipse as $\\frac{x^{2}}{16}+\\frac{y^{2}}{9}=1$ and solve for $y$ (first quadrant).\n\n$y=\\frac{3}{4}\\sqrt{16-x^{2}}$\n\n**Step 2:** (ii) Integrate using the standard formula with $a=4$.\n\n$∫\\frac{3}{4}\\sqrt{16-x^{2}} dx=\\frac{3x}{8}\\sqrt{16-x^{2}}+6\\sin^{-1}\\frac{x}{4}+C$\n\n**Step 3:** (iii) Area of the ground $=4×$ (area in the first quadrant).\n\n$A=4{[\\frac{3x}{8}\\sqrt{16-x^{2}}+6\\sin^{-1}\\frac{x}{4}]}_{0}^{4}=4(6⋅\\frac{π}{2})=12π$\n\n**Step 4:** OR: The outer ellipse has semi-axes $4+3=7$ and $3+3=6$, so\n\n$P(7,0),  Q(0,6)$\n\n**Step 5:** Line $PQ$: $\\frac{x}{7}+\\frac{y}{6}=1$, so $y=6(1-\\frac{x}{7})$.\n\n$\\text{Area}=\\int_{0}^{7}6(1-\\frac{x}{7})dx=6{[x-\\frac{x^{2}}{14}]}_{0}^{7}=6(7-\\frac{7}{2})=21$\n\n**Answer:** (i) $y=\\frac{3}{4}\\sqrt{16-x^{2}}$   (ii) $\\frac{3x}{8}\\sqrt{16-x^{2}}+6\\sin^{-1}\\frac{x}{4}+C$   (iii) $12π$ sq. m\n\nOR $P(7,0)$, $Q(0,6)$, area $=21$ sq. units"
+            },
+            {
+              "id": "pyq2026_143",
+              "number": 143,
+              "type": "case_study",
+              "variate": false,
+              "question": "The equation of a racing track is\n\n$f(x)=\\left\\{\\begin{matrix} x^{4}-4x^{2}+4, & 0≤x<3 \\\\ x^{2}+40, & x≥3 \\end{matrix}\\right.$\n\n(i) Find $f'(x)$ for $0<x<3$. (ii) Find $f'(4)$. (iii) Test the continuity of $f$ at $x=3$.\n\n**OR** test the differentiability of $f$ at $x=3$.",
+              "answer": "(i) $4x^{3}-8x$   (ii) $8$   (iii) $f$ is continuous at $x=3$\n\nOR $f$ is not differentiable at $x=3$, since $84≠6$.",
+              "hints": [
+                "Differentiate each branch separately. For continuity at $x=3$, compare the left limit, right limit and $f(3)$. For differentiability, compare the left and right derivatives at $x=3$."
+              ],
+              "solution": "**Step 1:** (i) Differentiate the first branch.\n\n$f'(x)=4x^{3}-8x$\n\n**Step 2:** (ii) For $x≥3$, $f(x)=x^{2}+40$, so $f'(x)=2x$.\n\n$f'(4)=8$\n\n**Step 3:** (iii) Continuity at $x=3$.\n\n$\\lim_{x→3^{-}}f(x)=81-36+4=49,  f(3)=9+40=49,  \\lim_{x→3^{+}}f(x)=49$\n\n**Step 4:** OR: One-sided derivatives at $x=3$.\n\n$Lf'(3)=4(27)-8(3)=84,  Rf'(3)=2(3)=6$\n\n**Answer:** (i) $4x^{3}-8x$   (ii) $8$   (iii) $f$ is continuous at $x=3$\n\nOR $f$ is not differentiable at $x=3$, since $84≠6$."
+            },
+            {
+              "id": "pyq2026_144",
+              "number": 144,
+              "type": "case_study",
+              "variate": false,
+              "question": "$170$ in $1000$ male smokers and $120$ in $1000$ female smokers develop lung complications. In a colony, $50$ smokers were found, of which $30$ are males. A person is selected at random from these $50$ and tested.\n\n(i) Probability that the person is a female. (ii) If a male is selected, probability that he has no lung problems. (iii) A person with lung complications is selected: probability that the person is a female.\n\n**OR** a person without lung problems is selected: probability that the person is a male.",
+              "answer": "(i) $\\frac{2}{5}$   (ii) $\\frac{83}{100}$   (iii) $\\frac{8}{25}$\n\nOR $\\frac{249}{425}$",
+              "hints": [
+                "Define the events $M$, $F$, $L$ and write the given probabilities. For (iii), first find $P(L)$ using total probability, then apply Bayes’ theorem. For the OR part, use $P(L')=1-P(L)$."
+              ],
+              "solution": "**Step 1:** Let $M$: male, $F$: female, $L$: lung complications.\n\n$P(M)=\\frac{30}{50}=\\frac{3}{5}, P(F)=\\frac{20}{50}=\\frac{2}{5}, P(L\\vert M)=0.17, P(L\\vert F)=0.12$\n\n**Step 2:** (i) $P(F)=\\frac{2}{5}$.\n\n**Step 3:** (ii) $P(L'\\vert M)=1-0.17=0.83=\\frac{83}{100}$.\n\n**Step 4:** (iii) Total probability.\n\n$P(L)=0.6(0.17)+0.4(0.12)=0.102+0.048=0.15$\n\n**Step 5:** Bayes’ theorem.\n\n$P(F\\vert L)=\\frac{0.4(0.12)}{0.15}=\\frac{0.048}{0.15}=\\frac{8}{25}$\n\n**Step 6:** OR: $P(L')=1-0.15=0.85$ and\n\n$P(M\\vert L')=\\frac{0.6(0.83)}{0.85}=\\frac{0.498}{0.85}=\\frac{249}{425}$\n\n**Answer:** (i) $\\frac{2}{5}$   (ii) $\\frac{83}{100}$   (iii) $\\frac{8}{25}$\n\nOR $\\frac{249}{425}$"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
