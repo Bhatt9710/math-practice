@@ -5,6 +5,9 @@ Secrets needed in Streamlit (Settings > Secrets):
 Optional secret:
   APP_URL  (the web address of your app, used inside the reset email;
             if you leave it out, the address in APP_URL_DEFAULT below is used)
+Secret for the private admin door:
+  ADMIN_LINK_KEY  (a long random text, 8+ characters. The admin login page opens only at
+                   https://your-app/?admin=THAT-TEXT . Students never see any admin option.)
 """
 import hashlib
 import hmac
@@ -32,6 +35,10 @@ RESET_MINUTES = 30                  # how long a reset link works
 MAX_RESETS_PER_EMAIL_PER_HOUR = 3   # reset links per email per hour
 APP_URL_DEFAULT = "https://math-practice-master.streamlit.app"
 MIN_PASSWORD_LEN = 6
+
+# --- private admin door ---
+ADMIN_MAX_FAILS = 5                 # wrong admin passwords before the door locks
+ADMIN_LOCK_MINUTES = 15             # how long it stays locked
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
@@ -73,6 +80,12 @@ def init_db():
                 created_at TIMESTAMPTZ NOT NULL,
                 expires_at TIMESTAMPTZ NOT NULL,
                 used BOOLEAN DEFAULT FALSE
+            )"""))
+        c.execute(text("""
+            CREATE TABLE IF NOT EXISTS admin_login_guard (
+                k TEXT PRIMARY KEY,
+                fails INTEGER DEFAULT 0,
+                locked_until TIMESTAMPTZ
             )"""))
     # For tables made before email existed: add the column (each step on its own).
     for sql in ("ALTER TABLE users ADD COLUMN IF NOT EXISTS email TEXT",
@@ -137,6 +150,8 @@ def check_signup_details(name, phone, email, password):
         return "Enter a valid email address."
     if len(password or "") < 6:
         return "Password must be at least 6 characters."
+    if is_admin_account(phone):
+        return "This phone number is already registered."
     with engine().connect() as c:
         if c.execute(text("SELECT 1 FROM users WHERE phone=:p"), {"p": phone}).fetchone():
             return "This phone number is already registered."
@@ -260,6 +275,8 @@ def create_google_user(name, phone, email):
         return "Enter a valid 10-digit phone number."
     if not EMAIL_RE.match(email):
         return "Google did not give a valid email address."
+    if is_admin_account(phone):
+        return "This phone number is already registered."
     unusable = bcrypt.hashpw(secrets.token_urlsafe(32).encode(), bcrypt.gensalt()).decode()
     try:
         with engine().begin() as c:
@@ -284,6 +301,8 @@ def login(identifier, password):
     with engine().connect() as c:
         row = c.execute(text("SELECT phone,name,password_hash,is_blocked FROM users "
                              "WHERE lower(email)=:e"), {"e": ident}).fetchone()
+    if row is not None and admin_door_is_set_up() and is_admin_account(row.phone):
+        row = None            # the admin never logs in here: same message as a wrong password
     if not row or not bcrypt.checkpw((password or "").encode(), row.password_hash.encode()):
         return None, "Wrong email address or password."
     if row.is_blocked:
@@ -313,6 +332,118 @@ def reset_password(phone, new_password):
     h = bcrypt.hashpw(new_password.encode(), bcrypt.gensalt()).decode()
     with engine().begin() as c:
         c.execute(text("UPDATE users SET password_hash=:h WHERE phone=:p"), {"h": h, "p": phone})
+
+
+# ---------- the private admin door ----------
+def admin_phone():
+    return str(st.secrets.get("ADMIN_PHONE", "")).strip()
+
+
+def _admin_link_key():
+    return str(st.secrets.get("ADMIN_LINK_KEY", "")).strip()
+
+
+def admin_door_is_set_up():
+    """The door exists only when ADMIN_PHONE and a long enough ADMIN_LINK_KEY are in Secrets."""
+    return bool(admin_phone()) and len(_admin_link_key()) >= 8
+
+
+def is_admin_link(value):
+    """True only for the exact secret text from the private link (compared safely)."""
+    if not admin_door_is_set_up() or not value:
+        return False
+    return hmac.compare_digest(str(value).encode(), _admin_link_key().encode())
+
+
+def is_admin_account(phone):
+    ap = admin_phone()
+    return bool(ap) and str(phone or "").strip() == ap
+
+
+def admin_account_exists():
+    with engine().connect() as c:
+        return c.execute(text("SELECT 1 FROM users WHERE phone=:p"),
+                         {"p": admin_phone()}).fetchone() is not None
+
+
+def create_admin_account(name, email, password):
+    """One-time set-up of the admin account (only reachable from the private link)."""
+    email = clean_email(email)
+    if not admin_door_is_set_up():
+        return "Admin login is not set up."
+    if not (name or "").strip():
+        return "Please enter your name."
+    if not EMAIL_RE.match(email):
+        return "Enter a valid email address."
+    if len(password or "") < MIN_PASSWORD_LEN:
+        return f"Password must be at least {MIN_PASSWORD_LEN} characters."
+    h = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+    try:
+        with engine().begin() as c:
+            if c.execute(text("SELECT 1 FROM users WHERE phone=:p"),
+                         {"p": admin_phone()}).fetchone():
+                return "The admin account already exists."
+            if c.execute(text("SELECT 1 FROM users WHERE lower(email)=:e"), {"e": email}).fetchone():
+                return "This email is already registered."
+            c.execute(text("INSERT INTO users (phone,name,email,password_hash) "
+                           "VALUES (:p,:n,:e,:h)"),
+                      {"p": admin_phone(), "n": name.strip(), "e": email, "h": h})
+        return None
+    except Exception as e:
+        print("create_admin_account failed:", repr(e))
+        return "Could not create the admin account."
+
+
+def _admin_minutes_locked():
+    """0 if the door is open, otherwise the minutes left until it opens again."""
+    with engine().connect() as c:
+        row = c.execute(text("SELECT locked_until FROM admin_login_guard WHERE k='admin'")).fetchone()
+    if row is not None and row.locked_until is not None:
+        left = (_aware(row.locked_until) - _now()).total_seconds()
+        if left > 0:
+            return int(left // 60) + 1
+    return 0
+
+
+def _admin_set_guard(fails, locked_until):
+    with engine().begin() as c:
+        c.execute(text("INSERT INTO admin_login_guard (k, fails, locked_until) "
+                       "VALUES ('admin', :f, :l) "
+                       "ON CONFLICT (k) DO UPDATE SET fails=:f, locked_until=:l"),
+                  {"f": fails, "l": locked_until})
+
+
+def _admin_note_failure():
+    with engine().connect() as c:
+        row = c.execute(text("SELECT fails FROM admin_login_guard WHERE k='admin'")).fetchone()
+    fails = (row.fails if row is not None and row.fails else 0) + 1
+    if fails >= ADMIN_MAX_FAILS:
+        _admin_set_guard(0, _now() + timedelta(minutes=ADMIN_LOCK_MINUTES))
+    else:
+        _admin_set_guard(fails, None)
+
+
+def admin_login(phone, password):
+    """Admin login with phone number + password. Returns ({'phone','name'}, None) or (None, error).
+    After ADMIN_MAX_FAILS wrong tries the door locks for ADMIN_LOCK_MINUTES."""
+    if not admin_door_is_set_up():
+        return None, "Admin login is not set up."
+    minutes = _admin_minutes_locked()
+    if minutes:
+        return None, f"Too many wrong tries. Please try again in about {minutes} minute(s)."
+    with engine().connect() as c:
+        row = c.execute(text("SELECT phone,name,password_hash,is_blocked FROM users WHERE phone=:p"),
+                        {"p": admin_phone()}).fetchone()
+    right_phone = hmac.compare_digest((phone or "").strip().encode(), admin_phone().encode())
+    right_pass = row is not None and bcrypt.checkpw((password or "").encode(),
+                                                    row.password_hash.encode())
+    if not (right_phone and right_pass):
+        _admin_note_failure()
+        return None, "Wrong phone number or password."
+    if row.is_blocked:
+        return None, "This account is blocked."
+    _admin_set_guard(0, None)
+    return {"phone": row.phone, "name": row.name}, None
 
 
 # ---------- forgot password (link by email) ----------
