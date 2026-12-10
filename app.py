@@ -338,77 +338,58 @@ st.sidebar.write(f"Good luck, {name}!")
 
 
 def _render_multipart(problem, idx, hints):
-    """Problems with several parts (a), (b), (i), (ii)...: answer every part, self-check, then hints/solution."""
+    """Auto-check multi-part answers; show hints immediately if wrong with a Solution tab below."""
     parts = problem.get("parts") or []
     base = f"mp_{st.session_state.get('pid', 0)}_{idx}"
-    stage = st.session_state.get(f"{base}_stage", "answering")
-    saved = st.session_state.get(f"{base}_saved") or [""] * len(parts)
 
-    # Step 1: type an answer for every part
-    if stage == "answering":
-        st.caption("This problem has several parts. Answer every part, then check your answers.")
-        with st.form(f"{base}_form"):
-            for i, part in enumerate(parts):
-                st.text_input(f"Part {part.get('label', i + 1)}", key=f"{base}_ans_{i}")
-            submitted = st.form_submit_button("Check my answers")
-        if submitted:
-            answers = [str(st.session_state.get(f"{base}_ans_{i}", "")).strip() for i in range(len(parts))]
-            if not all(answers):
-                st.warning("Please type an answer for every part first.")
-            else:
-                st.session_state[f"{base}_saved"] = answers
-                st.session_state[f"{base}_stage"] = "marking"
-                st.rerun()
-        return
-
-    # Step 2: compare with the correct answers and mark each part honestly
-    if stage == "marking":
-        st.info("Compare your answers with the correct answers, then mark each part.")
+    st.caption("This problem has several parts. Answer every part and click **Check answers**.")
+    with st.form(f"{base}_form"):
         for i, part in enumerate(parts):
-            label = part.get("label", i + 1)
-            st.markdown(f"**Part {label}**")
-            col_you, col_correct = st.columns(2)
-            col_you.markdown("Your answer")
-            col_you.code(saved[i] if i < len(saved) else "", language=None)
-            col_correct.markdown("Correct answer")
-            col_correct.markdown(str(part.get("answer", "")))
-            st.radio(
-                f"Part {label}: did you get it right?",
-                ["✅ I got it right", "❌ I got it wrong"],
-                index=None,
-                horizontal=True,
-                key=f"{base}_mark_{i}",
+            st.text_input(f"Part {part.get('label', i + 1)}", key=f"{base}_ans_{i}")
+        submitted = st.form_submit_button("Check answers")
+
+    if submitted:
+        results = []
+        missing = False
+        for i, part in enumerate(parts):
+            raw = str(st.session_state.get(f"{base}_ans_{i}", "")).strip()
+            if not raw:
+                missing = True
+                break
+            chk = is_correct(raw, part.get("answer"))
+            if chk is None:
+                chk = raw.lower() == str(part.get("answer", "")).strip().lower()
+            results.append(bool(chk))
+
+        if missing:
+            st.warning("Please enter an answer for every part before checking.")
+        else:
+            st.session_state[f"{base}_results"] = results
+            st.session_state.tries = st.session_state.get("tries", 0) + 1
+
+    results = st.session_state.get(f"{base}_results")
+    if results is not None:
+        if all(results):
+            st.success("All parts are correct! Well done.")
+            with st.expander("Solution"):
+                st.markdown(str(problem.get("solution", "")))
+        else:
+            status_summary = "  |  ".join(
+                f"{'✅' if ok else '❌'} **Part {parts[i].get('label', i + 1)}**"
+                for i, ok in enumerate(results)
             )
-        if st.button("Finish", key=f"{base}_finish"):
-            marks = [st.session_state.get(f"{base}_mark_{i}") for i in range(len(parts))]
-            if any(m is None for m in marks):
-                st.warning("Please mark every part first.")
-            else:
-                ok_flags = [str(m).startswith("✅") for m in marks]
-                st.session_state[f"{base}_marks"] = ok_flags
-                st.session_state[f"{base}_stage"] = "correct" if all(ok_flags) else "help"
-                st.session_state.tries = st.session_state.get("tries", 0) + 1
+            st.error("Some answers need another look: " + status_summary)
+
+            for h_i, hint in enumerate(hints):
+                st.warning(f"💡 **Hint {h_i + 1} of {len(hints)}**  \n{hint}")
+
+            (sol_tab,) = st.tabs(["Solution"])
+            with sol_tab:
+                st.markdown(str(problem.get("solution", "")))
+
+            if st.button("🔁 Try again", key=f"{base}_retry"):
+                st.session_state.pop(f"{base}_results", None)
                 st.rerun()
-        return
-
-    # Step 3: result - if any part was wrong, show the hints for ALL parts; solution on request
-    marks = st.session_state.get(f"{base}_marks", [])
-    if stage == "correct":
-        st.success("Excellent! You got every part right.")
-    else:
-        wrong = [str(parts[i].get("label", i + 1)) for i, ok in enumerate(marks) if not ok]
-        st.error("Some parts were not right: " + ", ".join(wrong) + ". Here are the hints for all the parts.")
-        for h_i, h in enumerate(hints):
-            st.warning(f"💡 **Hint {h_i + 1} of {len(hints)}**  \n{h}")
-        if st.button("🔁 Try the parts again", key=f"{base}_retry"):
-            for k in (f"{base}_stage", f"{base}_saved", f"{base}_marks", f"{base}_sol"):
-                st.session_state.pop(k, None)
-            st.rerun()
-
-    if st.button("Show solution", key=f"{base}_solbtn"):
-        st.session_state[f"{base}_sol"] = True
-    if st.session_state.get(f"{base}_sol"):
-        st.info("### ✅ Solution  \n" + str(problem.get("solution", "")))
 
 
 # ---------- Mode 1: Practice Flow (Class -> Topic -> Subtopic -> One Problem at a Time) ----------
