@@ -16,6 +16,7 @@ Where things live:
 from __future__ import annotations
 
 import inspect
+import os
 import streamlit as st
 
 # This must be the FIRST Streamlit command in the file.
@@ -336,6 +337,80 @@ if st.sidebar.button("🏠 All Classes & Courses"):
 st.sidebar.write(f"Good luck, {name}!")
 
 
+def _render_multipart(problem, idx, hints):
+    """Problems with several parts (a), (b), (i), (ii)...: answer every part, self-check, then hints/solution."""
+    parts = problem.get("parts") or []
+    base = f"mp_{st.session_state.get('pid', 0)}_{idx}"
+    stage = st.session_state.get(f"{base}_stage", "answering")
+    saved = st.session_state.get(f"{base}_saved") or [""] * len(parts)
+
+    # Step 1: type an answer for every part
+    if stage == "answering":
+        st.caption("This problem has several parts. Answer every part, then check your answers.")
+        with st.form(f"{base}_form"):
+            for i, part in enumerate(parts):
+                st.text_input(f"Part {part.get('label', i + 1)}", key=f"{base}_ans_{i}")
+            submitted = st.form_submit_button("Check my answers")
+        if submitted:
+            answers = [str(st.session_state.get(f"{base}_ans_{i}", "")).strip() for i in range(len(parts))]
+            if not all(answers):
+                st.warning("Please type an answer for every part first.")
+            else:
+                st.session_state[f"{base}_saved"] = answers
+                st.session_state[f"{base}_stage"] = "marking"
+                st.rerun()
+        return
+
+    # Step 2: compare with the correct answers and mark each part honestly
+    if stage == "marking":
+        st.info("Compare your answers with the correct answers, then mark each part.")
+        for i, part in enumerate(parts):
+            label = part.get("label", i + 1)
+            st.markdown(f"**Part {label}**")
+            col_you, col_correct = st.columns(2)
+            col_you.markdown("Your answer")
+            col_you.code(saved[i] if i < len(saved) else "", language=None)
+            col_correct.markdown("Correct answer")
+            col_correct.markdown(str(part.get("answer", "")))
+            st.radio(
+                f"Part {label}: did you get it right?",
+                ["✅ I got it right", "❌ I got it wrong"],
+                index=None,
+                horizontal=True,
+                key=f"{base}_mark_{i}",
+            )
+        if st.button("Finish", key=f"{base}_finish"):
+            marks = [st.session_state.get(f"{base}_mark_{i}") for i in range(len(parts))]
+            if any(m is None for m in marks):
+                st.warning("Please mark every part first.")
+            else:
+                ok_flags = [str(m).startswith("✅") for m in marks]
+                st.session_state[f"{base}_marks"] = ok_flags
+                st.session_state[f"{base}_stage"] = "correct" if all(ok_flags) else "help"
+                st.session_state.tries = st.session_state.get("tries", 0) + 1
+                st.rerun()
+        return
+
+    # Step 3: result - if any part was wrong, show the hints for ALL parts; solution on request
+    marks = st.session_state.get(f"{base}_marks", [])
+    if stage == "correct":
+        st.success("Excellent! You got every part right.")
+    else:
+        wrong = [str(parts[i].get("label", i + 1)) for i, ok in enumerate(marks) if not ok]
+        st.error("Some parts were not right: " + ", ".join(wrong) + ". Here are the hints for all the parts.")
+        for h_i, h in enumerate(hints):
+            st.warning(f"💡 **Hint {h_i + 1} of {len(hints)}**  \n{h}")
+        if st.button("🔁 Try the parts again", key=f"{base}_retry"):
+            for k in (f"{base}_stage", f"{base}_saved", f"{base}_marks", f"{base}_sol"):
+                st.session_state.pop(k, None)
+            st.rerun()
+
+    if st.button("Show solution", key=f"{base}_solbtn"):
+        st.session_state[f"{base}_sol"] = True
+    if st.session_state.get(f"{base}_sol"):
+        st.info("### ✅ Solution  \n" + str(problem.get("solution", "")))
+
+
 # ---------- Mode 1: Practice Flow (Class -> Topic -> Subtopic -> One Problem at a Time) ----------
 if app_mode == "Practice":
     st.title("🧮 Math Practice")
@@ -461,48 +536,56 @@ if app_mode == "Practice":
     )
     st.subheader(heading)
     st.markdown(problem["question"])
+    if problem.get("image"):
+        _img_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), problem["image"])
+        if os.path.exists(_img_path):
+            st.image(_img_path, width=420)
 
-    is_mcq = "options" in problem and bool(problem["options"])
-    with st.form(f"practice_form_{st.session_state.get('pid', 0)}_{idx}"):
-        if is_mcq:
-            choice = st.radio("Choose one answer", problem["options"], index=None)
-            user_text = None
-        else:
-            user_text = st.text_input("Your answer")
-            choice = None
-        submitted = st.form_submit_button("Check answer")
-
-    if submitted:
-        if is_mcq:
-            result = None if choice is None else (choice == problem.get("answer"))
-            unreadable = "Please choose one of the options."
-        else:
-            result = is_correct(user_text, problem.get("answer"))
-            unreadable = "Please enter an answer."
-
-        if result is None:
-            st.warning(unreadable)
-        else:
-            st.session_state.tries = st.session_state.get("tries", 0) + 1
-            if result:
-                st.success("Correct! Well done.")
+    is_multipart = (not ("options" in problem and problem["options"])) and len(problem.get("parts") or []) >= 2
+    if is_multipart:
+        _render_multipart(problem, idx, hints)
+    else:
+        is_mcq = "options" in problem and bool(problem["options"])
+        with st.form(f"practice_form_{st.session_state.get('pid', 0)}_{idx}"):
+            if is_mcq:
+                choice = st.radio("Choose one answer", problem["options"], index=None)
+                user_text = None
             else:
-                shown = st.session_state.get("hints_shown", 0)
-                if shown < len(hints):
-                    st.session_state.hints_shown = shown + 1
-                    st.error(f"Not quite. Hint {st.session_state.hints_shown} is unlocked below.")
+                user_text = st.text_input("Your answer")
+                choice = None
+            submitted = st.form_submit_button("Check answer")
+
+        if submitted:
+            if is_mcq:
+                result = None if choice is None else (choice == problem.get("answer"))
+                unreadable = "Please choose one of the options."
+            else:
+                result = is_correct(user_text, problem.get("answer"))
+                unreadable = "Please enter an answer."
+
+            if result is None:
+                st.warning(unreadable)
+            else:
+                st.session_state.tries = st.session_state.get("tries", 0) + 1
+                if result:
+                    st.success("Correct! Well done.")
                 else:
-                    st.session_state.show_solution = True
-                    st.error("Not quite. Here is the full solution so you can learn from it.")
+                    shown = st.session_state.get("hints_shown", 0)
+                    if shown < len(hints):
+                        st.session_state.hints_shown = shown + 1
+                        st.error(f"Not quite. Hint {st.session_state.hints_shown} is unlocked below.")
+                    else:
+                        st.session_state.show_solution = True
+                        st.error("Not quite. Here is the full solution so you can learn from it.")
 
-    for h_i in range(st.session_state.get("hints_shown", 0)):
-        st.warning(f"💡 **Hint {h_i + 1} of {len(hints)}**  \n{hints[h_i]}")
+        for h_i in range(st.session_state.get("hints_shown", 0)):
+            st.warning(f"💡 **Hint {h_i + 1} of {len(hints)}**  \n{hints[h_i]}")
 
-    if st.button("Show solution"):
-        st.session_state.show_solution = True
+        if st.button("Show solution"):
+            st.session_state.show_solution = True
 
-    if st.session_state.get("show_solution"):
-        st.info("### ✅ Solution  \n" + str(problem.get("solution", "")))
+        if st.session_state.get("show_solution"):
+            st.info("### ✅ Solution  \n" + str(problem.get("solution", "")))
 
     nav_c1, nav_c2, nav_c3 = st.columns(3)
     with nav_c1:
@@ -651,6 +734,10 @@ elif app_mode == "Worksheet Generator":
             meta_parts = [p for p in [q.get("_topic_title"), q.get("_subtopic_title")] if p]
             meta_badge = f" — *{' · '.join(meta_parts)}*" if meta_parts else ""
             st.markdown(f"**{idx}.** {q.get('question', '')}{meta_badge}")
+            if q.get("image"):
+                _wi = os.path.join(os.path.dirname(os.path.abspath(__file__)), q["image"])
+                if os.path.exists(_wi):
+                    st.image(_wi, width=360)
             if q.get("options"):
                 for opt_i, opt in enumerate(q["options"]):
                     st.write(f"   ({chr(ord('A') + opt_i)}) {opt}")
