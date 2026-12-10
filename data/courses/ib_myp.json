@@ -126,6 +126,52 @@
           ]
         }
       ]
+    },
+    {
+      "id": "log_exponents_surds",
+      "title": "Log, Exponents and Surds",
+      "generator_key": null,
+      "subtopics": [
+        {
+          "id": "sheet_1",
+          "title": "Logarithms, Exponents, Surds (PYQ based) Sheet -1",
+          "problems": [
+            {
+              "question": "In the right-angled triangle $ABC$ shown, the right angle is at $B$, with $AB = 2 + \\sqrt{2}$ and $BC = 2 - \\sqrt{2}$.\n\n(i) Find $\\tan\\angle ACB$ in the form $r + s\\sqrt{2}$, where $r$ and $s$ are integers.\n\n(ii) Find $AC$ in the form $t\\sqrt{u}$, where $t$ and $u$ are integers and $t \\neq 1$.",
+              "parts": [
+                { "label": "(i)", "answer": "3 + 2*sqrt(2)" },
+                { "label": "(ii)", "answer": "2*sqrt(3)" }
+              ],
+              "hints": [
+                "(i) tan is opposite over adjacent. Decide which two sides of the triangle belong to the angle at C. Then remove the surd from the denominator by multiplying top and bottom by its conjugate.",
+                "(ii) Use Pythagoras. Expand both squared brackets before adding, and look for terms that cancel."
+              ],
+              "solution": "**(i)** $\\tan\\angle ACB = \\frac{2 + \\sqrt{2}}{2 - \\sqrt{2}} \\times \\frac{2 + \\sqrt{2}}{2 + \\sqrt{2}} = \\frac{6 + 4\\sqrt{2}}{2} = 3 + 2\\sqrt{2}$ ($r = 3, s = 2$).\n\n**(ii)** $AC^2 = (2 + \\sqrt{2})^2 + (2 - \\sqrt{2})^2 = 12 \\implies AC = 2\\sqrt{3}$ ($t = 2, u = 3$)."
+            },
+            {
+              "question": "Solve the quadratic equation $(\\sqrt{7} - 2)x^2 + 4x + (\\sqrt{7} + 2) = 0$, giving your answers in the form $a + b\\sqrt{7}$, where $a$ and $b$ are constants.",
+              "answer": "-2/3 - (1/3)*sqrt(7), -2 - sqrt(7)",
+              "hints": [
+                "Write down a, b, c and work out the discriminant first. Notice that (√7 − 2)(√7 + 2) is a difference of two squares, so the discriminant simplifies to a whole number.",
+                "After using the formula, you will have a surd in the denominator of each root. Rationalise each one separately."
+              ],
+              "solution": "Here $a = \\sqrt{7} - 2$, $b = 4$, $c = \\sqrt{7} + 2$, and $(\\sqrt{7}-2)(\\sqrt{7}+2) = 3$, so $\\Delta = 16 - 12 = 4$.\n$$x = \\frac{-4 \\pm 2}{2(\\sqrt{7} - 2)}$$\nRationalising gives $x = -\\frac{2}{3} - \\frac{1}{3}\\sqrt{7}$ or $x = -2 - \\sqrt{7}$."
+            },
+            {
+              "question": "(a) Solve $e^{3x-2} = 4e^{1-2x}$.\n\n(b) Solve $\\lg(y - 4) + \\lg(y + 11) = 2$.",
+              "parts": [
+                { "label": "(a)", "answer": "(3 + ln(4))/5" },
+                { "label": "(b)", "answer": "9" }
+              ],
+              "hints": [
+                "(a) Get all the exponentials on one side (divide by e^(1−2x)) and use the index law for division. Then take natural logs.",
+                "(b) Combine the two logs into one. Rewrite in index form (what does lg mean?). You will get a quadratic. Always check the domain at the end: log arguments must be positive."
+              ],
+              "solution": "**(a)** $e^{5x-3} = 4 \\implies 5x - 3 = \\ln 4 \\implies x = \\frac{3 + \\ln 4}{5} \\approx 0.877$.\n\n**(b)** $\\lg((y-4)(y+11)) = 2 \\implies y^2 + 7y - 144 = 0 \\implies (y+16)(y-9) = 0$. Since $y > 4$, $y = 9$."
+            }
+          ]
+        }
+      ]
     }
   ]
 }
