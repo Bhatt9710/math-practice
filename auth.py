@@ -291,6 +291,61 @@ def login(identifier, password):
     return {"phone": row.phone, "name": row.name}, None
 
 
+def login_admin(phone, password, expected_admin_phone=""):
+    """Log in an admin using their phone number and password."""
+    clean_phone = (phone or "").strip()
+    expected = (expected_admin_phone or "").strip()
+
+    if not clean_phone.isdigit() or len(clean_phone) != 10:
+        return None, "Enter a valid 10-digit admin phone number."
+    if expected and clean_phone != expected:
+        return None, "Invalid admin phone number."
+
+    with engine().connect() as c:
+        row = c.execute(
+            text("SELECT phone, name, password_hash, is_blocked FROM users WHERE phone = :p"),
+            {"p": clean_phone},
+        ).fetchone()
+
+    if not row or not bcrypt.checkpw((password or "").encode(), row.password_hash.encode()):
+        return None, "Wrong admin phone number or password."
+    if row.is_blocked:
+        return None, "This admin account is blocked."
+    return {"phone": row.phone, "name": row.name}, None
+
+
+def delete_and_reset_admin(old_phone, new_phone, new_name, new_password):
+    """Deletes the old admin phone/credentials and creates a fresh admin account."""
+    old_p = (old_phone or "").strip()
+    new_p = (new_phone or "").strip()
+    clean_name = (new_name or "Admin").strip()
+
+    if not new_p.isdigit() or len(new_p) != 10:
+        return False, "New admin phone must be a valid 10-digit number."
+    if len(new_password or "") < MIN_PASSWORD_LEN:
+        return False, f"New password must be at least {MIN_PASSWORD_LEN} characters."
+
+    pw_hash = bcrypt.hashpw(new_password.encode(), bcrypt.gensalt()).decode()
+    try:
+        with engine().begin() as c:
+            if old_p:
+                c.execute(text("DELETE FROM password_resets WHERE phone = :p"), {"p": old_p})
+                c.execute(text("DELETE FROM users WHERE phone = :p"), {"p": old_p})
+            c.execute(text("DELETE FROM password_resets WHERE phone = :p"), {"p": new_p})
+            c.execute(text("DELETE FROM users WHERE phone = :p"), {"p": new_p})
+            c.execute(
+                text(
+                    "INSERT INTO users (phone, name, email, password_hash, is_blocked) "
+                    "VALUES (:p, :n, NULL, :h, 0)"
+                ),
+                {"p": new_p, "n": clean_name, "h": pw_hash},
+            )
+        return True, f"Admin account reset for phone {new_p}."
+    except Exception as e:
+        print("delete_and_reset_admin failed:", repr(e))
+        return False, "Could not reset admin account. Check logs for details."
+
+
 def is_blocked(phone):
     with engine().connect() as c:
         r = c.execute(text("SELECT is_blocked FROM users WHERE phone=:p"), {"p": phone}).fetchone()
