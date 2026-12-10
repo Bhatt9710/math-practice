@@ -11,13 +11,16 @@ import re
 import uuid
 from typing import Any, Dict, List, Optional, Tuple
 
-DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_DIR = os.path.join(BASE_DIR, "data")
 COURSES_DIR = os.path.join(DATA_DIR, "courses")
 REGISTRY_PATH = os.path.join(DATA_DIR, "curriculum.json")
 # Drop-in topics: any data/topics/<course_id>/*.json file is added to that course (no course file edits).
 DROPIN_TOPICS_DIR = os.path.join(DATA_DIR, "topics")
 
 _SHEET_SESSIONS: Dict[str, Any] = {}
+# Cache external sheet problems keyed by resolved path -> (mtime, problems_list)
+_EXTERNAL_PROBLEMS_CACHE: Dict[str, Tuple[float, List[Dict[str, Any]]]] = {}
 
 
 def _slugify(value: str) -> str:
@@ -35,6 +38,73 @@ def _unique_id(base: str, existing_ids: List[str]) -> str:
 
 def _ensure_dirs() -> None:
     os.makedirs(COURSES_DIR, exist_ok=True)
+
+
+def _resolve_problems_file(rel_path: str) -> Optional[str]:
+    """Resolve a subtopic's problems_file path safely inside BASE_DIR / DATA_DIR."""
+    clean = str(rel_path or "").strip().replace("\\", "/")
+    if not clean:
+        return None
+    if os.path.isabs(clean):
+        candidate = os.path.abspath(clean)
+    else:
+        candidate = os.path.abspath(os.path.join(BASE_DIR, clean))
+        if not os.path.exists(candidate):
+            alt = os.path.abspath(os.path.join(DATA_DIR, clean))
+            if os.path.exists(alt):
+                candidate = alt
+
+    safe_root = os.path.abspath(BASE_DIR)
+    try:
+        if os.path.commonpath([safe_root, candidate]) != safe_root:
+            return None
+    except ValueError:
+        return None
+    return candidate
+
+
+def _load_external_problems(rel_path: Any) -> List[Dict[str, Any]]:
+    """Load problems from an external mini JSON file with mtime caching."""
+    resolved = _resolve_problems_file(str(rel_path or ""))
+    if not resolved or not os.path.isfile(resolved):
+        return []
+
+    try:
+        mtime = os.path.getmtime(resolved)
+    except OSError:
+        return []
+
+    cached = _EXTERNAL_PROBLEMS_CACHE.get(resolved)
+    if cached is not None and cached[0] == mtime:
+        return copy.deepcopy(cached[1])
+
+    try:
+        with open(resolved, "r", encoding="utf-8") as f:
+            payload = json.load(f)
+    except Exception:
+        return []
+
+    raw_list: List[Dict[str, Any]] = []
+    if isinstance(payload, dict) and isinstance(payload.get("problems"), list):
+        raw_list = [p for p in payload["problems"] if isinstance(p, dict)]
+    elif isinstance(payload, list):
+        raw_list = [p for p in payload if isinstance(p, dict)]
+
+    _EXTERNAL_PROBLEMS_CACHE[resolved] = (mtime, raw_list)
+    return copy.deepcopy(raw_list)
+
+
+def _get_subtopic_raw_problems(subtopic_data: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Return problems for a subtopic from problems_file if present, else inline problems."""
+    if not isinstance(subtopic_data, dict):
+        return []
+    problems_file = subtopic_data.get("problems_file")
+    if problems_file:
+        ext_probs = _load_external_problems(problems_file)
+        if ext_probs:
+            return ext_probs
+    inline = subtopic_data.get("problems")
+    return [p for p in inline if isinstance(p, dict)] if isinstance(inline, list) else []
 
 
 def load_registry() -> Dict[str, Any]:
@@ -616,8 +686,8 @@ def collect_subtopic_problems(
 
     r = rng or random.Random()
     deck: List[Dict[str, Any]] = []
-    for raw in (subtopic_data.get("problems") or []):
-        if not isinstance(raw, dict) or not raw.get("question"):
+    for raw in _get_subtopic_raw_problems(subtopic_data):
+        if not raw.get("question"):
             continue
         item = vary_problem_item(raw, r) if vary_problems else copy.deepcopy(raw)
         deck.append(_normalize_problem(item, topic_title, subtopic_title))
@@ -660,8 +730,8 @@ def build_next_problem(
         return _normalize_problem(gen, topic_title, subtopic_title)
 
     bank = [
-        p for p in (subtopic_data.get("problems") or [])
-        if isinstance(p, dict) and p.get("question")
+        p for p in _get_subtopic_raw_problems(subtopic_data)
+        if p.get("question")
     ]
     if bank:
         pick = r.choice(bank)
