@@ -14,6 +14,8 @@ from typing import Any, Dict, List, Optional, Tuple
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 COURSES_DIR = os.path.join(DATA_DIR, "courses")
 REGISTRY_PATH = os.path.join(DATA_DIR, "curriculum.json")
+# Drop-in topics: any data/topics/<course_id>/*.json file is added to that course (no course file edits).
+DROPIN_TOPICS_DIR = os.path.join(DATA_DIR, "topics")
 
 _SHEET_SESSIONS: Dict[str, Any] = {}
 
@@ -65,6 +67,33 @@ def course_file_path(course_entry: Dict[str, Any]) -> str:
     return os.path.join(DATA_DIR, rel)
 
 
+def _load_dropin_topics(course_id: str, existing_ids: List[str]) -> List[Dict[str, Any]]:
+    """Read extra topics from data/topics/<course_id>/*.json (one topic object per file)."""
+    folder = os.path.join(DROPIN_TOPICS_DIR, course_id)
+    found: List[Dict[str, Any]] = []
+    if not os.path.isdir(folder):
+        return found
+    seen = set(existing_ids)
+    for fname in sorted(os.listdir(folder)):
+        if not fname.lower().endswith(".json"):
+            continue
+        try:
+            with open(os.path.join(folder, fname), "r", encoding="utf-8") as f:
+                payload = json.load(f)
+        except Exception:
+            continue
+        for topic in (payload if isinstance(payload, list) else [payload]):
+            if not isinstance(topic, dict) or not topic.get("id") or topic["id"] in seen:
+                continue
+            topic.setdefault("title", topic["id"])
+            topic.setdefault("generator_key", None)
+            topic.setdefault("subtopics", [])
+            topic["_dropin"] = True      # marks it as file-based so it is never copied into the course file
+            seen.add(topic["id"])
+            found.append(topic)
+    return found
+
+
 def load_course(course_id: str) -> Optional[Dict[str, Any]]:
     """Load a single course's isolated JSON data."""
     for entry in list_courses():
@@ -75,7 +104,7 @@ def load_course(course_id: str) -> Optional[Dict[str, Any]]:
                     "id": entry["id"],
                     "name": entry.get("name", entry["id"]),
                     "category": entry.get("category", "General"),
-                    "topics": [],
+                    "topics": _load_dropin_topics(entry["id"], []),
                 }
             with open(path, "r", encoding="utf-8") as f:
                 course_data = json.load(f)
@@ -83,6 +112,9 @@ def load_course(course_id: str) -> Optional[Dict[str, Any]]:
             course_data.setdefault("name", entry.get("name", entry["id"]))
             course_data.setdefault("category", entry.get("category", "General"))
             course_data.setdefault("topics", [])
+            course_data["topics"].extend(
+                _load_dropin_topics(entry["id"], [t.get("id") for t in course_data["topics"]])
+            )
             return course_data
     return None
 
@@ -94,8 +126,10 @@ def save_course(course_data: Dict[str, Any]) -> None:
         if entry.get("id") == cid:
             path = course_file_path(entry)
             os.makedirs(os.path.dirname(path), exist_ok=True)
+            to_save = dict(course_data)
+            to_save["topics"] = [t for t in course_data.get("topics", []) if not t.get("_dropin")]
             with open(path, "w", encoding="utf-8") as f:
-                json.dump(course_data, f, indent=2, ensure_ascii=False)
+                json.dump(to_save, f, indent=2, ensure_ascii=False)
             return
 
 
