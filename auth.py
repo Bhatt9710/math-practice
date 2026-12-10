@@ -1,446 +1,553 @@
-from __future__ import annotations
+"""Accounts: sign up with email OTP, login, blocking, and forgot-password by email link.
 
+Secrets needed in Streamlit (Settings > Secrets):
+  DB_URL, ADMIN_PHONE, SMTP_USER (your Gmail address), SMTP_PASSWORD (16-letter Google app password)
+Optional secret:
+  APP_URL  (the web address of your app, used inside the reset email;
+            if you leave it out, the address in APP_URL_DEFAULT below is used)
+"""
 import hashlib
 import hmac
-import os
 import re
 import secrets
-from typing import Any
+import smtplib
+import ssl
+from datetime import datetime, timedelta, timezone
+from email.message import EmailMessage
 
-import psycopg2
-from psycopg2.extras import RealDictCursor
+import bcrypt
 import streamlit as st
+from sqlalchemy import create_engine, text
+
+# ---------- settings you can change ----------
+OTP_MINUTES = 10                    # how long a code works
+VERIFIED_MINUTES = 15               # after the code is right, time allowed to finish sign up
+RESEND_SECONDS = 60                 # wait between two codes for the same email
+MAX_SENDS_PER_EMAIL_PER_HOUR = 5    # codes per email per hour
+MAX_SENDS_TOTAL_PER_HOUR = 60       # codes for everybody per hour (protects Gmail's daily limit)
+MAX_WRONG_TRIES = 5                 # wrong guesses before the code is locked
+
+# --- forgot password ---
+RESET_MINUTES = 30                  # how long a reset link works
+MAX_RESETS_PER_EMAIL_PER_HOUR = 3   # reset links per email per hour
+APP_URL_DEFAULT = "https://math-practice-master.streamlit.app"
+MIN_PASSWORD_LEN = 6
+
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
-# ---------------------------------------------------------------------------
-# Configuration & Database Connection
-# ---------------------------------------------------------------------------
-
-def get_db_url() -> str:
-    """Retrieve DB_URL from Streamlit secrets or environment variables."""
-    try:
-        if hasattr(st, "secrets") and "DB_URL" in st.secrets and st.secrets["DB_URL"]:
-            return str(st.secrets["DB_URL"]).strip()
-    except Exception:
-        pass
-
-    env_url = os.environ.get("DB_URL", "").strip()
-    if env_url:
-        return env_url
-
-    raise RuntimeError("DB_URL is not configured in Streamlit Secrets or environment variables.")
+# ---------- database ----------
+@st.cache_resource
+def engine():
+    return create_engine(st.secrets["DB_URL"], pool_pre_ping=True)
 
 
-def get_admin_phone_secret() -> str:
-    """Return configured ADMIN_PHONE from secrets/env if present."""
-    try:
-        if hasattr(st, "secrets") and "ADMIN_PHONE" in st.secrets:
-            return normalize_phone(str(st.secrets["ADMIN_PHONE"]))
-    except Exception:
-        pass
-    return normalize_phone(os.environ.get("ADMIN_PHONE", ""))
+@st.cache_resource
+def init_db():
+    """Creates the tables the first time. Safe to run again and again."""
+    with engine().begin() as c:
+        c.execute(text("""
+            CREATE TABLE IF NOT EXISTS users (
+                phone TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                password_hash TEXT NOT NULL,
+                is_blocked INTEGER DEFAULT 0,
+                email TEXT
+            )"""))
+        c.execute(text("""
+            CREATE TABLE IF NOT EXISTS email_otps (
+                email TEXT PRIMARY KEY,
+                code_hash TEXT NOT NULL,
+                expires_at TIMESTAMPTZ NOT NULL,
+                attempts INTEGER DEFAULT 0,
+                verified BOOLEAN DEFAULT FALSE,
+                last_sent TIMESTAMPTZ NOT NULL,
+                window_start TIMESTAMPTZ NOT NULL,
+                sent_count INTEGER DEFAULT 1
+            )"""))
+        c.execute(text("""
+            CREATE TABLE IF NOT EXISTS password_resets (
+                token_hash TEXT PRIMARY KEY,
+                phone TEXT NOT NULL,
+                email TEXT NOT NULL,
+                created_at TIMESTAMPTZ NOT NULL,
+                expires_at TIMESTAMPTZ NOT NULL,
+                used BOOLEAN DEFAULT FALSE
+            )"""))
+    # For tables made before email existed: add the column (each step on its own).
+    for sql in ("ALTER TABLE users ADD COLUMN IF NOT EXISTS email TEXT",
+                "CREATE UNIQUE INDEX IF NOT EXISTS users_email_unique ON users (lower(email))"):
+        try:
+            with engine().begin() as c:
+                c.execute(text(sql))
+        except Exception as e:      # harmless if it already exists
+            print("init_db note:", e)
+    return True
 
 
-def get_connection():
-    """Create a new PostgreSQL database connection."""
-    return psycopg2.connect(get_db_url())
+def _now():
+    return datetime.now(timezone.utc)
 
 
-# ---------------------------------------------------------------------------
-# Formatting & Password Hashing Helpers
-# ---------------------------------------------------------------------------
-
-def normalize_phone(phone: str | None) -> str:
-    """Extract digits and return a 10-digit phone string when possible."""
-    digits = re.sub(r"\D", "", phone or "")
-    if len(digits) == 12 and digits.startswith("91"):
-        digits = digits[2:]
-    elif len(digits) == 11 and digits.startswith("0"):
-        digits = digits[1:]
-    return digits
+def _aware(dt):
+    """Makes any date read from the database timezone-aware."""
+    if isinstance(dt, str):
+        dt = datetime.fromisoformat(dt)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt
 
 
-def is_valid_10_digit_phone(phone: str | None) -> bool:
-    return bool(re.fullmatch(r"\d{10}", normalize_phone(phone)))
-
-
-def normalize_email(email: str | None) -> str:
+def clean_email(email):
     return (email or "").strip().lower()
 
 
-def hash_password(password: str, salt: str | None = None) -> str:
-    """Hash a password using PBKDF2-HMAC-SHA256 with a random salt."""
-    if not password:
-        raise ValueError("Password cannot be empty.")
-    salt = salt or secrets.token_hex(16)
-    digest = hashlib.pbkdf2_hmac(
-        "sha256",
-        password.encode("utf-8"),
-        salt.encode("utf-8"),
-        200_000,
-    ).hex()
-    return f"{salt}${digest}"
+# ---------- email OTP ----------
+def _code_hash(email, code):
+    key = st.secrets["SMTP_PASSWORD"].encode()
+    return hmac.new(key, f"{email}:{code}".encode(), hashlib.sha256).hexdigest()
 
 
-def verify_password(password: str, stored_hash: str | None) -> bool:
-    """Verify a plaintext password against a 'salt$digest' hash."""
-    if not password or not stored_hash or "$" not in stored_hash:
-        return False
-    salt, expected_digest = stored_hash.split("$", 1)
-    actual_digest = hashlib.pbkdf2_hmac(
-        "sha256",
-        password.encode("utf-8"),
-        salt.encode("utf-8"),
-        200_000,
-    ).hex()
-    return hmac.compare_digest(actual_digest, expected_digest)
+def _send_email(to_email, code):
+    user = st.secrets["SMTP_USER"]
+    password = st.secrets["SMTP_PASSWORD"].replace(" ", "")
+    msg = EmailMessage()
+    msg["Subject"] = "Your Math Practice Master verification code"
+    msg["From"] = f"Math Practice Master <{user}>"
+    msg["To"] = to_email
+    msg.set_content(
+        f"Your verification code is: {code}\n\n"
+        f"It works for {OTP_MINUTES} minutes. "
+        f"If you did not ask for this code, please ignore this email."
+    )
+    with smtplib.SMTP("smtp.gmail.com", 587, timeout=20) as server:
+        server.starttls(context=ssl.create_default_context())
+        server.login(user, password)
+        server.send_message(msg)
 
 
-# ---------------------------------------------------------------------------
-# Schema Initialization
-# ---------------------------------------------------------------------------
+def check_signup_details(name, phone, email, password):
+    """Checks the form before any code is sent. Returns an error text, or None if all is fine."""
+    phone, email = (phone or "").strip(), clean_email(email)
+    if not (name or "").strip():
+        return "Please enter your name."
+    if not phone.isdigit() or len(phone) != 10:
+        return "Enter a valid 10-digit phone number."
+    if not EMAIL_RE.match(email):
+        return "Enter a valid email address."
+    if len(password or "") < 6:
+        return "Password must be at least 6 characters."
+    with engine().connect() as c:
+        if c.execute(text("SELECT 1 FROM users WHERE phone=:p"), {"p": phone}).fetchone():
+            return "This phone number is already registered."
+        if c.execute(text("SELECT 1 FROM users WHERE lower(email)=:e"), {"e": email}).fetchone():
+            return "This email is already registered."
+    return None
 
-def init_db() -> None:
-    """Create required tables and indexes if they do not exist."""
-    conn = get_connection()
+
+def send_otp(email):
+    """Emails a new 6-digit code. Returns an error text, or None if it was sent."""
+    email = clean_email(email)
+    if not EMAIL_RE.match(email):
+        return "Enter a valid email address."
+    now = _now()
+    with engine().connect() as c:
+        row = c.execute(
+            text("SELECT last_sent, window_start, sent_count FROM email_otps WHERE email=:e"),
+            {"e": email}).fetchone()
+        total = c.execute(
+            text("SELECT COUNT(*) FROM email_otps WHERE last_sent > :t"),
+            {"t": now - timedelta(hours=1)}).scalar()
+    if total >= MAX_SENDS_TOTAL_PER_HOUR:
+        return "Too many codes are being requested right now. Please try again a little later."
+
+    window_start, sent_count = now, 1
+    if row:
+        wait = RESEND_SECONDS - (now - _aware(row.last_sent)).total_seconds()
+        if wait > 0:
+            return f"Please wait {int(wait) + 1} seconds before asking for a new code."
+        ws = _aware(row.window_start)
+        if now - ws < timedelta(hours=1):
+            if row.sent_count >= MAX_SENDS_PER_EMAIL_PER_HOUR:
+                return "Too many codes were requested for this email. Please try again in an hour."
+            window_start, sent_count = ws, row.sent_count + 1
+
+    code = f"{secrets.randbelow(10 ** 6):06d}"
     try:
-        with conn:
-            with conn.cursor() as cur:
-                cur.execute(
-                    """
-                    CREATE TABLE IF NOT EXISTS users (
-                        id SERIAL PRIMARY KEY,
-                        name VARCHAR(120) NOT NULL,
-                        email VARCHAR(255) UNIQUE,
-                        phone VARCHAR(20) UNIQUE,
-                        role VARCHAR(20) NOT NULL DEFAULT 'user',
-                        auth_provider VARCHAR(30) NOT NULL DEFAULT 'local',
-                        password_hash TEXT,
-                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                    );
-                    """
-                )
-                cur.execute(
-                    """
-                    CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
-                    """
-                )
-    finally:
-        conn.close()
+        _send_email(email, code)
+    except Exception as e:
+        print("send email failed:", repr(e))        # shows in 'Manage app' logs
+        return "Could not send the email. Please check the address and try again."
+
+    with engine().begin() as c:
+        c.execute(text("""
+            INSERT INTO email_otps (email, code_hash, expires_at, attempts, verified,
+                                    last_sent, window_start, sent_count)
+            VALUES (:e, :h, :x, 0, :v, :n, :w, :c)
+            ON CONFLICT (email) DO UPDATE SET
+                code_hash=:h, expires_at=:x, attempts=0, verified=:v,
+                last_sent=:n, window_start=:w, sent_count=:c"""),
+            {"e": email, "h": _code_hash(email, code), "x": now + timedelta(minutes=OTP_MINUTES),
+             "v": False, "n": now, "w": window_start, "c": sent_count})
+    return None
 
 
-# ---------------------------------------------------------------------------
-# User Registration & Authentication (Root / Standard & Google)
-# ---------------------------------------------------------------------------
+def verify_otp(email, code):
+    """Checks the code the student typed. Returns an error text, or None if it is right."""
+    email, code = clean_email(email), (code or "").strip()
+    if not (code.isdigit() and len(code) == 6):
+        return "Enter the 6-digit code."
+    now = _now()
+    with engine().begin() as c:
+        row = c.execute(
+            text("SELECT code_hash, expires_at, attempts FROM email_otps WHERE email=:e"),
+            {"e": email}).fetchone()
+        if not row or _aware(row.expires_at) < now:
+            return "This code has expired. Please ask for a new one."
+        if row.attempts >= MAX_WRONG_TRIES:
+            return "Too many wrong tries. Please ask for a new code."
+        if not hmac.compare_digest(row.code_hash, _code_hash(email, code)):
+            c.execute(text("UPDATE email_otps SET attempts = attempts + 1 WHERE email=:e"),
+                      {"e": email})
+            left = MAX_WRONG_TRIES - row.attempts - 1
+            return (f"Wrong code. You have {left} {'try' if left == 1 else 'tries'} left."
+                    if left > 0 else "Too many wrong tries. Please ask for a new code.")
+        c.execute(text("UPDATE email_otps SET verified=:v, expires_at=:x WHERE email=:e"),
+                  {"v": True, "x": now + timedelta(minutes=VERIFIED_MINUTES), "e": email})
+    return None
 
-def register_user(
-    name: str,
-    email: str | None = None,
-    phone: str | None = None,
-    password: str | None = None,
-    auth_provider: str = "local",
-) -> tuple[bool, str]:
-    """
-    Register a standard/Google user.
-    Because deleted accounts are hard-deleted, re-registering with a previously
-    used email or phone works cleanly.
-    """
-    clean_name = (name or "").strip()
-    clean_email = normalize_email(email) or None
-    clean_phone = normalize_phone(phone) or None
 
-    if not clean_name:
-        return False, "Please enter your name."
-    if not clean_email and not clean_phone:
-        return False, "Please provide an email address or phone number."
-    if clean_phone and not is_valid_10_digit_phone(clean_phone):
-        return False, "Phone number must be 10 digits."
-    if auth_provider == "local" and (not password or len(password) < 6):
-        return False, "Password must be at least 6 characters."
-
-    pw_hash = hash_password(password) if password else None
-
-    conn = get_connection()
+# ---------- accounts ----------
+def register(name, phone, email, password):
+    """Creates the account, but only if this email has just been verified."""
+    err = check_signup_details(name, phone, email, password)
+    if err:
+        return err
+    phone, email, name = phone.strip(), clean_email(email), name.strip()
+    h = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
     try:
-        with conn:
-            with conn.cursor() as cur:
-                if clean_email:
-                    cur.execute("SELECT id FROM users WHERE lower(email) = %s", (clean_email,))
-                    if cur.fetchone():
-                        return False, "An account with this email already exists."
-
-                if clean_phone:
-                    cur.execute("SELECT id FROM users WHERE phone = %s", (clean_phone,))
-                    if cur.fetchone():
-                        return False, "An account with this phone number already exists."
-
-                cur.execute(
-                    """
-                    INSERT INTO users (name, email, phone, role, auth_provider, password_hash)
-                    VALUES (%s, %s, %s, 'user', %s, %s)
-                    RETURNING id;
-                    """,
-                    (clean_name, clean_email, clean_phone, auth_provider, pw_hash),
-                )
-                user_id = cur.fetchone()[0]
-        return True, f"Account created successfully (ID: {user_id})."
-    except Exception as exc:
-        return False, f"Registration failed: {exc}"
-    finally:
-        conn.close()
+        with engine().begin() as c:
+            row = c.execute(
+                text("SELECT verified, expires_at FROM email_otps WHERE email=:e"),
+                {"e": email}).fetchone()
+            if not row or not row.verified or _aware(row.expires_at) < _now():
+                return "Please verify your email with the code first."
+            c.execute(text("INSERT INTO users (phone,name,email,password_hash) "
+                           "VALUES (:p,:n,:e,:h)"),
+                      {"p": phone, "n": name, "e": email, "h": h})
+            c.execute(text("DELETE FROM email_otps WHERE email=:e"), {"e": email})
+        return None
+    except Exception as e:
+        print("register failed:", repr(e))
+        return "Could not create the account. This phone number or email may already be registered."
 
 
-def login_user(identifier: str, password: str | None = None, google_user: dict[str, Any] | None = None) -> tuple[bool, str, dict[str, Any] | None]:
-    """
-    Authenticate a regular (non-admin) user via email/phone + password or Google profile.
-    """
-    conn = get_connection()
+def find_user_by_email(email):
+    """Finds an account by email (used for 'Continue with Google')."""
+    with engine().connect() as c:
+        return c.execute(
+            text("SELECT phone,name,is_blocked FROM users WHERE lower(email)=:e"),
+            {"e": clean_email(email)}).fetchone()
+
+
+def create_google_user(name, phone, email):
+    """Makes an account for someone whose email Google has already confirmed.
+    They have no password (they always use the Google button)."""
+    name, phone, email = (name or "").strip(), (phone or "").strip(), clean_email(email)
+    if not name:
+        return "Please enter your name."
+    if not phone.isdigit() or len(phone) != 10:
+        return "Enter a valid 10-digit phone number."
+    if not EMAIL_RE.match(email):
+        return "Google did not give a valid email address."
+    unusable = bcrypt.hashpw(secrets.token_urlsafe(32).encode(), bcrypt.gensalt()).decode()
     try:
-        with conn.cursor(cursor_factory=RealDictCursor) as cur:
-            if google_user:
-                g_email = normalize_email(google_user.get("email"))
-                g_name = (google_user.get("name") or g_email.split("@")[0] or "User").strip()
-                if not g_email:
-                    return False, "Google account did not provide an email.", None
-
-                cur.execute(
-                    "SELECT id, name, email, phone, role, auth_provider FROM users WHERE lower(email) = %s",
-                    (g_email,),
-                )
-                row = cur.fetchone()
-                if row:
-                    if (row["role"] or "").lower() == "admin":
-                        return False, "Please use the admin login page (?admin=1) for admin accounts.", None
-                    return True, "Logged in with Google.", dict(row)
-
-                with conn:
-                    cur.execute(
-                        """
-                        INSERT INTO users (name, email, role, auth_provider)
-                        VALUES (%s, %s, 'user', 'google')
-                        RETURNING id, name, email, phone, role, auth_provider;
-                        """,
-                        (g_name, g_email),
-                    )
-                    created = dict(cur.fetchone())
-                return True, "Account created and logged in with Google.", created
-
-            clean_id = (identifier or "").strip()
-            clean_email = normalize_email(clean_id)
-            clean_phone = normalize_phone(clean_id)
-
-            cur.execute(
-                """
-                SELECT id, name, email, phone, role, auth_provider, password_hash
-                FROM users
-                WHERE lower(email) = %s OR phone = %s
-                LIMIT 1;
-                """,
-                (clean_email, clean_phone),
-            )
-            row = cur.fetchone()
-            if not row:
-                return False, "No account found with those credentials.", None
-
-            if (row["role"] or "").lower() == "admin":
-                return False, "Admin accounts must log in at /?admin=1.", None
-
-            if not verify_password(password or "", row["password_hash"]):
-                return False, "Invalid password.", None
-
-            user_data = {k: v for k, v in row.items() if k != "password_hash"}
-            return True, "Login successful.", user_data
-    except Exception as exc:
-        return False, f"Login error: {exc}", None
-    finally:
-        conn.close()
+        with engine().begin() as c:
+            if c.execute(text("SELECT 1 FROM users WHERE phone=:p"), {"p": phone}).fetchone():
+                return "This phone number is already registered."
+            if c.execute(text("SELECT 1 FROM users WHERE lower(email)=:e"), {"e": email}).fetchone():
+                return "This email is already registered."
+            c.execute(text("INSERT INTO users (phone,name,email,password_hash) "
+                           "VALUES (:p,:n,:e,:h)"),
+                      {"p": phone, "n": name, "e": email, "h": unusable})
+        return None
+    except Exception as e:
+        print("create_google_user failed:", repr(e))
+        return "Could not create the account. This email may already be registered."
 
 
-# ---------------------------------------------------------------------------
-# Admin Authentication & Credential Reset (/?admin=1)
-# ---------------------------------------------------------------------------
-
-def authenticate_admin(phone: str, password: str) -> tuple[bool, str, dict[str, Any] | None]:
-    """Authenticate an admin user using a 10-digit phone number and password."""
-    clean_phone = normalize_phone(phone)
-    if not is_valid_10_digit_phone(clean_phone):
-        return False, "Please enter a valid 10-digit admin phone number.", None
-
-    configured_phone = get_admin_phone_secret()
-    if configured_phone and clean_phone != configured_phone:
-        return False, "This phone number does not match the configured ADMIN_PHONE.", None
-
-    conn = get_connection()
-    try:
-        with conn.cursor(cursor_factory=RealDictCursor) as cur:
-            cur.execute(
-                """
-                SELECT id, name, email, phone, role, password_hash
-                FROM users
-                WHERE phone = %s AND lower(role) = 'admin'
-                LIMIT 1;
-                """,
-                (clean_phone,),
-            )
-            row = cur.fetchone()
-            if not row:
-                return False, "Admin account not found for this phone number.", None
-
-            if not verify_password(password or "", row["password_hash"]):
-                return False, "Invalid admin password.", None
-
-            admin_data = {k: v for k, v in row.items() if k != "password_hash"}
-            return True, "Admin authenticated.", admin_data
-    except Exception as exc:
-        return False, f"Admin login failed: {exc}", None
-    finally:
-        conn.close()
+def login(identifier, password):
+    """Log in with the email address (the phone number is kept on the account but is not used to log in)."""
+    ident = clean_email(identifier)
+    if not EMAIL_RE.match(ident):
+        return None, "Please log in with your email address."
+    with engine().connect() as c:
+        row = c.execute(text("SELECT phone,name,password_hash,is_blocked FROM users "
+                             "WHERE lower(email)=:e"), {"e": ident}).fetchone()
+    if not row or not bcrypt.checkpw((password or "").encode(), row.password_hash.encode()):
+        return None, "Wrong email address or password."
+    if row.is_blocked:
+        return None, "Your account has been blocked. Contact the admin."
+    return {"phone": row.phone, "name": row.name}, None
 
 
-def delete_and_reset_admin(
-    old_phone: str,
-    new_phone: str,
-    new_name: str,
-    new_password: str,
-) -> tuple[bool, str]:
-    """Delete an existing admin account (optional) and create/reset the new admin account."""
-    clean_old = normalize_phone(old_phone)
-    clean_new = normalize_phone(new_phone)
-    clean_name = (new_name or "Admin").strip() or "Admin"
+def login_admin(phone, password, expected_admin_phone=""):
+    """Log in an admin using their phone number and password."""
+    clean_phone = (phone or "").strip()
+    expected = (expected_admin_phone or "").strip()
 
-    if clean_old and not is_valid_10_digit_phone(clean_old):
-        return False, "Old admin phone must be 10 digits or left blank."
-    if not is_valid_10_digit_phone(clean_new):
+    if not clean_phone.isdigit() or len(clean_phone) != 10:
+        return None, "Enter a valid 10-digit admin phone number."
+    if expected and clean_phone != expected:
+        return None, "Invalid admin phone number."
+
+    with engine().connect() as c:
+        row = c.execute(
+            text("SELECT phone, name, password_hash, is_blocked FROM users WHERE phone = :p"),
+            {"p": clean_phone},
+        ).fetchone()
+
+    if not row or not bcrypt.checkpw((password or "").encode(), row.password_hash.encode()):
+        return None, "Wrong admin phone number or password."
+    if row.is_blocked:
+        return None, "This admin account is blocked."
+    return {"phone": row.phone, "name": row.name}, None
+
+
+def delete_and_reset_admin(old_phone, new_phone, new_name, new_password):
+    """Deletes the old admin phone/credentials and creates a fresh admin account."""
+    old_p = (old_phone or "").strip()
+    new_p = (new_phone or "").strip()
+    clean_name = (new_name or "Admin").strip()
+
+    if not new_p.isdigit() or len(new_p) != 10:
         return False, "New admin phone must be a valid 10-digit number."
-    if not new_password or len(new_password) < 6:
-        return False, "New admin password must be at least 6 characters."
+    if len(new_password or "") < MIN_PASSWORD_LEN:
+        return False, f"New password must be at least {MIN_PASSWORD_LEN} characters."
 
-    pw_hash = hash_password(new_password)
-
-    conn = get_connection()
+    pw_hash = bcrypt.hashpw(new_password.encode(), bcrypt.gensalt()).decode()
     try:
-        with conn:
-            with conn.cursor() as cur:
-                if clean_old and clean_old != clean_new:
-                    cur.execute(
-                        "DELETE FROM users WHERE phone = %s AND lower(role) = 'admin';",
-                        (clean_old,),
-                    )
-
-                cur.execute("SELECT id FROM users WHERE phone = %s;", (clean_new,))
-                existing = cur.fetchone()
-
-                if existing:
-                    cur.execute(
-                        """
-                        UPDATE users
-                        SET name = %s, role = 'admin', auth_provider = 'local', password_hash = %s
-                        WHERE phone = %s;
-                        """,
-                        (clean_name, pw_hash, clean_new),
-                    )
-                else:
-                    cur.execute(
-                        """
-                        INSERT INTO users (name, phone, role, auth_provider, password_hash)
-                        VALUES (%s, %s, 'admin', 'local', %s);
-                        """,
-                        (clean_name, clean_new, pw_hash),
-                    )
-        return True, f"Admin account reset for phone {clean_new}."
-    except Exception as exc:
-        return False, f"Failed to reset admin account: {exc}"
-    finally:
-        conn.close()
+        with engine().begin() as c:
+            if old_p:
+                c.execute(text("DELETE FROM password_resets WHERE phone = :p"), {"p": old_p})
+                c.execute(text("DELETE FROM users WHERE phone = :p"), {"p": old_p})
+            c.execute(text("DELETE FROM password_resets WHERE phone = :p"), {"p": new_p})
+            c.execute(text("DELETE FROM users WHERE phone = :p"), {"p": new_p})
+            c.execute(
+                text(
+                    "INSERT INTO users (phone, name, email, password_hash, is_blocked) "
+                    "VALUES (:p, :n, NULL, :h, 0)"
+                ),
+                {"p": new_p, "n": clean_name, "h": pw_hash},
+            )
+        return True, f"Admin account reset for phone {new_p}."
+    except Exception as e:
+        print("delete_and_reset_admin failed:", repr(e))
+        return False, "Could not reset admin account. Check logs for details."
 
 
-# ---------------------------------------------------------------------------
-# Admin User Management: List & Delete User for Clean Re-Registration
-# ---------------------------------------------------------------------------
+def is_blocked(phone):
+    with engine().connect() as c:
+        r = c.execute(text("SELECT is_blocked FROM users WHERE phone=:p"), {"p": phone}).fetchone()
+    return (r is None) or bool(r.is_blocked)
 
-def list_non_admin_users(search: str = "") -> list[dict[str, Any]]:
-    """Return non-admin user accounts so the admin can review and manage them."""
-    term = f"%{(search or '').strip()}%"
-    conn = get_connection()
+
+def list_users():
+    with engine().connect() as c:
+        return c.execute(
+            text("SELECT phone,name,email,is_blocked FROM users ORDER BY name")).fetchall()
+
+
+def set_blocked(phone, value):
+    with engine().begin() as c:
+        c.execute(text("UPDATE users SET is_blocked=:v WHERE phone=:p"),
+                  {"v": int(value), "p": phone})
+
+
+def reset_password(phone, new_password):
+    h = bcrypt.hashpw(new_password.encode(), bcrypt.gensalt()).decode()
+    with engine().begin() as c:
+        c.execute(text("UPDATE users SET password_hash=:h WHERE phone=:p"), {"h": h, "p": phone})
+
+
+# ---------- forgot password (link by email) ----------
+def _token_hash(token):
+    """Only this scrambled form is stored, so a leaked database cannot be used to reset anyone."""
+    key = st.secrets["SMTP_PASSWORD"].encode()
+    return hmac.new(key, f"reset:{token}".encode(), hashlib.sha256).hexdigest()
+
+
+def _app_url():
     try:
-        with conn.cursor(cursor_factory=RealDictCursor) as cur:
-            if (search or "").strip():
-                cur.execute(
-                    """
-                    SELECT id, name, email, phone, auth_provider, created_at
-                    FROM users
-                    WHERE lower(role) <> 'admin'
-                      AND (
-                          name ILIKE %s
-                          OR COALESCE(email, '') ILIKE %s
-                          OR COALESCE(phone, '') ILIKE %s
-                      )
-                    ORDER BY id DESC;
-                    """,
-                    (term, term, term),
-                )
-            else:
-                cur.execute(
-                    """
-                    SELECT id, name, email, phone, auth_provider, created_at
-                    FROM users
-                    WHERE lower(role) <> 'admin'
-                    ORDER BY id DESC;
-                    """
-                )
-            return [dict(r) for r in cur.fetchall()]
-    finally:
-        conn.close()
+        url = st.secrets["APP_URL"]
+    except Exception:
+        url = APP_URL_DEFAULT
+    return str(url).rstrip("/")
 
 
-def delete_user_for_reregistration(user_identifier: str | int) -> tuple[bool, str]:
+def _send_reset_email(to_email, name, link):
+    user = st.secrets["SMTP_USER"]
+    password = st.secrets["SMTP_PASSWORD"].replace(" ", "")
+    msg = EmailMessage()
+    msg["Subject"] = "Reset your Math Practice Master password"
+    msg["From"] = f"Math Practice Master <{user}>"
+    msg["To"] = to_email
+    msg.set_content(
+        f"Hello {name},\n\n"
+        f"We received a request to reset the password of your Math Practice Master account.\n"
+        f"Click this link to choose a new password:\n\n{link}\n\n"
+        f"The link works once and for {RESET_MINUTES} minutes.\n"
+        f"If you did not ask for this, please ignore this email. Your password will not change."
+    )
+    with smtplib.SMTP("smtp.gmail.com", 587, timeout=20) as server:
+        server.starttls(context=ssl.create_default_context())
+        server.login(user, password)
+        server.send_message(msg)
+
+
+def send_reset_link(email):
+    """Emails a one-time reset link if this email belongs to an account.
+
+    It never says whether the email is registered, so nobody can use it to find out who has
+    an account. Problems are written to the 'Manage app' logs instead.
     """
-    Permanently delete a non-admin user account (by user ID, email, or 10-digit phone)
-    and any dependent records so that the user can register again later with the
-    exact same credentials.
-    """
-    raw = str(user_identifier or "").strip()
-    if not raw:
-        return False, "Please provide a user ID, email, or phone number."
-
-    clean_email = normalize_email(raw)
-    clean_phone = normalize_phone(raw)
-    user_id_param: int | None = int(raw) if raw.isdigit() and len(raw) < 10 else None
-
-    conn = get_connection()
+    email = clean_email(email)
+    if not EMAIL_RE.match(email):
+        return
+    now = _now()
     try:
-        with conn:
-            with conn.cursor() as cur:
-                cur.execute(
-                    """
-                    SELECT id, name, email, phone, role
-                    FROM users
-                    WHERE (%s IS NOT NULL AND id = %s)
-                       OR lower(COALESCE(email, '')) = %s
-                       OR (%s <> '' AND COALESCE(phone, '') = %s)
-                    LIMIT 1;
-                    """,
-                    (user_id_param, user_id_param, clean_email, clean_phone, clean_phone),
-                )
-                row = cur.fetchone()
-                if not row:
-                    return False, f"No user account found matching '{raw}'."
+        with engine().connect() as c:
+            user = c.execute(text("SELECT phone,name,is_blocked FROM users WHERE lower(email)=:e"),
+                             {"e": email}).fetchone()
+            if user is None or user.is_blocked:
+                return
+            recent = c.execute(
+                text("SELECT COUNT(*) FROM password_resets WHERE email=:e AND created_at > :t"),
+                {"e": email, "t": now - timedelta(hours=1)}).scalar()
+            total = c.execute(
+                text("SELECT COUNT(*) FROM password_resets WHERE created_at > :t"),
+                {"t": now - timedelta(hours=1)}).scalar()
+        if recent >= MAX_RESETS_PER_EMAIL_PER_HOUR or total >= MAX_SENDS_TOTAL_PER_HOUR:
+            print("reset link skipped: rate limit for", email)
+            return
 
-                target_id, target_name, target_email, target_phone, target_role = row
-                if (target_role or "").lower() == "admin":
-                    return False, "Admin accounts cannot be deleted through user account deletion."
+        token = secrets.token_urlsafe(32)
+        with engine().begin() as c:
+            c.execute(text("DELETE FROM password_resets WHERE expires_at < :t"),
+                      {"t": now - timedelta(days=1)})        # tidy up old rows
+            c.execute(text("INSERT INTO password_resets "
+                           "(token_hash, phone, email, created_at, expires_at, used) "
+                           "VALUES (:h, :p, :e, :n, :x, :u)"),
+                      {"h": _token_hash(token), "p": user.phone, "e": email, "n": now,
+                       "x": now + timedelta(minutes=RESET_MINUTES), "u": False})
+        _send_reset_email(email, user.name, f"{_app_url()}/?reset={token}")
+    except Exception as e:
+        print("send_reset_link failed:", repr(e))
 
-                # Delete dependent/child records first if your schema has extra tables
-                # referencing users(id), e.g.:
-                # cur.execute("DELETE FROM sessions WHERE user_id = %s;", (target_id,))
-                # cur.execute("DELETE FROM user_progress WHERE user_id = %s;", (target_id,))
 
-                # Hard-delete the user record so email/phone/credentials can be reused
-                cur.execute("DELETE FROM users WHERE id = %s;", (target_id,))
+def check_reset_token(token):
+    """Returns the account (phone, name, is_blocked) if the link is valid, otherwise None.
+    Only looks; it does not use up the link."""
+    token = (token or "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9_\-]{20,80}", token):
+        return None
+    try:
+        with engine().connect() as c:
+            return c.execute(text("""
+                SELECT u.phone, u.name, u.is_blocked
+                FROM password_resets r JOIN users u ON u.phone = r.phone
+                WHERE r.token_hash = :h AND r.used = FALSE AND r.expires_at > :n"""),
+                {"h": _token_hash(token), "n": _now()}).fetchone()
+    except Exception as e:
+        print("check_reset_token failed:", repr(e))
+        return None
 
-        label = target_email or target_phone or target_name or f"ID {target_id}"
-        return True, f"Deleted account '{label}'. The user can now register again with the same credentials."
-    except Exception as exc:
-        return False, f"Failed to delete user account: {exc}"
-    finally:
-        conn.close()
+
+def complete_reset(token, new_password):
+    """Saves the new password and uses up the link.
+    Returns ({'phone','name'}, None) on success, or (None, error text)."""
+    if len(new_password or "") < MIN_PASSWORD_LEN:
+        return None, f"Password must be at least {MIN_PASSWORD_LEN} characters."
+    user = check_reset_token(token)
+    if user is None:
+        return None, "This link is not valid, has expired, or was already used. Please ask for a new one."
+    if user.is_blocked:
+        return None, "Your account has been blocked. Contact the admin."
+    h = bcrypt.hashpw(new_password.encode(), bcrypt.gensalt()).decode()
+    try:
+        with engine().begin() as c:
+            # Marking the link as used and checking it in one step means it can work only once.
+            used = c.execute(text("UPDATE password_resets SET used = TRUE "
+                                  "WHERE token_hash = :h AND used = FALSE AND expires_at > :n "
+                                  "RETURNING phone"),
+                             {"h": _token_hash(token.strip()), "n": _now()}).fetchone()
+            if used is None:
+                return None, "This link was already used. Please ask for a new one."
+            c.execute(text("UPDATE users SET password_hash=:h WHERE phone=:p"),
+                      {"h": h, "p": user.phone})
+            c.execute(text("UPDATE password_resets SET used = TRUE WHERE phone = :p"),
+                      {"p": user.phone})                        # old links stop working too
+    except Exception as e:
+        print("complete_reset failed:", repr(e))
+        return None, "Could not save the new password. Please try again."
+    return {"phone": user.phone, "name": user.name}, None
+
+
+def forgot_password_ui():
+    """The 'Forgot password?' box. Put it under the Login button."""
+    with st.expander("Forgot password?"):
+        with st.form("forgot_form"):
+            email = st.text_input("Your registered email address", key="forgot_email")
+            sent = st.form_submit_button("Send reset link")
+        if not sent:
+            return
+        now = _now()
+        last = st.session_state.get("forgot_last_click")
+        if last and (now - last).total_seconds() < RESEND_SECONDS:
+            wait = int(RESEND_SECONDS - (now - last).total_seconds()) + 1
+            st.warning(f"Please wait {wait} seconds before asking again.")
+        elif not EMAIL_RE.match(clean_email(email)):
+            st.error("Enter a valid email address.")
+        else:
+            st.session_state["forgot_last_click"] = now
+            send_reset_link(email)
+            st.success("If this email is registered, we have sent a link to it. "
+                       f"Open the email and click the link. It works once, for {RESET_MINUTES} "
+                       "minutes. Please check the spam folder too.")
+
+
+def reset_page_ui(token):
+    """The 'Set a new password' screen, shown when the student opens the link from the email.
+
+    Returns {'phone','name'} once the new password is saved, so the app can log the student in
+    (do whatever your app does after a successful login). Returns None otherwise.
+    """
+    st.subheader("Set a new password")
+    user = check_reset_token(token)
+    if user is None:
+        st.error("This link is not valid, has expired, or was already used. "
+                 "Please ask for a new one.")
+        if st.button("Back to login"):
+            st.query_params.clear()
+            st.rerun()
+        return None
+    if user.is_blocked:
+        st.error("Your account has been blocked. Contact the admin.")
+        return None
+    st.write(f"Hello {user.name}! Choose a new password for your account.")
+    with st.form("reset_form"):
+        pw = st.text_input(f"New password (at least {MIN_PASSWORD_LEN} characters)",
+                           type="password", key="reset_pw")
+        again = st.text_input("Type the new password again", type="password", key="reset_pw2")
+        done = st.form_submit_button("Save password and log in")
+    if done:
+        if pw != again:
+            st.error("The two passwords are not the same.")
+            return None
+        result, err = complete_reset(token, pw)
+        if err:
+            st.error(err)
+            return None
+        st.query_params.clear()
+        return result
+    return None
