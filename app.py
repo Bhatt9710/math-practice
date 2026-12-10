@@ -116,51 +116,58 @@ if "user" not in st.session_state:
         st.button("Cancel", on_click=st.logout)
         st.stop()
 
-    # ----- the normal screen -----
+    # ----- separate admin login link (?admin=1) -----
+    is_admin_login_link = str(st.query_params.get("admin", "")).strip().lower() in ("1", "true", "yes")
+    configured_admin_phone = str(st.secrets.get("ADMIN_PHONE", "")).strip()
+
+    if is_admin_login_link:
+        st.subheader("🔐 Admin Login")
+        st.caption("Dedicated admin sign-in using phone number and password.")
+
+        admin_phone_input = st.text_input("Admin phone number", key="admin_login_phone")
+        admin_pwd_input = st.text_input("Password", type="password", key="admin_login_pwd")
+
+        if st.button("Admin Login", type="primary", key="admin_login_btn"):
+            u, err = auth.login_admin(
+                admin_phone_input,
+                admin_pwd_input,
+                expected_admin_phone=configured_admin_phone,
+            )
+            if err:
+                st.error(err)
+            else:
+                st.session_state.user = u
+                st.query_params.clear()
+                st.rerun()
+
+        if st.button("⬅️ Go to Student / User Login", key="back_to_user_login"):
+            st.query_params.clear()
+            st.rerun()
+        st.stop()
+
+    # ----- standard student / user login screen -----
     if google_on:
         st.button("🔵 Continue with Google", on_click=st.login, type="primary")
-        st.caption("New or returning, one click. Or use your email / phone below.")
+        st.caption("New or returning, one click. Or use your email below.")
+
     tab1, tab2 = st.tabs(["Login", "Sign up"])
 
     with tab1:
-        login_role = st.radio(
-            "Sign in as",
-            ["Student / User (Email)", "Admin (Phone)"],
-            horizontal=True,
-            key="login_role",
-        )
-        if login_role == "Admin (Phone)":
-            l_id = st.text_input("Admin phone number", key="l_admin_phone")
-            l_pwd = st.text_input("Password", type="password", key="l_admin_pwd")
-        else:
-            l_id = st.text_input("Email address", key="l_email")
-            l_pwd = st.text_input("Password", type="password", key="l_email_pwd")
+        l_email = st.text_input("Email address", key="l_email")
+        l_pwd = st.text_input("Password", type="password", key="l_email_pwd")
 
-        if st.button("Login"):
-            if login_role == "Admin (Phone)":
-                configured_admin_phone = str(st.secrets.get("ADMIN_PHONE", "")).strip()
-                entered_phone = str(l_id or "").strip()
-                if not configured_admin_phone or entered_phone != configured_admin_phone:
-                    st.error("Invalid admin phone number.")
-                else:
-                    u, err = auth.login(entered_phone, l_pwd)
-                    if err:
-                        st.error(err)
-                    else:
-                        u["phone"] = configured_admin_phone
-                        st.session_state.user = u
-                        st.rerun()
+        if st.button("Login", key="user_login_btn"):
+            entered_email = str(l_email or "").strip().lower()
+            if "@" not in entered_email:
+                st.error("Please enter a valid email address.")
             else:
-                entered_email = str(l_id or "").strip().lower()
-                if "@" not in entered_email:
-                    st.error("Please enter a valid email address.")
+                u, err = auth.login(entered_email, l_pwd)
+                if err:
+                    st.error(err)
                 else:
-                    u, err = auth.login(entered_email, l_pwd)
-                    if err:
-                        st.error(err)
-                    else:
-                        st.session_state.user = u
-                        st.rerun()
+                    st.session_state.user = u
+                    st.rerun()
+
         auth.forgot_password_ui()
 
     with tab2:
@@ -570,7 +577,6 @@ elif app_mode == "Worksheet Generator":
                 question_count=int(q_count),
                 selected_topic_ids=selected_tids,
                 generator_lookup=_get_generator_fn,
-                vary_problems=True,
             )
             st.session_state.generated_worksheet = {
                 "title": f"{course_data['name']} — Custom Worksheet",
@@ -602,7 +608,6 @@ elif app_mode == "Worksheet Generator":
                 question_count=int(q_count),
                 selected_subtopic_ids=selected_sids,
                 generator_fn=_get_generator_fn(topic_data.get("generator_key")),
-                vary_problems=True,
             )
             st.session_state.generated_worksheet = {
                 "title": f"{course_data['name']} — {topic_data['title']} Worksheet",
