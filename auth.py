@@ -16,7 +16,7 @@ import streamlit as st
 # Configuration & Database Connection
 # ---------------------------------------------------------------------------
 
-def get_db_url() -> str:"postgresql+psycopg2://postgres.aginstwusvwlebhmwugs:lsyLJEfg297rsgVH@aws-1-ap-south-1.pooler.supabase.com:5432/postgres"
+def get_db_url() -> str:
     """Retrieve DB_URL from Streamlit secrets or environment variables."""
     try:
         if hasattr(st, "secrets") and "DB_URL" in st.secrets and st.secrets["DB_URL"]:
@@ -24,7 +24,7 @@ def get_db_url() -> str:"postgresql+psycopg2://postgres.aginstwusvwlebhmwugs:lsy
     except Exception:
         pass
 
-    env_url = os.environ.get("DB_URL", "postgresql+psycopg2://postgres.aginstwusvwlebhmwugs:lsyLJEfg297rsgVH@aws-1-ap-south-1.pooler.supabase.com:5432/postgres").strip()
+    env_url = os.environ.get("DB_URL", "").strip()
     if env_url:
         return env_url
 
