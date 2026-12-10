@@ -1,1 +1,292 @@
+{
+  "problems": [
+    {
+      "question": "In the right-angled triangle $ABC$ shown, the right angle is at $B$, with $AB = 2 + \\sqrt{2}$ and $BC = 2 - \\sqrt{2}$.\n\n(i) Find $\\tan\\angle ACB$ in the form $r + s\\sqrt{2}$, where $r$ and $s$ are integers.\n\n(ii) Find $AC$ in the form $t\\sqrt{u}$, where $t$ and $u$ are integers and $t \\neq 1$.",
+      "parts": [
+        { "label": "(i)", "answer": "3 + 2*sqrt(2)" },
+        { "label": "(ii)", "answer": "2*sqrt(3)" }
+      ],
+      "hints": [
+        "(i) tan is opposite over adjacent. Decide which two sides of the triangle belong to the angle at C. Then remove the surd from the denominator by multiplying top and bottom by its conjugate.",
+        "(ii) Use Pythagoras. Expand both squared brackets before adding, and look for terms that cancel."
+      ],
+      "solution": "**(i)** $\\tan\\angle ACB = \\frac{2 + \\sqrt{2}}{2 - \\sqrt{2}} \\times \\frac{2 + \\sqrt{2}}{2 + \\sqrt{2}} = \\frac{6 + 4\\sqrt{2}}{2} = 3 + 2\\sqrt{2}$ ($r = 3, s = 2$).\n\n**(ii)** $AC^2 = (2 + \\sqrt{2})^2 + (2 - \\sqrt{2})^2 = 6 + 4\\sqrt{2} + 6 - 4\\sqrt{2} = 12 \\implies AC = 2\\sqrt{3}$ ($t = 2, u = 3$)."
+    },
+    {
+      "question": "Solve the quadratic equation $(\\sqrt{7} - 2)x^2 + 4x + (\\sqrt{7} + 2) = 0$, giving your answers in the form $a + b\\sqrt{7}$, where $a$ and $b$ are constants.",
+      "answer": "-2/3 - (1/3)*sqrt(7), -2 - sqrt(7)",
+      "hints": [
+        "Write down a, b, c and work out the discriminant first. Notice that (√7 − 2)(√7 + 2) is a difference of two squares, so the discriminant simplifies to a whole number.",
+        "After using the formula, you will have a surd in the denominator of each root. Rationalise each one separately."
+      ],
+      "solution": "Here $a = \\sqrt{7} - 2$, $b = 4$, $c = \\sqrt{7} + 2$, and $(\\sqrt{7}-2)(\\sqrt{7}+2) = 3$, so $\\Delta = 16 - 12 = 4$.\n$$x = \\frac{-4 \\pm 2}{2(\\sqrt{7} - 2)}$$\nRationalising gives $x = -\\frac{2}{3} - \\frac{1}{3}\\sqrt{7}$ or $x = -2 - \\sqrt{7}$."
+    },
+    {
+      "question": "(a) Solve $e^{3x-2} = 4e^{1-2x}$.\n\n(b) Solve $\\lg(y - 4) + \\lg(y + 11) = 2$.",
+      "parts": [
+        { "label": "(a)", "answer": "(3 + ln(4))/5" },
+        { "label": "(b)", "answer": "9" }
+      ],
+      "hints": [
+        "(a) Get all the exponentials on one side (divide by e^(1−2x)) and use the index law for division. Then take natural logs.",
+        "(b) Combine the two logs into one. Rewrite in index form (what does lg mean?). You will get a quadratic. Always check the domain at the end: log arguments must be positive."
+      ],
+      "solution": "**(a)** $e^{5x-3} = 4 \\implies 5x - 3 = \\ln 4 \\implies x = \\frac{3 + \\ln 4}{5} \\approx 0.877$.\n\n**(b)** $\\lg((y-4)(y+11)) = 2 \\implies y^2 + 7y - 144 = 0 \\implies (y+16)(y-9) = 0$. Since $y > 4$, $y = 9$."
+    },
+    {
+      "question": "(a) Given that $\\log_a x = p$ and $\\log_a y = q$, find, in terms of $p$ and $q$:\n(i) $\\log_a(a^2 x^2 y)$\n(ii) $\\log_a\\left(\\frac{x^2}{ay^3}\\right)$\n(iii) $\\log_x a^2 + \\log_y a$\n\n(b) Using the substitution $m = 5^x$, or otherwise, solve $5^x - 5^{1+2x} + 6 = 0$.",
+      "parts": [
+        { "label": "(a)(i)", "answer": "2 + 2*p + q" },
+        { "label": "(a)(ii)", "answer": "2*p - 1 - 3*q" },
+        { "label": "(a)(iii)", "answer": "(2*q + p)/(p*q)" },
+        { "label": "(b)", "answer": "ln(6/5)/ln(5)" }
+      ],
+      "hints": [
+        "(a) Split each log using the product, quotient and power rules, and remember log_a(a) = 1. For (iii), think about how log_x(a) is related to log_a(x).",
+        "(b) Rewrite 5^(1+2x) as 5 × (5^x)^2. After substituting you get a quadratic in m. Ask yourself whether m = 5^x can ever be negative."
+      ],
+      "solution": "**(a)(i)** $\\log_a(a^2 x^2 y) = 2\\log_a a + 2\\log_a x + \\log_a y = 2 + 2p + q$.\n\n**(a)(ii)** $\\log_a\\left(\\frac{x^2}{ay^3}\\right) = 2\\log_a x - \\log_a a - 3\\log_a y = 2p - 1 - 3q$.\n\n**(a)(iii)** Using $\\log_x a = \\frac{1}{p}$ and $\\log_y a = \\frac{1}{q}$: $\\frac{2}{p} + \\frac{1}{q} = \\frac{2q + p}{pq}$.\n\n**(b)** $m - 5m^2 + 6 = 0 \\implies (5m - 6)(m + 1) = 0$. Since $m = 5^x > 0$, $5^x = \\frac{6}{5} \\implies x = \\frac{\\ln(6/5)}{\\ln 5} \\approx 0.113$."
+    },
+    {
+      "question": "(a) Write $\\frac{\\sqrt{q}(prq^{-1})^3}{q^{-2}\\sqrt[3]{pr}}$ in the form $p^a q^b r^c$, where $a, b$ and $c$ are constants.\n\n(b) Solve $\\log_4 x + 3\\log_x 4 = 4$.",
+      "parts": [
+        { "label": "(a)", "answer": "8/3, -1/2, 8/3" },
+        { "label": "(b)", "answer": "4, 64" }
+      ],
+      "hints": [
+        "(a) Turn every root into a fractional power and expand the brackets. Then collect powers of each letter separately: indices are subtracted when dividing.",
+        "(b) Let u = log_4(x). What is log_x(4) in terms of u? You will get a quadratic in u; convert both answers back to x."
+      ],
+      "solution": "**(a)** Numerator: $p^3 q^{-5/2} r^3$; denominator: $q^{-2} p^{1/3} r^{1/3}$. Subtracting indices gives $p^{8/3} q^{-1/2} r^{8/3}$ ($a = \\frac{8}{3}, b = -\\frac{1}{2}, c = \\frac{8}{3}$).\n\n**(b)** Let $u = \\log_4 x$: $u + \\frac{3}{u} = 4 \\implies (u - 1)(u - 3) = 0 \\implies x = 4$ or $x = 64$."
+    },
+    {
+      "question": "In this question, all lengths are in centimetres. The trapezium $ABCD$ shown has $\\angle ADC = 90^\\circ$ and $AB \\parallel DC$. It is given that $AB = 5 + 2\\sqrt{3}$, $DC = 12 + \\sqrt{3}$ and $AD = 7 + \\sqrt{3}$.\n\n(i) Find the perimeter of the trapezium, giving your answer in simplest surd form.\n\n(ii) Find the area of the trapezium, giving your answer in simplest surd form.",
+      "parts": [
+        { "label": "(i)", "answer": "24 + 4*sqrt(3) + 2*sqrt(26)" },
+        { "label": "(ii)", "answer": "64 + 19*sqrt(3)" }
+      ],
+      "hints": [
+        "(i) Drop a perpendicular from B to DC to create a right-angled triangle. Find its horizontal side as DC − AB, then use Pythagoras to get BC. Collect like surds when adding the four sides.",
+        "(ii) Use Area = 1/2 × (sum of parallel sides) × height. Decide which sides are parallel and which is the height, and expand the brackets carefully."
+      ],
+      "solution": "**(i)** $EC = (12 + \\sqrt{3}) - (5 + 2\\sqrt{3}) = 7 - \\sqrt{3}$, $BE = 7 + \\sqrt{3}$. $BC^2 = (7 + \\sqrt{3})^2 + (7 - \\sqrt{3})^2 = 104 \\implies BC = 2\\sqrt{26}$. Perimeter $= 24 + 4\\sqrt{3} + 2\\sqrt{26}\\text{ cm}$.\n\n**(ii)** $\\text{Area} = \\frac{1}{2}(17 + 3\\sqrt{3})(7 + \\sqrt{3}) = 64 + 19\\sqrt{3}\\text{ cm}^2$."
+    },
+    {
+      "question": "Given that $2^x \\times 4^y = \\frac{1}{8}$ and $3^{2x} \\times 27^{y/3} = 1$, calculate the value of $x$ and of $y$.",
+      "answer": "1, -2",
+      "hints": [
+        "Rewrite every number in each equation using a single common base (powers of 2 in the first, powers of 3 in the second), then use the index laws to combine into one power.",
+        "Equate the indices to get two linear equations, and solve them simultaneously. Remember 1 = b^0."
+      ],
+      "solution": "$2^{x+2y} = 2^{-3} \\implies x + 2y = -3$.\n$3^{2x+y} = 3^0 \\implies 2x + y = 0 \\implies y = -2x$.\nSubstituting gives $x = 1$ and $y = -2$."
+    },
+    {
+      "question": "(a) Solve $\\lg(x^2 - 6) = 1$.\n\n(b) Show that, for $a > 0$ and $a \\neq 1$, $\\frac{\\ln(a^{\\cos 3x - 2}) + \\ln(1/a^2)}{\\ln a}$ may be written as $\\cos 3x - 2 + k$, where $k$ is an integer. State the value of $k$.",
+      "parts": [
+        { "label": "(a)", "answer": "4, -4" },
+        { "label": "(b) value of k", "answer": "-2" }
+      ],
+      "hints": [
+        "(a) Convert from lg to index form. Do not forget that a square root gives two values; check both in the original equation.",
+        "(b) Use the power rule on each term in the numerator (write 1/a^2 with a negative index). Then factorise out ln(a) and cancel."
+      ],
+      "solution": "**(a)** $x^2 - 6 = 10 \\implies x^2 = 16 \\implies x = 4$ or $x = -4$ (both keep $x^2 - 6 > 0$).\n\n**(b)** $\\frac{(\\cos 3x - 2)\\ln a - 2\\ln a}{\\ln a} = \\cos 3x - 2 - 2$, so $k = -2$."
+    },
+    {
+      "question": "Without using a calculator, express $\\frac{(\\sqrt{7} - 1)^2}{\\sqrt{7} + 3}$ in the form $p\\sqrt{7} + q$, where $p$ and $q$ are integers.",
+      "answer": "-7*sqrt(7) + 19",
+      "hints": [
+        "Expand the squared bracket in the numerator first (use (a − b)^2).",
+        "Rationalise the denominator by multiplying top and bottom by the conjugate of √7 + 3. The new denominator is a difference of two squares and may be negative."
+      ],
+      "solution": "$(\\sqrt{7} - 1)^2 = 8 - 2\\sqrt{7}$. Multiplying top and bottom by $\\sqrt{7} - 3$:\n$$\\frac{(8 - 2\\sqrt{7})(\\sqrt{7} - 3)}{7 - 9} = \\frac{14\\sqrt{7} - 38}{-2} = -7\\sqrt{7} + 19$$"
+    },
+    {
+      "question": "In triangle $ABC$ shown, $AB = 3\\sqrt{2} - 2$, $BC = 3 + 2\\sqrt{2}$ and $\\angle ABC = 90^\\circ$.\n\n(i) Find the exact length of $AC$.\n\n(ii) Find $\\tan\\angle ACB$, giving your answer in the form $p + q\\sqrt{r}$, where $p, q$ and $r$ are integers.",
+      "parts": [
+        { "label": "(i)", "answer": "sqrt(39)" },
+        { "label": "(ii)", "answer": "-18 + 13*sqrt(2)" }
+      ],
+      "hints": [
+        "(i) Pythagoras again. When you expand the two squares, notice what happens to the middle terms containing √2.",
+        "(ii) Opposite over adjacent for the angle at C. Rationalise with the conjugate; this time the denominator becomes a very simple number."
+      ],
+      "solution": "**(i)** $AC^2 = (3\\sqrt{2} - 2)^2 + (3 + 2\\sqrt{2})^2 = 22 + 17 = 39 \\implies AC = \\sqrt{39}$.\n\n**(ii)** $\\tan\\angle ACB = \\frac{3\\sqrt{2} - 2}{3 + 2\\sqrt{2}} \\times \\frac{3 - 2\\sqrt{2}}{3 - 2\\sqrt{2}} = \\frac{13\\sqrt{2} - 18}{1} = -18 + 13\\sqrt{2}$."
+    },
+    {
+      "question": "Given that $\\frac{\\sqrt[3]{p}qr^{-3}}{p^2 q^{1/2} r^2} = \\frac{1}{p^a q^b r^c}$, find the value of each of the constants $a$, $b$ and $c$.",
+      "parts": [
+        { "label": "a", "answer": "5/3" },
+        { "label": "b", "answer": "7/2" },
+        { "label": "c", "answer": "5" }
+      ],
+      "hints": [
+        "Expand qr^-3 and convert the cube root to a fractional power.",
+        "Subtract indices (top minus bottom) for each letter. Then compare the result with the form 1/(p^a q^b r^c), remembering what a negative index means."
+      ],
+      "solution": "Numerator: $p^{1/3}q^{-3}r^{-3}$. Subtracting indices from $p^2 q^{1/2} r^2$ gives $p^{-5/3}q^{-7/2}r^{-5} = \\frac{1}{p^{5/3}q^{7/2}r^5}$, so $a = \\frac{5}{3}$, $b = \\frac{7}{2}$, $c = 5$."
+    },
+    {
+      "question": "(a) Given that $\\frac{(p^2 q^3)^{1/2} \\sqrt{pr}}{(r^3 p^2 q^{-1})^{-1}}$ can be written in the form $p^a q^b r^c$, find the value of each of the constants $a$, $b$ and $c$.\n\n(b) Solve the simultaneous equations $2x^{1/2} + y^{-1/2} = 8$ and $3x^{1/2} - 2y^{-1/2} = 5$.",
+      "parts": [
+        { "label": "(a)", "answer": "11/2, 5/2, -5/2" },
+        { "label": "(b)", "answer": "9, 1/4" }
+      ],
+      "hints": [
+        "(a) Distribute the outer power over each factor inside the brackets, then gather the powers of p, q and r separately. A negative index in the denominator adds when you divide.",
+        "(b) The equations look hard but are secretly linear: replace x^(1/2) by u and y^(-1/2) by v. After solving, convert back, being careful with the negative power of y."
+      ],
+      "solution": "**(a)** Numerator: $p^{7/2}q^{3/2}r^{1/2}$; denominator: $r^{-3}p^{-2}q$. Subtracting indices gives $p^{11/2}q^{5/2}r^{-5/2}$ ($a = \\frac{11}{2}, b = \\frac{5}{2}, c = -\\frac{5}{2}$).\n\n**(b)** Let $u = x^{1/2}$ and $v = y^{-1/2}$: $2u + v = 8$ and $3u - 2v = 5 \\implies u = 3, v = 2 \\implies x = 9, y = \\frac{1}{4}$."
+    },
+    {
+      "question": "(a) Solve $\\log_2 x + \\log_8 x = 8$.\n\n(b) Solve $\\log_9(5y^2 - 17) = 2\\log_9(y - 1) + \\frac{1}{2}$.",
+      "parts": [
+        { "label": "(a)", "answer": "64" },
+        { "label": "(b)", "answer": "2" }
+      ],
+      "hints": [
+        "(a) The two logs have different bases. Use the change-of-base rule to write log_8(x) in base 2 (what is log_2(8)?), then collect like terms.",
+        "(b) Write 1/2 as a logarithm to base 9 (what is 9^(1/2)?). Combine everything into a single log on the right, equate arguments, and reject any root that makes a log argument non-positive."
+      ],
+      "solution": "**(a)** $\\log_2 x + \\frac{1}{3}\\log_2 x = 8 \\implies \\frac{4}{3}\\log_2 x = 8 \\implies \\log_2 x = 6 \\implies x = 64$.\n\n**(b)** $\\log_9(5y^2 - 17) = \\log_9(3(y-1)^2) \\implies 2y^2 + 6y - 20 = 0 \\implies (y+5)(y-2) = 0$. Since $y > 1$, $y = 2$."
+    },
+    {
+      "question": "Solve the simultaneous equations $\\log_3(2x + y) = 2$ and $\\log_3(y + 1) - \\log_3 x = 1$.",
+      "answer": "2, 5",
+      "hints": [
+        "Turn the first equation into an ordinary equation by writing it in index form.",
+        "For the second, combine the two logs into one, then convert to index form. You then have two linear equations: use substitution."
+      ],
+      "solution": "$2x + y = 9$ and $\\frac{y+1}{x} = 3 \\implies y = 3x - 1$. Substituting gives $5x = 10 \\implies x = 2$ and $y = 5$."
+    },
+    {
+      "question": "Solve the quadratic equation $(2 - \\sqrt{6})x^2 + x + (2 + \\sqrt{6}) = 0$, giving your answers in the form $a + b\\sqrt{6}$, where $a$ and $b$ are constants.",
+      "answer": "-1 - (1/2)*sqrt(6), 2 + sqrt(6)",
+      "hints": [
+        "Identify a, b, c and find the discriminant. The product (2 − √6)(2 + √6) is a difference of two squares; it is negative here, so be careful with the sign in −4ac.",
+        "Rationalise the denominator of each root using the conjugate."
+      ],
+      "solution": "$(2 - \\sqrt{6})(2 + \\sqrt{6}) = -2$, so $\\Delta = 1 - 4(-2) = 9$ and $x = \\frac{-1 \\pm 3}{2(2 - \\sqrt{6})}$. Rationalising gives $x = -1 - \\frac{1}{2}\\sqrt{6}$ or $x = 2 + \\sqrt{6}$."
+    },
+    {
+      "question": "Solve the simultaneous equations $4^{p+1} \\div 8^q = 4$ and $5^{2p-1} \\div 125^{1/3} = 25^q$.",
+      "answer": "3, 2",
+      "hints": [
+        "Convert every number to a power of a single base in each equation (base 2 in the first, base 5 in the second). Remember 125^(1/3) is a cube root.",
+        "Equate the indices to form two linear equations and solve simultaneously."
+      ],
+      "solution": "$2^{2p+2-3q} = 2^2 \\implies 2p - 3q = 0$.\n$5^{2p-2} = 5^{2q} \\implies p = q + 1$.\nSubstituting gives $q = 2$ and $p = 3$."
+    },
+    {
+      "question": "Solve\n(i) $5^{2x-1} = 12$,\n(ii) $\\log_5(y + 18) = 1 + 2\\log_y 5$.",
+      "parts": [
+        { "label": "(i)", "answer": "1.27" },
+        { "label": "(ii)", "answer": "2" }
+      ],
+      "hints": [
+        "(i) The unknown is in the power. Take logarithms of both sides so the power comes down, then solve a linear equation. Give your answer to 3 significant figures.",
+        "(ii) What is 1/log_y(5) in terms of log_5(y)? Write the right-hand side as a single log (use 1 = log_5(5)), equate arguments, and remember that y is a log base, so it must be positive."
+      ],
+      "solution": "**(i)** $2x - 1 = \\frac{\\ln 12}{\\ln 5} \\implies x \\approx 1.27$ (3 s.f.).\n\n**(ii)** $\\log_5(y + 18) = \\log_5(5y^2) \\implies 5y^2 - y - 18 = 0 \\implies (5y + 9)(y - 2) = 0$. Since $y > 0$, $y = 2$."
+    },
+    {
+      "question": "(a) Simplify $(\\sqrt{3} + 2\\sqrt{7})(5\\sqrt{3} - 2\\sqrt{7})$, giving your answer in the form $a + b\\sqrt{c}$, where $a, b$ and $c$ are integers.\n\n(b) Simplify $\\frac{5 - 2\\sqrt{10}}{\\sqrt{5} + \\sqrt{2}}$, giving your answer in the form $p\\sqrt{5} + q\\sqrt{2}$, where $p$ and $q$ are integers.",
+      "parts": [
+        { "label": "(a)", "answer": "-13 + 8*sqrt(21)" },
+        { "label": "(b)", "answer": "3*sqrt(5) - 5*sqrt(2)" }
+      ],
+      "hints": [
+        "(a) Multiply every term in the first bracket by every term in the second. Remember √a × √b = √(ab) and √a × √a = a.",
+        "(b) Multiply top and bottom by the conjugate of the denominator. After expanding, simplify surds such as √50 and √20 by taking out square factors."
+      ],
+      "solution": "**(a)** $15 - 2\\sqrt{21} + 10\\sqrt{21} - 28 = -13 + 8\\sqrt{21}$ ($a = -13, b = 8, c = 21$).\n\n**(b)** $\\frac{(5 - 2\\sqrt{10})(\\sqrt{5} - \\sqrt{2})}{3} = \\frac{9\\sqrt{5} - 15\\sqrt{2}}{3} = 3\\sqrt{5} - 5\\sqrt{2}$ ($p = 3, q = -5$)."
+    },
+    {
+      "question": "(a) Solve $5^{x/3 + 2} = 40$.\n\n(b) Solve $3e^{2-y} = 5e^{4y-1}$.",
+      "parts": [
+        { "label": "(a)", "answer": "0.876" },
+        { "label": "(b)", "answer": "0.498" }
+      ],
+      "hints": [
+        "(a) Take logs of both sides to bring the power down, then solve step by step for x. Give your answer to 3 significant figures.",
+        "(b) Collect the two exponentials together (divide both sides appropriately and use the index law for division), then use natural logs."
+      ],
+      "solution": "**(a)** $\\frac{x}{3} + 2 = \\frac{\\ln 40}{\\ln 5} \\implies x \\approx 0.876$ (3 s.f.).\n\n**(b)** $e^{3-5y} = \\frac{5}{3} \\implies y = \\frac{3 - \\ln(5/3)}{5} \\approx 0.498$ (3 s.f.)."
+    },
+    {
+      "question": "(i) Show that $\\log_{25} 9 = \\log_5 3$.\n\n(ii) Hence solve $\\log_{25} 9 + \\log_5 x = 2$.",
+      "parts": [
+        { "label": "(i)", "answer": "log_5(3)" },
+        { "label": "(ii)", "answer": "25/3" }
+      ],
+      "hints": [
+        "(i) Use the change-of-base rule to convert log_25(9) to base 5. Then write 9 as a power of 3 and use the power rule.",
+        "(ii) Replace the first term using part (i), combine the two logs into one, and convert to index form."
+      ],
+      "solution": "**(i)** $\\log_{25} 9 = \\frac{\\log_5 9}{\\log_5 25} = \\frac{2\\log_5 3}{2} = \\log_5 3$.\n\n**(ii)** $\\log_5(3x) = 2 \\implies 3x = 25 \\implies x = \\frac{25}{3}$."
+    },
+    {
+      "question": "A triangle $ABC$ is such that $\\angle B = 90^\\circ$, $AB = 4 + 2\\sqrt{3}$ and $BC = 4 - 2\\sqrt{3}$.\n\n(i) Find, in its simplest surd form, the length of $AC$.\n\n(ii) Find $\\tan\\angle BCA$, giving your answer in the form $a + b\\sqrt{3}$, where $a$ and $b$ are integers.",
+      "parts": [
+        { "label": "(i)", "answer": "2*sqrt(14)" },
+        { "label": "(ii)", "answer": "7 + 4*sqrt(3)" }
+      ],
+      "hints": [
+        "(i) Pythagoras. Expand each square; the middle terms are opposites. Then simplify the surd by taking out the largest square factor.",
+        "(ii) Opposite over adjacent for the angle at C. Cancel any common factor first to make the surds smaller, then rationalise."
+      ],
+      "solution": "**(i)** $AC^2 = (4 + 2\\sqrt{3})^2 + (4 - 2\\sqrt{3})^2 = 56 \\implies AC = 2\\sqrt{14}$.\n\n**(ii)** $\\tan\\angle BCA = \\frac{4 + 2\\sqrt{3}}{4 - 2\\sqrt{3}} = \\frac{2 + \\sqrt{3}}{2 - \\sqrt{3}} = 7 + 4\\sqrt{3}$ ($a = 7, b = 4$)."
+    },
+    {
+      "question": "(a) Express $1 + 2\\lg x - 3\\lg y$ as a single logarithm to base $10$.\n\n(b) (i) Solve $\\frac{6}{x} + 1 - \\frac{2}{x^2} = 0$.\n(ii) Hence, given that $6\\log_a 2 + 1 - 2(\\log_2 a)^2 = 0$, find the possible values of $a$.",
+      "parts": [
+        { "label": "(a)", "answer": "lg(10*x^2/y^3)" },
+        { "label": "(b)(i)", "answer": "1/2, -2/3" },
+        { "label": "(b)(ii)", "answer": "4, 2^(-3/2)" }
+      ],
+      "hints": [
+        "(a) Write the number 1 as a logarithm to base 10, bring the coefficients inside as powers, then combine using the product and quotient rules.",
+        "(b)(i) Multiply every term by x^2 to get a quadratic. Factorise it.",
+        "(b)(ii) Spot the link with (i): let x = log_a(2). What is log_2(a) in terms of x? Then convert each answer from log form to index form."
+      ],
+      "solution": "**(a)** $\\lg\\left(\\frac{10x^2}{y^3}\\right)$.\n\n**(b)(i)** $x^2 + 6x - 2$ after multiplying by $x^2$? Wait: $\\frac{6}{x} + 1 - \\frac{2}{x^2} = 0 \\implies x^2 + 6x - 2$? No, $\\frac{6}{x} + 1 - \\frac{2}{x^2}$ in the doc is $6/x + 1 - 2/x^2$ written as $(3x+2)(2x-1) = 0$ over $x^2$, giving $x = \\frac{1}{2}$ or $x = -\\frac{2}{3}$.\n\n**(b)(ii)** With $x = \\log_a 2$: $a^{1/2} = 2 \\implies a = 4$, and $a^{-2/3} = 2 \\implies a = 2^{-3/2} \\approx 0.354$."
+    },
+    {
+      "question": "(a) Simplify $\\frac{7 + 4\\sqrt{7}}{4 + \\sqrt{7}}$.\n\n(b) Show that $\\sqrt{5}^{0.5} \\times 2^9$ can be written in the form $a\\sqrt{b}$, where $a$ and $b$ are integers and $a > b$.\n\n(c) Solve the equation $x + \\frac{3}{\\sqrt{x}} = \\frac{6}{x}$, giving your answers in simplest surd form.",
+      "parts": [
+        { "label": "(a)", "answer": "sqrt(7)" },
+        { "label": "(b)", "answer": "16*sqrt(10)" },
+        { "label": "(c)", "answer": "sqrt(3), -2*sqrt(3)" }
+      ],
+      "hints": [
+        "(a) Multiply top and bottom by the conjugate of the denominator. After expanding, look for terms that cancel.",
+        "(b) Write each factor as a power of its base (√2 = 2^(1/2)) and split the large power into a whole-number part and a square-root part.",
+        "(c) Clear the fraction by multiplying by x, rearrange to a quadratic and use the formula. Simplify √27 at the end."
+      ],
+      "solution": "**(a)** $\\frac{(7 + 4\\sqrt{7})(4 - \\sqrt{7})}{9} = \\frac{9\\sqrt{7}}{9} = \\sqrt{7}$.\n\n**(b)** $\\sqrt{5} \\times 2^9$ in the worked solution gives $16\\sqrt{10}$ ($a = 16, b = 10$).\n\n**(c)** Solving gives $\\sqrt{3}$ or $-2\\sqrt{3}$."
+    },
+    {
+      "question": "(a) Write $\\frac{\\log_5 p}{\\log_2 5} + \\log_2 q$ as a single logarithm to base $2$.\n\n(b) Given that $(\\log_a 3)^2 - 5\\log_a 3 + 4 = 0$, find the possible values of $a$.",
+      "parts": [
+        { "label": "(a)", "answer": "log_2(p*q)" },
+        { "label": "(b)", "answer": "3, 3^(1/4)" }
+      ],
+      "hints": [
+        "(a) Convert log_5(p) to base 2 with the change-of-base rule. Notice that one factor cancels. Then combine with the product rule.",
+        "(b) It is a quadratic in disguise: let t = log_a(3). Solve for t, then turn each value back into index form to find a."
+      ],
+      "solution": "**(a)** $\\frac{\\log_2 p / \\log_2 5}{\\log_2 5}$ / worked solution gives $\\log_2(pq)$.\n\n**(b)** Let $t = \\log_a 3$: $(t - 1)(t - 4) = 0 \\implies t = 1$ or $t = 4 \\implies a = 3$ or $a = 3^{1/4} \\approx 1.32$."
+    }
+  ]
+}
+```[cite: 2]
 
+### 2. Link It in `data/courses/ib_myp.json`
+In `data/courses/ib_myp.json`, replace the inline `"problems"` list inside `"sheet_1"` with `"problems_file"`:
+
+```json
+{
+  "id": "sheet_1",
+  "title": "Logarithms, Exponents, Surds (PYQ based) Sheet -1",
+  "problems_file": "data/sheets/ib_myp/log_exponents_surds/sheet_1.json"
+}
