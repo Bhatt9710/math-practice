@@ -489,6 +489,13 @@ if app_mode == "Practice":
         st.session_state.nav_subtopic_id = None
         st.rerun()
 
+    if not st.session_state.get("problem_deck"):
+        _load_subtopic_deck(course_data, topic_data, subtopic_data)
+
+    deck = st.session_state.get("problem_deck", [])
+    idx = st.session_state.get("problem_idx", 0)
+    idx = max(0, min(idx, len(deck) - 1)) if deck else 0
+
     st.caption(f"**{course_data['name']}** → **{topic_data['title']}** → **{subtopic_data['title']}**")
     if st.button("⬅️ Back to Subtopics"):
         st.session_state.nav_subtopic_id = None
@@ -501,13 +508,6 @@ if app_mode == "Practice":
         else:
             st.info("No reading content in this concept sheet yet.")
         st.stop()
-
-    if not st.session_state.get("problem_deck"):
-        _load_subtopic_deck(course_data, topic_data, subtopic_data)
-
-    deck = st.session_state.get("problem_deck", [])
-    idx = st.session_state.get("problem_idx", 0)
-    idx = max(0, min(idx, len(deck) - 1)) if deck else 0
 
     if not deck:
         st.info("No problems in this subtopic yet.")
@@ -577,7 +577,7 @@ if app_mode == "Practice":
         if st.session_state.get("show_solution"):
             st.info("### ✅ Solution  \n" + str(problem.get("solution", "")))
 
-    nav_c1, nav_c2, nav_c3 = st.columns(3)
+    nav_c1, nav_c2, nav_c3 = st.columns([2, 2, 2])
     with nav_c1:
         if st.button("⬅️ Previous Problem", disabled=(idx <= 0)):
             if sheet_sess is not None:
@@ -609,8 +609,26 @@ if app_mode == "Practice":
             st.session_state.show_solution = False
             st.rerun()
     with nav_c3:
-        if st.button("🔄 New Set"):
-            _load_subtopic_deck(course_data, topic_data, subtopic_data)
+        jump_options = list(range(1, len(deck) + 1))
+
+        def _format_jump_label(p_num: int) -> str:
+            p_item = deck[p_num - 1]
+            q_num = str(p_item.get("number") or "").strip()
+            return f"#{p_num} ({q_num})" if q_num else f"#{p_num}"
+
+        target_num = st.selectbox(
+            "Problem number",
+            options=jump_options,
+            index=idx,
+            format_func=_format_jump_label,
+            key=f"jump_prob_{st.session_state.get('pid', 0)}_{selected_cid}_{selected_tid}_{selected_sid}",
+            label_visibility="collapsed",
+        )
+        if target_num is not None and (target_num - 1) != idx:
+            st.session_state.problem_idx = target_num - 1
+            st.session_state.tries = 0
+            st.session_state.hints_shown = 0
+            st.session_state.show_solution = False
             st.rerun()
 
 
