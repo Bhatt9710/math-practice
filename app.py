@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import inspect
 import os
-import re as _re
+import re
 import streamlit as st
 
 # This must be the FIRST Streamlit command in the file.
@@ -345,8 +345,8 @@ def _extract_parent_and_part(item: dict):
         return None, None
     base_num = str(item.get("base_number") or "").strip()
     num_str = str(item.get("number") or "").strip()
-    m = _re.match(r"^([A-Za-z0-9_-]+?)[\s._-]*[\(\[]?([A-Za-z0-9]+)[\)\]]?$", num_str)
-    if m and _re.search(r"[\(\[]|\.[A-Za-z]+$\vert{}[0-9]+[A-Za-z]+$", num_str):
+    m = re.match(r"^([A-Za-z0-9_-]+?)[\s._-]*[\(\[]?([A-Za-z0-9]+)[\)\]]?$", num_str)
+    if m and re.search(r"[\(\[]|\.[A-Za-z]+$\vert{}[0-9]+[A-Za-z]+$", num_str):
         parent = base_num or m.group(1)
         return parent, m.group(2)
     if base_num:
@@ -391,15 +391,19 @@ def _get_problem_group(deck: list, idx: int):
         g_item = deck[g_i]
         _, lbl = _extract_parent_and_part(g_item)
         q_txt = str(g_item.get("question") or "").strip()
-        q_short = _re.sub(
-            r"^.*?\b" + _re.escape(str(g_item.get("number") or "")) + r"\b\s*[:\-—–]*\s*",
-            "",
-            q_txt,
-            count=1,
-        ).strip()
+        num_tok = re.escape(str(g_item.get("number") or "").strip())
+        q_short = q_txt
+        if num_tok:
+            q_short = re.sub(
+                r"^(?:\*\*)?.*?" + num_tok + r"(?:\*\*)?\s*[:\-—–]*\s*",
+                "",
+                q_txt,
+                count=1,
+            ).strip()
         parts.append({
             "label": lbl or str(g_i + 1),
             "question": q_short or q_txt,
+            "options": g_item.get("options") or [],
             "answer": g_item.get("answer", ""),
             "solution": g_item.get("solution", ""),
             "hints": g_item.get("hints") or [],
@@ -417,22 +421,34 @@ def _render_multipart(problem, idx, hints, group_parts=None):
         for i, part in enumerate(parts):
             part_label = str(part.get("label") or i + 1).strip()
             part_prompt = str(part.get("question") or part.get("prompt") or "").strip()
+            part_opts = part.get("options") or []
             if part_prompt:
                 st.markdown(f"**({part_label})** {part_prompt}")
-            st.text_input(f"Answer for ({part_label})", key=f"{base}_ans_{i}")
+            if part_opts:
+                st.radio(f"Choose answer for ({part_label})", part_opts, index=None, key=f"{base}_ans_{i}")
+            else:
+                st.text_input(f"Answer for ({part_label})", key=f"{base}_ans_{i}")
         submitted = st.form_submit_button("Check answers")
 
     if submitted:
         results = []
         missing = False
         for i, part in enumerate(parts):
-            raw = str(st.session_state.get(f"{base}_ans_{i}", "")).strip()
-            if not raw:
-                missing = True
-                break
-            chk = is_correct(raw, part.get("answer"))
-            if chk is None:
-                chk = raw.lower() == str(part.get("answer", "")).strip().lower()
+            part_opts = part.get("options") or []
+            val = st.session_state.get(f"{base}_ans_{i}")
+            if part_opts:
+                if val is None or str(val).strip() == "":
+                    missing = True
+                    break
+                chk = str(val).strip() == str(part.get("answer", "")).strip()
+            else:
+                raw = str(val or "").strip()
+                if not raw:
+                    missing = True
+                    break
+                chk = is_correct(raw, part.get("answer"))
+                if chk is None:
+                    chk = raw.lower() == str(part.get("answer", "")).strip().lower()
             results.append(bool(chk))
 
         if missing:
@@ -544,192 +560,4 @@ if app_mode == "Practice":
         selected_sid = None
         st.session_state.nav_subtopic_id = None
 
-    # Step 3: Select Subtopic (Part 1, etc.)
-    if not selected_sid:
-        st.subheader(f"{topic_data['title']} — Select a Subtopic")
-        if not subtopics_list:
-            st.info("No subtopics available for this topic yet.")
-        else:
-            for s in subtopics_list:
-                if st.button(f"📝 {s['title']}", key=f"sub_btn_{s['id']}", use_container_width=True):
-                    st.session_state.nav_subtopic_id = s["id"]
-                    _load_subtopic_deck(course_data, topic_data, s)
-                    st.rerun()
-        st.stop()
-
-    subtopic_data = next((s for s in subtopics_list if s["id"] == selected_sid), None)
-    if not subtopic_data:
-        st.session_state.nav_subtopic_id = None
-        st.rerun()
-
-    if not st.session_state.get("problem_deck"):
-        _load_subtopic_deck(course_data, topic_data, subtopic_data)
-
-    deck = st.session_state.get("problem_deck", [])
-    idx = st.session_state.get("problem_idx", 0)
-    idx = max(0, min(idx, len(deck) - 1)) if deck else 0
-
-    st.caption(f"**{course_data['name']}** → **{topic_data['title']}** → **{subtopic_data['title']}**")
-    if st.button("⬅️ Back to Subtopics"):
-        st.session_state.nav_subtopic_id = None
-        st.rerun()
-
-    concept_text = get_subtopic_concept_content(subtopic_data)
-    if subtopic_data.get("type") == "concept_sheet" or concept_text:
-        if concept_text:
-            st.markdown(concept_text)
-        else:
-            st.info("No reading content in this concept sheet yet.")
-        st.stop()
-
-    if not deck:
-        st.info("No problems in this subtopic yet.")
-        st.stop()
-
-    # Step 4: One problem (with all its parts together) at a time
-    group_indices, grouped_parts = _get_problem_group(deck, idx)
-    problem = deck[group_indices[0]] if grouped_parts else deck[idx]
-    hints = problem.get("hints") or ([problem["hint"]] if problem.get("hint") else [])
-    if not hints and grouped_parts:
-        for gp in grouped_parts:
-            if gp.get("hints"):
-                hints.extend(gp["hints"])
-    sheet_sess = get_sheet_session(
-        selected_cid, selected_tid, selected_sid, session_key=session_key, reset=False
-    )
-
-    heading = (
-        problem.get("_progress_label")
-        or (sheet_sess.progress_label if sheet_sess is not None else f"Problem {idx + 1} of {len(deck)}")
-    )
-    st.subheader(heading)
-    q_stem = str(problem.get("question") or "")
-    if grouped_parts:
-        first_num = str(problem.get("number") or "").strip()
-        if first_num:
-            q_stem = _re.sub(r"\s*" + _re.escape(first_num) + r".*$", "", q_stem).strip()
-    if q_stem:
-        st.markdown(q_stem)
-    if problem.get("image"):
-        _img_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), problem["image"])
-        if os.path.exists(_img_path):
-            st.image(_img_path, width=420)
-
-    effective_parts = grouped_parts if grouped_parts else (problem.get("parts") or [])
-    is_multipart = (not ("options" in problem and problem["options"])) and len(effective_parts) >= 1
-    if is_multipart:
-        _render_multipart(problem, group_indices[0], hints, group_parts=effective_parts)
-    else:
-        is_mcq = "options" in problem and bool(problem["options"])
-        with st.form(f"practice_form_{st.session_state.get('pid', 0)}_{idx}"):
-            if is_mcq:
-                choice = st.radio("Choose one answer", problem["options"], index=None)
-                user_text = None
-            else:
-                user_text = st.text_input("Your answer")
-                choice = None
-            submitted = st.form_submit_button("Check answer")
-
-        if submitted:
-            if is_mcq:
-                result = None if choice is None else (choice == problem.get("answer"))
-                unreadable = "Please choose one of the options."
-            else:
-                result = is_correct(user_text, problem.get("answer"))
-                unreadable = "Please enter an answer."
-
-            if result is None:
-                st.warning(unreadable)
-            else:
-                st.session_state.tries = st.session_state.get("tries", 0) + 1
-                if result:
-                    st.success("Correct! Well done.")
-                else:
-                    shown = st.session_state.get("hints_shown", 0)
-                    if shown < len(hints):
-                        st.session_state.hints_shown = shown + 1
-                        st.error(f"Not quite. Hint {st.session_state.hints_shown} is unlocked below.")
-                    else:
-                        st.session_state.show_solution = True
-                        st.error("Not quite. Here is the full solution so you can learn from it.")
-
-        for h_i in range(st.session_state.get("hints_shown", 0)):
-            st.warning(f"💡 **Hint {h_i + 1} of {len(hints)}**  \n{hints[h_i]}")
-
-        if st.button("Show solution"):
-            st.session_state.show_solution = True
-
-        if st.session_state.get("show_solution"):
-            st.info("### ✅ Solution  \n" + str(problem.get("solution", "")))
-
-    nav_c1, nav_c2, nav_c3 = st.columns([2, 2, 2])
-    with nav_c1:
-        if st.button("⬅️ Previous Problem", disabled=(idx <= 0)):
-            if sheet_sess is not None:
-                sheet_sess.previous_problem()
-            st.session_state.problem_idx = idx - 1
-            st.session_state.tries = 0
-            st.session_state.hints_shown = 0
-            st.session_state.show_solution = False
-            st.rerun()
-    with nav_c2:
-        if st.button("Next Problem ➡️"):
-            if idx + 1 >= len(deck):
-                extra_q = build_next_problem(
-                    subtopic_data,
-                    topic_title=topic_data.get("title", "Topic"),
-                    subtopic_title=subtopic_data.get("title", "Subtopic"),
-                    generator_fn=_get_generator_fn(topic_data.get("generator_key")),
-                    vary_problems=True,
-                    course_id=selected_cid,
-                    topic_id=selected_tid,
-                    session_key=session_key,
-                )
-                st.session_state.problem_deck.append(extra_q)
-            elif sheet_sess is not None:
-                sheet_sess.next_problem()
-            st.session_state.problem_idx = idx + 1
-            st.session_state.tries = 0
-            st.session_state.hints_shown = 0
-            st.session_state.show_solution = False
-            st.rerun()
-    with nav_c3:
-        jump_options = list(range(1, len(deck) + 1))
-
-        def _format_jump_label(p_num: int) -> str:
-            p_item = deck[p_num - 1]
-            q_num = str(p_item.get("number") or "").strip()
-            return f"#{p_num} ({q_num})" if q_num else f"#{p_num}"
-
-        target_num = st.selectbox(
-            "Problem number",
-            options=jump_options,
-            index=idx,
-            format_func=_format_jump_label,
-            key=f"jump_prob_{st.session_state.get('pid', 0)}_{selected_cid}_{selected_tid}_{selected_sid}",
-            label_visibility="collapsed",
-        )
-        if target_num is not None and (target_num - 1) != idx:
-            st.session_state.problem_idx = target_num - 1
-            st.session_state.tries = 0
-            st.session_state.hints_shown = 0
-            st.session_state.show_solution = False
-            st.rerun()
-
-
-# ---------- Mode 2: Custom Worksheet Generator (10 or 20 Questions) ----------
-elif app_mode == "Worksheet Generator":
-    st.title("📄 Custom Worksheet Generator")
-    st.write("Generate a 10- or 20-question worksheet at the **Class** or **Topic** level and download it sequentially numbered.")
-
-    courses = list_courses()
-    if not courses:
-        st.warning("No classes or courses available.")
-        st.stop()
-
-    course_map = {c["name"]: c["id"] for c in courses}
-    chosen_course_name = st.selectbox("Select Class or Course", list(course_map.keys()), key="ws_course")
-    course_data = load_course(course_map[chosen_course_name])
-    topics_list = course_data.get("topics", []) if course_data else []
-
-    level = st.radio("Worksheet Level", ["Class Level", "Topic Level"], horizontal=True, key="ws_level")
+    # Step 3: Select Sub
