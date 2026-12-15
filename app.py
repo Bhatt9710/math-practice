@@ -687,4 +687,35 @@ if app_mode == "Practice":
             if sheet_sess is not None:
                 sheet_sess.previous_problem()
             st.session_state.problem_idx = idx - 1
-            st.
+            st.session_state.tries = 0
+            st.session_state.hints_shown = 0
+            st.session_state.show_solution = False
+            st.rerun()
+    with nav_c2:
+        if st.button("Next Problem ➡️"):
+            if idx + 1 >= len(deck):
+                extra_q = build_next_problem(
+                    subtopic_data,
+                    topic_title=topic_data.get("title", "Topic"),
+                    subtopic_title=subtopic_data.get("title", "Subtopic"),
+                    generator_fn=_get_generator_fn(topic_data.get("generator_key")),
+                    vary_problems=True,
+                    course_id=selected_cid,
+                    topic_id=selected_tid,
+                    session_key=session_key,
+                )
+                st.session_state.problem_deck.append(extra_q)
+            elif sheet_sess is not None:
+                sheet_sess.next_problem()
+            st.session_state.problem_idx = idx + 1
+            st.session_state.tries = 0
+            st.session_state.hints_shown = 0
+            st.session_state.show_solution = False
+            st.rerun()
+    with nav_c3:
+        jump_options = list(range(1, len(deck) + 1))
+
+        def _format_jump_label(p_num: int) -> str:
+            p_item = deck[p_num - 1]
+            q_num = str(p_item.get("number") or "").strip()
+            return f"#{p_num} ({q_num})" if q_num else f"#{p
