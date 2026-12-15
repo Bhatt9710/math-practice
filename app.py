@@ -366,6 +366,7 @@ def _get_problem_group(deck: list, idx: int):
     if not parent_key or not part_lbl:
         return [idx], []
 
+    group_indices = []
     start = idx
     while start - 1 >= 0:
         p_prev, _ = _extract_parent_and_part(deck[start - 1])
@@ -732,104 +733,3 @@ elif app_mode == "Worksheet Generator":
     topics_list = course_data.get("topics", []) if course_data else []
 
     level = st.radio("Worksheet Level", ["Class Level", "Topic Level"], horizontal=True, key="ws_level")
-    q_count = st.radio("Number of Questions", [10, 20], horizontal=True, key="ws_qcount")
-    include_key = st.checkbox("Include Answer Key at the end", value=True, key="ws_key")
-    file_fmt = st.selectbox("Download Format", ["Plain Text (.txt)", "Markdown (.md)"], key="ws_fmt")
-
-    if level == "Class Level":
-        topic_label_map = {t["title"]: t["id"] for t in topics_list}
-        chosen_topics = st.multiselect(
-            "Select Topics to Cover (leave empty to draw randomly across all topics in this class)",
-            options=list(topic_label_map.keys()),
-            default=[],
-            key="ws_class_topics",
-        )
-        selected_tids = [topic_label_map[lbl] for lbl in chosen_topics]
-
-        if st.button("Generate Class Worksheet", type="primary"):
-            ws_questions = generate_class_worksheet(
-                course_data=course_data,
-                question_count=int(q_count),
-                selected_topic_ids=selected_tids,
-                generator_lookup=_get_generator_fn,
-            )
-            st.session_state.generated_worksheet = {
-                "title": f"{course_data['name']} — Custom Worksheet",
-                "subtitle": f"Level: Class | Topics: {', '.join(chosen_topics) if chosen_topics else 'All Topics'}",
-                "questions": ws_questions,
-            }
-
-    else:  # Topic Level
-        if not topics_list:
-            st.info("This class has no topics yet.")
-            st.stop()
-        topic_label_map = {t["title"]: t["id"] for t in topics_list}
-        chosen_topic_name = st.selectbox("Select Topic", list(topic_label_map.keys()), key="ws_topic_pick")
-        topic_data = next((t for t in topics_list if t["id"] == topic_label_map[chosen_topic_name]), None)
-        subtopics_list = topic_data.get("subtopics", []) if topic_data else []
-        sub_label_map = {s["title"]: s["id"] for s in subtopics_list}
-
-        chosen_subs = st.multiselect(
-            "Select Sub-parts to Include (leave empty to draw randomly from all parts of this topic)",
-            options=list(sub_label_map.keys()),
-            default=[],
-            key="ws_topic_subs",
-        )
-        selected_sids = [sub_label_map[lbl] for lbl in chosen_subs]
-
-        if st.button("Generate Topic Worksheet", type="primary"):
-            ws_questions = generate_topic_worksheet(
-                topic_data=topic_data,
-                question_count=int(q_count),
-                selected_subtopic_ids=selected_sids,
-                generator_fn=_get_generator_fn(topic_data.get("generator_key")),
-            )
-            st.session_state.generated_worksheet = {
-                "title": f"{course_data['name']} — {topic_data['title']} Worksheet",
-                "subtitle": f"Level: Topic | Sub-parts: {', '.join(chosen_subs) if chosen_subs else 'All Parts'}",
-                "questions": ws_questions,
-            }
-
-    ws_data = st.session_state.get("generated_worksheet")
-    if ws_data and ws_data.get("questions"):
-        st.markdown("---")
-        st.subheader(ws_data["title"])
-        st.caption(ws_data["subtitle"])
-
-        if file_fmt == "Plain Text (.txt)":
-            rendered = format_worksheet_text(
-                ws_data["title"],
-                ws_data["subtitle"],
-                ws_data["questions"],
-                include_answer_key=include_key,
-            )
-            dl_name = "worksheet.txt"
-            mime = "text/plain"
-        else:
-            rendered = format_worksheet_markdown(
-                ws_data["title"],
-                ws_data["subtitle"],
-                ws_data["questions"],
-                include_answer_key=include_key,
-            )
-            dl_name = "worksheet.md"
-            mime = "text/markdown"
-
-        st.download_button(
-            label=f"⬇️ Download Worksheet ({dl_name})",
-            data=rendered,
-            file_name=dl_name,
-            mime=mime,
-        )
-
-        for idx, q in enumerate(ws_data["questions"], start=1):
-            meta_parts = [p for p in [q.get("_topic_title"), q.get("_subtopic_title")] if p]
-            meta_badge = f" — *{' · '.join(meta_parts)}*" if meta_parts else ""
-            st.markdown(f"**{idx}.** {q.get('question', '')}{meta_badge}")
-            if q.get("image"):
-                _wi = os.path.join(os.path.dirname(os.path.abspath(__file__)), q["image"])
-                if os.path.exists(_wi):
-                    st.image(_wi, width=360)
-            if q.get("options"):
-                for opt_i, opt in enumerate(q["options"]):
-                    st.write(f"   ({chr(ord('A') + opt_i
