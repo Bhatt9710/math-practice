@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import inspect
 import os
-import re
 import streamlit as st
 
 # This must be the FIRST Streamlit command in the file.
@@ -339,115 +338,28 @@ if st.sidebar.button("🏠 All Classes & Courses"):
 st.sidebar.write(f"Good luck, {name}!")
 
 
-def _extract_parent_and_part(item: dict):
-    """Extract (parent_key, part_label) from a problem item like '1(a)' or '1.a' or base_number."""
-    if not isinstance(item, dict):
-        return None, None
-    base_num = str(item.get("base_number") or "").strip()
-    num_str = str(item.get("number") or "").strip()
-    m = re.match(r"^([A-Za-z0-9_-]+?)[\s._-]*[\(\[]?([A-Za-z0-9]+)[\)\]]?$", num_str)
-    if m and re.search(r"[\(\[]|\.[A-Za-z]+$\vert{}[0-9]+[A-Za-z]+$", num_str):
-        parent = base_num or m.group(1)
-        return parent, m.group(2)
-    if base_num:
-        return base_num, (num_str or None)
-    return None, None
-
-
-def _get_problem_group(deck: list, idx: int):
-    """Return (group_indices, parts_list) so all parts of a multi-part problem render together."""
-    if not deck or idx < 0 or idx >= len(deck):
-        return [idx], []
-    prob = deck[idx]
-    if prob.get("parts"):
-        return [idx], list(prob.get("parts") or [])
-
-    parent_key, part_lbl = _extract_parent_and_part(prob)
-    if not parent_key or not part_lbl:
-        return [idx], []
-
-    start = idx
-    while start - 1 >= 0:
-        p_prev, _ = _extract_parent_and_part(deck[start - 1])
-        if p_prev == parent_key:
-            start -= 1
-        else:
-            break
-    end = idx
-    while end + 1 < len(deck):
-        p_next, _ = _extract_parent_and_part(deck[end + 1])
-        if p_next == parent_key:
-            end += 1
-        else:
-            break
-
-    group_indices = list(range(start, end + 1))
-    if len(group_indices) <= 1:
-        return [idx], []
-
-    parts = []
-    for g_i in group_indices:
-        g_item = deck[g_i]
-        _, lbl = _extract_parent_and_part(g_item)
-        q_txt = str(g_item.get("question") or "").strip()
-        num_tok = re.escape(str(g_item.get("number") or "").strip())
-        q_short = q_txt
-        if num_tok:
-            q_short = re.sub(
-                r"^(?:\*\*)?.*?" + num_tok + r"(?:\*\*)?\s*[:\-—–]*\s*",
-                "",
-                q_txt,
-                count=1,
-            ).strip()
-        parts.append({
-            "label": lbl or str(g_i + 1),
-            "question": q_short or q_txt,
-            "options": g_item.get("options") or [],
-            "answer": g_item.get("answer", ""),
-            "solution": g_item.get("solution", ""),
-            "hints": g_item.get("hints") or [],
-        })
-    return group_indices, parts
-
-
-def _render_multipart(problem, idx, hints, group_parts=None):
-    """Render all parts of a problem together and check answers in one go."""
-    parts = group_parts if group_parts is not None else (problem.get("parts") or [])
+def _render_multipart(problem, idx, hints):
+    """Auto-check multi-part answers; show hints immediately if wrong with a Solution tab below."""
+    parts = problem.get("parts") or []
     base = f"mp_{st.session_state.get('pid', 0)}_{idx}"
 
-    st.caption("All parts are shown below. Answer each part and click **Check answers**.")
+    st.caption("This problem has several parts. Answer every part and click **Check answers**.")
     with st.form(f"{base}_form"):
         for i, part in enumerate(parts):
-            part_label = str(part.get("label") or i + 1).strip()
-            part_prompt = str(part.get("question") or part.get("prompt") or "").strip()
-            part_opts = part.get("options") or []
-            if part_prompt:
-                st.markdown(f"**({part_label})** {part_prompt}")
-            if part_opts:
-                st.radio(f"Choose answer for ({part_label})", part_opts, index=None, key=f"{base}_ans_{i}")
-            else:
-                st.text_input(f"Answer for ({part_label})", key=f"{base}_ans_{i}")
+            st.text_input(f"Part {part.get('label', i + 1)}", key=f"{base}_ans_{i}")
         submitted = st.form_submit_button("Check answers")
 
     if submitted:
         results = []
         missing = False
         for i, part in enumerate(parts):
-            part_opts = part.get("options") or []
-            val = st.session_state.get(f"{base}_ans_{i}")
-            if part_opts:
-                if val is None or str(val).strip() == "":
-                    missing = True
-                    break
-                chk = str(val).strip() == str(part.get("answer", "")).strip()
-            else:
-                raw = str(val or "").strip()
-                if not raw:
-                    missing = True
-                    break
-                chk = is_correct(raw, part.get("answer"))
-                if chk is None:
-                    chk = raw.lower() == str(part.get("answer", "")).strip().lower()
+            raw = str(st.session_state.get(f"{base}_ans_{i}", "")).strip()
+            if not raw:
+                missing = True
+                break
+            chk = is_correct(raw, part.get("answer"))
+            if chk is None:
+                chk = raw.lower() == str(part.get("answer", "")).strip().lower()
             results.append(bool(chk))
 
         if missing:
@@ -497,17 +409,14 @@ if app_mode == "Practice":
         st.subheader("Select a Class or Course")
         st.caption("Choose a class or math course to view its topics and subtopics.")
 
-        if not courses:
-            st.info("No classes or courses found yet. Check that `data/curriculum.json` and `data/courses/` are included in your deployment.")
-        else:
-            cols = st.columns(2)
-            for idx, c in enumerate(courses):
-                with cols[idx % 2]:
-                    if st.button(f"📘 {c['name']}", key=f"course_btn_{c['id']}", use_container_width=True):
-                        st.session_state.nav_course_id = c["id"]
-                        st.session_state.nav_topic_id = None
-                        st.session_state.nav_subtopic_id = None
-                        st.rerun()
+        cols = st.columns(2)
+        for idx, c in enumerate(courses):
+            with cols[idx % 2]:
+                if st.button(f"📘 {c['name']}", key=f"course_btn_{c['id']}", use_container_width=True):
+                    st.session_state.nav_course_id = c["id"]
+                    st.session_state.nav_topic_id = None
+                    st.session_state.nav_subtopic_id = None
+                    st.rerun()
         st.stop()
 
     course_data = load_course(selected_cid)
@@ -537,8 +446,8 @@ if app_mode == "Practice":
         if not topics_list:
             st.info("No topics added to this class yet.")
         else:
-            for t_i, t in enumerate(topics_list):
-                if st.button(f"📂 {t['title']}", key=f"topic_btn_{selected_cid}_{t_i}_{t['id']}", use_container_width=True):
+            for t in topics_list:
+                if st.button(f"📂 {t['title']}", key=f"topic_btn_{t['id']}", use_container_width=True):
                     st.session_state.nav_topic_id = t["id"]
                     st.session_state.nav_subtopic_id = None
                     st.rerun()
@@ -568,8 +477,8 @@ if app_mode == "Practice":
         if not subtopics_list:
             st.info("No subtopics available for this topic yet.")
         else:
-            for s_i, s in enumerate(subtopics_list):
-                if st.button(f"📝 {s['title']}", key=f"sub_btn_{selected_cid}_{selected_tid}_{s_i}_{s['id']}", use_container_width=True):
+            for s in subtopics_list:
+                if st.button(f"📝 {s['title']}", key=f"sub_btn_{s['id']}", use_container_width=True):
                     st.session_state.nav_subtopic_id = s["id"]
                     _load_subtopic_deck(course_data, topic_data, s)
                     st.rerun()
@@ -579,13 +488,6 @@ if app_mode == "Practice":
     if not subtopic_data:
         st.session_state.nav_subtopic_id = None
         st.rerun()
-
-    if not st.session_state.get("problem_deck"):
-        _load_subtopic_deck(course_data, topic_data, subtopic_data)
-
-    deck = st.session_state.get("problem_deck", [])
-    idx = st.session_state.get("problem_idx", 0)
-    idx = max(0, min(idx, len(deck) - 1)) if deck else 0
 
     st.caption(f"**{course_data['name']}** → **{topic_data['title']}** → **{subtopic_data['title']}**")
     if st.button("⬅️ Back to Subtopics"):
@@ -600,18 +502,20 @@ if app_mode == "Practice":
             st.info("No reading content in this concept sheet yet.")
         st.stop()
 
+    if not st.session_state.get("problem_deck"):
+        _load_subtopic_deck(course_data, topic_data, subtopic_data)
+
+    deck = st.session_state.get("problem_deck", [])
+    idx = st.session_state.get("problem_idx", 0)
+    idx = max(0, min(idx, len(deck) - 1)) if deck else 0
+
     if not deck:
         st.info("No problems in this subtopic yet.")
         st.stop()
 
-    # Step 4: One problem (with all its parts together) at a time
-    group_indices, grouped_parts = _get_problem_group(deck, idx)
-    problem = deck[group_indices[0]] if grouped_parts else deck[idx]
+    # Step 4: One problem at a time
+    problem = deck[idx]
     hints = problem.get("hints") or ([problem["hint"]] if problem.get("hint") else [])
-    if not hints and grouped_parts:
-        for gp in grouped_parts:
-            if gp.get("hints"):
-                hints.extend(gp["hints"])
     sheet_sess = get_sheet_session(
         selected_cid, selected_tid, selected_sid, session_key=session_key, reset=False
     )
@@ -621,23 +525,15 @@ if app_mode == "Practice":
         or (sheet_sess.progress_label if sheet_sess is not None else f"Problem {idx + 1} of {len(deck)}")
     )
     st.subheader(heading)
-    q_stem = str(problem.get("question") or "")
-    if grouped_parts:
-        first_num = str(problem.get("number") or "").strip()
-        if first_num:
-            q_stem = re.sub(r"\s*(?:\*\*)?" + re.escape(first_num) + r".*$", "", q_stem).strip()
-            q_stem = re.sub(r"[—–\-]+\s*\*\*$", "", q_stem).strip()
-    if q_stem:
-        st.markdown(q_stem)
+    st.markdown(problem["question"])
     if problem.get("image"):
         _img_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), problem["image"])
         if os.path.exists(_img_path):
             st.image(_img_path, width=420)
 
-    effective_parts = grouped_parts if grouped_parts else (problem.get("parts") or [])
-    is_multipart = len(effective_parts) >= 1
+    is_multipart = (not ("options" in problem and problem["options"])) and len(problem.get("parts") or []) >= 2
     if is_multipart:
-        _render_multipart(problem, group_indices[0], hints, group_parts=effective_parts)
+        _render_multipart(problem, idx, hints)
     else:
         is_mcq = "options" in problem and bool(problem["options"])
         with st.form(f"practice_form_{st.session_state.get('pid', 0)}_{idx}"):
@@ -681,7 +577,7 @@ if app_mode == "Practice":
         if st.session_state.get("show_solution"):
             st.info("### ✅ Solution  \n" + str(problem.get("solution", "")))
 
-    nav_c1, nav_c2, nav_c3 = st.columns([2, 2, 2])
+    nav_c1, nav_c2, nav_c3 = st.columns(3)
     with nav_c1:
         if st.button("⬅️ Previous Problem", disabled=(idx <= 0)):
             if sheet_sess is not None:
@@ -713,26 +609,8 @@ if app_mode == "Practice":
             st.session_state.show_solution = False
             st.rerun()
     with nav_c3:
-        jump_options = list(range(1, len(deck) + 1))
-
-        def _format_jump_label(p_num: int) -> str:
-            p_item = deck[p_num - 1]
-            q_num = str(p_item.get("number") or "").strip()
-            return f"#{p_num} ({q_num})" if q_num else f"#{p_num}"
-
-        target_num = st.selectbox(
-            "Problem number",
-            options=jump_options,
-            index=idx,
-            format_func=_format_jump_label,
-            key=f"jump_prob_{st.session_state.get('pid', 0)}_{selected_cid}_{selected_tid}_{selected_sid}",
-            label_visibility="collapsed",
-        )
-        if target_num is not None and (target_num - 1) != idx:
-            st.session_state.problem_idx = target_num - 1
-            st.session_state.tries = 0
-            st.session_state.hints_shown = 0
-            st.session_state.show_solution = False
+        if st.button("🔄 New Set"):
+            _load_subtopic_deck(course_data, topic_data, subtopic_data)
             st.rerun()
 
 
@@ -791,4 +669,102 @@ elif app_mode == "Worksheet Generator":
 
         chosen_subs = st.multiselect(
             "Select Sub-parts to Include (leave empty to draw randomly from all parts of this topic)",
-            options=list
+            options=list(sub_label_map.keys()),
+            default=[],
+            key="ws_topic_subs",
+        )
+        selected_sids = [sub_label_map[lbl] for lbl in chosen_subs]
+
+        if st.button("Generate Topic Worksheet", type="primary"):
+            ws_questions = generate_topic_worksheet(
+                topic_data=topic_data,
+                question_count=int(q_count),
+                selected_subtopic_ids=selected_sids,
+                generator_fn=_get_generator_fn(topic_data.get("generator_key")),
+            )
+            st.session_state.generated_worksheet = {
+                "title": f"{course_data['name']} — {topic_data['title']} Worksheet",
+                "subtitle": f"Level: Topic | Sub-parts: {', '.join(chosen_subs) if chosen_subs else 'All Parts'}",
+                "questions": ws_questions,
+            }
+
+    ws_data = st.session_state.get("generated_worksheet")
+    if ws_data and ws_data.get("questions"):
+        st.markdown("---")
+        st.subheader(ws_data["title"])
+        st.caption(ws_data["subtitle"])
+
+        if file_fmt == "Plain Text (.txt)":
+            rendered = format_worksheet_text(
+                ws_data["title"],
+                ws_data["subtitle"],
+                ws_data["questions"],
+                include_answer_key=include_key,
+            )
+            dl_name = "worksheet.txt"
+            mime = "text/plain"
+        else:
+            rendered = format_worksheet_markdown(
+                ws_data["title"],
+                ws_data["subtitle"],
+                ws_data["questions"],
+                include_answer_key=include_key,
+            )
+            dl_name = "worksheet.md"
+            mime = "text/markdown"
+
+        st.download_button(
+            label=f"⬇️ Download Worksheet ({dl_name})",
+            data=rendered,
+            file_name=dl_name,
+            mime=mime,
+        )
+
+        for idx, q in enumerate(ws_data["questions"], start=1):
+            meta_parts = [p for p in [q.get("_topic_title"), q.get("_subtopic_title")] if p]
+            meta_badge = f" — *{' · '.join(meta_parts)}*" if meta_parts else ""
+            st.markdown(f"**{idx}.** {q.get('question', '')}{meta_badge}")
+            if q.get("image"):
+                _wi = os.path.join(os.path.dirname(os.path.abspath(__file__)), q["image"])
+                if os.path.exists(_wi):
+                    st.image(_wi, width=360)
+            if q.get("options"):
+                for opt_i, opt in enumerate(q["options"]):
+                    st.write(f"   ({chr(ord('A') + opt_i)}) {opt}")
+
+
+# ---------- Mode 3: Curriculum Manager (Admin Only, Isolated JSON Updates) ----------
+elif app_mode == "Manage Curriculum" and is_admin:
+    st.title("🛠️ Curriculum Manager")
+    st.caption("Add, edit, or delete classes, courses, chapters/topics, and subtopics independently without affecting unrelated items.")
+
+    tab_add_c, tab_manage_t, tab_add_q, tab_del = st.tabs([
+        "➕ Add Class / Course",
+        "✏️ Add or Edit Topic / Subtopic",
+        "❓ Add Problem",
+        "🗑️ Delete Class or Topic",
+    ])
+
+    with tab_add_c:
+        new_c_name = st.text_input("New Class or Course Name", key="mgr_new_cname")
+        new_c_cat = st.text_input("Category (optional)", value="Custom", key="mgr_new_ccat")
+        if st.button("Create Class / Course", key="mgr_create_c_btn"):
+            ok, msg = add_course(new_c_name, new_c_cat)
+            (st.success if ok else st.error)(msg)
+            if ok:
+                st.rerun()
+
+    courses = list_courses()
+    course_map = {c["name"]: c["id"] for c in courses}
+
+    with tab_manage_t:
+        if not course_map:
+            st.info("No classes available.")
+        else:
+            sel_cname = st.selectbox("Select Class / Course", list(course_map.keys()), key="mgr_t_course")
+            c_data = load_course(course_map[sel_cname])
+            topics_list = c_data.get("topics", []) if c_data else []
+
+            st.markdown("#### Add a New Chapter / Topic")
+            t_title_new = st.text_input("Topic / Chapter Title", key="mgr_new_ttitle")
+            t_sub_new = st.text_input("First Subtopic Title", value="Part 1", key="mgr_new_tsub")
