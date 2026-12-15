@@ -448,4 +448,14 @@ def _group_deck_problems(deck: list) -> list:
         q_raw = str(entry.get("question") or "").strip()
 
         # Pattern 1: e.g. number="1(a)", "1.a", "1-b"
-        m_sub = re.match(r"^([A-Za-z0-9_-]+?)[\s._-]*[\(\[]([A-Za-z0
+        m_sub = re.match(r"^([A-Za-z0-9_-]+?)[\s._-]*[\(\[]([A-Za-z0-9]+)[\)\]]$", num_raw)
+        if not m_sub:
+            m_sub = re.match(r"^(\d+)\.([A-Za-z]+)$", num_raw)
+
+        if m_sub:
+            p_key, p_lbl = m_sub.group(1), m_sub.group(2)
+            part_obj = {
+                "label": p_lbl,
+                "question": q_raw,
+                "options": entry.get("options") or [],
+                "answer": entry.get("answer", ""),
