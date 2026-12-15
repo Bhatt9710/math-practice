@@ -488,3 +488,368 @@ if app_mode == "Practice":
     courses = list_courses()
     course_ids = [c["id"] for c in courses]
     selected_cid = st.session_state.get("nav_course_id")
+    if selected_cid and selected_cid not in course_ids:
+        selected_cid = None
+        st.session_state.nav_course_id = None
+
+    # Step 1: Show all classes/courses on the main screen
+    if not selected_cid:
+        st.subheader("Select a Class or Course")
+        st.caption("Choose a class or math course to view its topics and subtopics.")
+
+        if not courses:
+            st.info("No classes or courses found yet. Check that `data/curriculum.json` and `data/courses/` are included in your deployment.")
+        else:
+            cols = st.columns(2)
+            for idx, c in enumerate(courses):
+                with cols[idx % 2]:
+                    if st.button(f"📘 {c['name']}", key=f"course_btn_{c['id']}", use_container_width=True):
+                        st.session_state.nav_course_id = c["id"]
+                        st.session_state.nav_topic_id = None
+                        st.session_state.nav_subtopic_id = None
+                        st.rerun()
+        st.stop()
+
+    course_data = load_course(selected_cid)
+    if not course_data:
+        st.warning("This class or course could not be found.")
+        if st.button("Back to Classes & Courses"):
+            _reset_to_courses()
+            st.rerun()
+        st.stop()
+
+    # Breadcrumb + Back button
+    st.caption(f"**{course_data['name']}**")
+    if st.button("⬅️ Back to Classes & Courses"):
+        _reset_to_courses()
+        st.rerun()
+
+    topics_list = course_data.get("topics", [])
+    topic_ids = [t["id"] for t in topics_list]
+    selected_tid = st.session_state.get("nav_topic_id")
+    if selected_tid and selected_tid not in topic_ids:
+        selected_tid = None
+        st.session_state.nav_topic_id = None
+
+    # Step 2: Select Topic
+    if not selected_tid:
+        st.subheader(f"{course_data['name']} — Select a Topic")
+        if not topics_list:
+            st.info("No topics added to this class yet.")
+        else:
+            for t_i, t in enumerate(topics_list):
+                if st.button(f"📂 {t['title']}", key=f"topic_btn_{selected_cid}_{t_i}_{t['id']}", use_container_width=True):
+                    st.session_state.nav_topic_id = t["id"]
+                    st.session_state.nav_subtopic_id = None
+                    st.rerun()
+        st.stop()
+
+    topic_data = next((t for t in topics_list if t["id"] == selected_tid), None)
+    if not topic_data:
+        st.session_state.nav_topic_id = None
+        st.rerun()
+
+    st.caption(f"**{course_data['name']}** → **{topic_data['title']}**")
+    if st.button("⬅️ Back to Topics"):
+        st.session_state.nav_topic_id = None
+        st.session_state.nav_subtopic_id = None
+        st.rerun()
+
+    subtopics_list = topic_data.get("subtopics", [])
+    sub_ids = [s["id"] for s in subtopics_list]
+    selected_sid = st.session_state.get("nav_subtopic_id")
+    if selected_sid and selected_sid not in sub_ids:
+        selected_sid = None
+        st.session_state.nav_subtopic_id = None
+
+    # Step 3: Select Subtopic (Part 1, etc.)
+    if not selected_sid:
+        st.subheader(f"{topic_data['title']} — Select a Subtopic")
+        if not subtopics_list:
+            st.info("No subtopics available for this topic yet.")
+        else:
+            for s_i, s in enumerate(subtopics_list):
+                if st.button(f"📝 {s['title']}", key=f"sub_btn_{selected_cid}_{selected_tid}_{s_i}_{s['id']}", use_container_width=True):
+                    st.session_state.nav_subtopic_id = s["id"]
+                    _load_subtopic_deck(course_data, topic_data, s)
+                    st.rerun()
+        st.stop()
+
+    subtopic_data = next((s for s in subtopics_list if s["id"] == selected_sid), None)
+    if not subtopic_data:
+        st.session_state.nav_subtopic_id = None
+        st.rerun()
+
+    if not st.session_state.get("problem_deck"):
+        _load_subtopic_deck(course_data, topic_data, subtopic_data)
+
+    deck = st.session_state.get("problem_deck", [])
+    idx = st.session_state.get("problem_idx", 0)
+    idx = max(0, min(idx, len(deck) - 1)) if deck else 0
+
+    st.caption(f"**{course_data['name']}** → **{topic_data['title']}** → **{subtopic_data['title']}**")
+    if st.button("⬅️ Back to Subtopics"):
+        st.session_state.nav_subtopic_id = None
+        st.rerun()
+
+    concept_text = get_subtopic_concept_content(subtopic_data)
+    if subtopic_data.get("type") == "concept_sheet" or concept_text:
+        if concept_text:
+            st.markdown(concept_text)
+        else:
+            st.info("No reading content in this concept sheet yet.")
+        st.stop()
+
+    if not deck:
+        st.info("No problems in this subtopic yet.")
+        st.stop()
+
+    # Step 4: One problem (with all its parts together) at a time
+    group_indices, grouped_parts = _get_problem_group(deck, idx)
+    problem = deck[group_indices[0]] if grouped_parts else deck[idx]
+    hints = problem.get("hints") or ([problem["hint"]] if problem.get("hint") else [])
+    if not hints and grouped_parts:
+        for gp in grouped_parts:
+            if gp.get("hints"):
+                hints.extend(gp["hints"])
+    sheet_sess = get_sheet_session(
+        selected_cid, selected_tid, selected_sid, session_key=session_key, reset=False
+    )
+
+    heading = (
+        problem.get("_progress_label")
+        or (sheet_sess.progress_label if sheet_sess is not None else f"Problem {idx + 1} of {len(deck)}")
+    )
+    st.subheader(heading)
+    q_stem = str(problem.get("question") or "")
+    if grouped_parts:
+        first_num = str(problem.get("number") or "").strip()
+        if first_num:
+            q_stem = re.sub(r"\s*(?:\*\*)?" + re.escape(first_num) + r".*$", "", q_stem).strip()
+            q_stem = re.sub(r"[—–\-]+\s*\*\*$", "", q_stem).strip()
+    if q_stem:
+        st.markdown(q_stem)
+    if problem.get("image"):
+        _img_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), problem["image"])
+        if os.path.exists(_img_path):
+            st.image(_img_path, width=420)
+
+    effective_parts = grouped_parts if grouped_parts else (problem.get("parts") or [])
+    is_multipart = len(effective_parts) >= 1
+    if is_multipart:
+        _render_multipart(problem, group_indices[0], hints, group_parts=effective_parts)
+    else:
+        is_mcq = "options" in problem and bool(problem["options"])
+        with st.form(f"practice_form_{st.session_state.get('pid', 0)}_{idx}"):
+            if is_mcq:
+                choice = st.radio("Choose one answer", problem["options"], index=None)
+                user_text = None
+            else:
+                user_text = st.text_input("Your answer")
+                choice = None
+            submitted = st.form_submit_button("Check answer")
+
+        if submitted:
+            if is_mcq:
+                result = None if choice is None else (choice == problem.get("answer"))
+                unreadable = "Please choose one of the options."
+            else:
+                result = is_correct(user_text, problem.get("answer"))
+                unreadable = "Please enter an answer."
+
+            if result is None:
+                st.warning(unreadable)
+            else:
+                st.session_state.tries = st.session_state.get("tries", 0) + 1
+                if result:
+                    st.success("Correct! Well done.")
+                else:
+                    shown = st.session_state.get("hints_shown", 0)
+                    if shown < len(hints):
+                        st.session_state.hints_shown = shown + 1
+                        st.error(f"Not quite. Hint {st.session_state.hints_shown} is unlocked below.")
+                    else:
+                        st.session_state.show_solution = True
+                        st.error("Not quite. Here is the full solution so you can learn from it.")
+
+        for h_i in range(st.session_state.get("hints_shown", 0)):
+            st.warning(f"💡 **Hint {h_i + 1} of {len(hints)}**  \n{hints[h_i]}")
+
+        if st.button("Show solution"):
+            st.session_state.show_solution = True
+
+        if st.session_state.get("show_solution"):
+            st.info("### ✅ Solution  \n" + str(problem.get("solution", "")))
+
+    nav_c1, nav_c2, nav_c3 = st.columns([2, 2, 2])
+    with nav_c1:
+        if st.button("⬅️ Previous Problem", disabled=(idx <= 0)):
+            if sheet_sess is not None:
+                sheet_sess.previous_problem()
+            st.session_state.problem_idx = idx - 1
+            st.session_state.tries = 0
+            st.session_state.hints_shown = 0
+            st.session_state.show_solution = False
+            st.rerun()
+    with nav_c2:
+        if st.button("Next Problem ➡️"):
+            if idx + 1 >= len(deck):
+                extra_q = build_next_problem(
+                    subtopic_data,
+                    topic_title=topic_data.get("title", "Topic"),
+                    subtopic_title=subtopic_data.get("title", "Subtopic"),
+                    generator_fn=_get_generator_fn(topic_data.get("generator_key")),
+                    vary_problems=True,
+                    course_id=selected_cid,
+                    topic_id=selected_tid,
+                    session_key=session_key,
+                )
+                st.session_state.problem_deck.append(extra_q)
+            elif sheet_sess is not None:
+                sheet_sess.next_problem()
+            st.session_state.problem_idx = idx + 1
+            st.session_state.tries = 0
+            st.session_state.hints_shown = 0
+            st.session_state.show_solution = False
+            st.rerun()
+    with nav_c3:
+        jump_options = list(range(1, len(deck) + 1))
+
+        def _format_jump_label(p_num: int) -> str:
+            p_item = deck[p_num - 1]
+            q_num = str(p_item.get("number") or "").strip()
+            return f"#{p_num} ({q_num})" if q_num else f"#{p_num}"
+
+        target_num = st.selectbox(
+            "Problem number",
+            options=jump_options,
+            index=idx,
+            format_func=_format_jump_label,
+            key=f"jump_prob_{st.session_state.get('pid', 0)}_{selected_cid}_{selected_tid}_{selected_sid}",
+            label_visibility="collapsed",
+        )
+        if target_num is not None and (target_num - 1) != idx:
+            st.session_state.problem_idx = target_num - 1
+            st.session_state.tries = 0
+            st.session_state.hints_shown = 0
+            st.session_state.show_solution = False
+            st.rerun()
+
+
+# ---------- Mode 2: Custom Worksheet Generator (10 or 20 Questions) ----------
+elif app_mode == "Worksheet Generator":
+    st.title("📄 Custom Worksheet Generator")
+    st.write("Generate a 10- or 20-question worksheet at the **Class** or **Topic** level and download it sequentially numbered.")
+
+    courses = list_courses()
+    if not courses:
+        st.warning("No classes or courses available.")
+        st.stop()
+
+    course_map = {c["name"]: c["id"] for c in courses}
+    chosen_course_name = st.selectbox("Select Class or Course", list(course_map.keys()), key="ws_course")
+    course_data = load_course(course_map[chosen_course_name])
+    topics_list = course_data.get("topics", []) if course_data else []
+
+    level = st.radio("Worksheet Level", ["Class Level", "Topic Level"], horizontal=True, key="ws_level")
+    q_count = st.radio("Number of Questions", [10, 20], horizontal=True, key="ws_qcount")
+    include_key = st.checkbox("Include Answer Key at the end", value=True, key="ws_key")
+    file_fmt = st.selectbox("Download Format", ["Plain Text (.txt)", "Markdown (.md)"], key="ws_fmt")
+
+    if level == "Class Level":
+        topic_label_map = {t["title"]: t["id"] for t in topics_list}
+        chosen_topics = st.multiselect(
+            "Select Topics to Cover (leave empty to draw randomly across all topics in this class)",
+            options=list(topic_label_map.keys()),
+            default=[],
+            key="ws_class_topics",
+        )
+        selected_tids = [topic_label_map[lbl] for lbl in chosen_topics]
+
+        if st.button("Generate Class Worksheet", type="primary"):
+            ws_questions = generate_class_worksheet(
+                course_data=course_data,
+                question_count=int(q_count),
+                selected_topic_ids=selected_tids,
+                generator_lookup=_get_generator_fn,
+            )
+            st.session_state.generated_worksheet = {
+                "title": f"{course_data['name']} — Custom Worksheet",
+                "subtitle": f"Level: Class | Topics: {', '.join(chosen_topics) if chosen_topics else 'All Topics'}",
+                "questions": ws_questions,
+            }
+
+    else:  # Topic Level
+        if not topics_list:
+            st.info("This class has no topics yet.")
+            st.stop()
+        topic_label_map = {t["title"]: t["id"] for t in topics_list}
+        chosen_topic_name = st.selectbox("Select Topic", list(topic_label_map.keys()), key="ws_topic_pick")
+        topic_data = next((t for t in topics_list if t["id"] == topic_label_map[chosen_topic_name]), None)
+        subtopics_list = topic_data.get("subtopics", []) if topic_data else []
+        sub_label_map = {s["title"]: s["id"] for s in subtopics_list}
+
+        chosen_subs = st.multiselect(
+            "Select Sub-parts to Include (leave empty to draw randomly from all parts of this topic)",
+            options=list(sub_label_map.keys()),
+            default=[],
+            key="ws_topic_subs",
+        )
+        selected_sids = [sub_label_map[lbl] for lbl in chosen_subs]
+
+        if st.button("Generate Topic Worksheet", type="primary"):
+            ws_questions = generate_topic_worksheet(
+                topic_data=topic_data,
+                question_count=int(q_count),
+                selected_subtopic_ids=selected_sids,
+                generator_fn=_get_generator_fn(topic_data.get("generator_key")),
+            )
+            st.session_state.generated_worksheet = {
+                "title": f"{course_data['name']} — {topic_data['title']} Worksheet",
+                "subtitle": f"Level: Topic | Sub-parts: {', '.join(chosen_subs) if chosen_subs else 'All Parts'}",
+                "questions": ws_questions,
+            }
+
+    ws_data = st.session_state.get("generated_worksheet")
+    if ws_data and ws_data.get("questions"):
+        st.markdown("---")
+        st.subheader(ws_data["title"])
+        st.caption(ws_data["subtitle"])
+
+        if file_fmt == "Plain Text (.txt)":
+            rendered = format_worksheet_text(
+                ws_data["title"],
+                ws_data["subtitle"],
+                ws_data["questions"],
+                include_answer_key=include_key,
+            )
+            dl_name = "worksheet.txt"
+            mime = "text/plain"
+        else:
+            rendered = format_worksheet_markdown(
+                ws_data["title"],
+                ws_data["subtitle"],
+                ws_data["questions"],
+                include_answer_key=include_key,
+            )
+            dl_name = "worksheet.md"
+            mime = "text/markdown"
+
+        st.download_button(
+            label=f"⬇️ Download Worksheet ({dl_name})",
+            data=rendered,
+            file_name=dl_name,
+            mime=mime,
+        )
+
+        for idx, q in enumerate(ws_data["questions"], start=1):
+            meta_parts = [p for p in [q.get("_topic_title"), q.get("_subtopic_title")] if p]
+            meta_badge = f" — *{' · '.join(meta_parts)}*" if meta_parts else ""
+            st.markdown(f"**{idx}.** {q.get('question', '')}{meta_badge}")
+            if q.get("image"):
+                _wi = os.path.join(os.path.dirname(os.path.abspath(__file__)), q["image"])
+                if os.path.exists(_wi):
+                    st.image(_wi, width=360)
+            if q.get("options"):
+                for opt_i, opt in enumerate(q["options"]):
+                    st.write(f"   ({chr
