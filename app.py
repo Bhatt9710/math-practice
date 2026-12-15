@@ -459,3 +459,52 @@ def _group_deck_problems(deck: list) -> list:
                 "question": q_raw,
                 "options": entry.get("options") or [],
                 "answer": entry.get("answer", ""),
+                "solution": entry.get("solution", ""),
+                "hints": entry.get("hints") or ([entry["hint"]] if entry.get("hint") else []),
+            }
+            if current_parent is not None and current_key == p_key:
+                current_parent.setdefault("parts", []).append(part_obj)
+            else:
+                flush()
+                current_key = p_key
+                current_parent = dict(entry)
+                current_parent["question"] = str(entry.get("stem") or entry.get("parent_question") or "").strip()
+                current_parent["parts"] = [part_obj]
+            continue
+
+        # Pattern 2: number="(a)" or "(b)" following a parent problem
+        m_paren = re.match(r"^\(([A-Za-z0-9]+)\)$", num_raw)
+        if m_paren and current_parent is not None:
+            part_obj = {
+                "label": m_paren.group(1),
+                "question": q_raw,
+                "options": entry.get("options") or [],
+                "answer": entry.get("answer", ""),
+                "solution": entry.get("solution", ""),
+                "hints": entry.get("hints") or ([entry["hint"]] if entry.get("hint") else []),
+            }
+            current_parent.setdefault("parts", []).append(part_obj)
+            continue
+
+        # Pattern 3: inline '(a) ... (b) ...' inside question text
+        stem, inline_parts = _extract_parts_from_question(q_raw)
+        if inline_parts and not entry.get("answer"):
+            flush()
+            entry["question"] = stem
+            entry["parts"] = inline_parts
+            grouped.append(entry)
+            continue
+
+        flush()
+        grouped.append(entry)
+        current_parent = entry
+        current_key = num_raw if num_raw else None
+
+    flush()
+    return grouped
+
+
+def _render_multipart(problem, idx, hints):
+    """Display all parts of a problem together and check every part in a single submission."""
+    parts = problem.get("parts") or []
+    base = f"mp_{
