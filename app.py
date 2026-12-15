@@ -343,4 +343,105 @@ def _extract_parts_from_question(question_text: str):
     """If a question embeds '(a) ... (b) ...', return (stem, parts) so all parts show together."""
     if not isinstance(question_text, str) or not question_text.strip():
         return str(question_text or ""), []
-    matches = list(re.finditer(r"(?:^|[\r\n]+|\s+)\(([A-Za-z0-9]+)\)\s
+    matches = list(re.finditer(r"(?:^|[\r\n]+|\s+)\(([A-Za-z0-9]+)\)\s+", question_text))
+    if len(matches) < 2:
+        return question_text.strip(), []
+    stem = question_text[:matches[0].start()].strip()
+    parts = []
+    for i, m in enumerate(matches):
+        lbl = m.group(1)
+        s = m.end()
+        e = matches[i + 1].start() if i + 1 < len(matches) else len(question_text)
+        body = question_text[s:e].strip().rstrip(";.,")
+        parts.append({"label": lbl, "question": body, "answer": "", "options": []})
+    return stem, parts
+
+
+def _group_deck_problems(deck: list) -> list:
+    """Combine split sub-part entries (like 1(a), 1(b) or (a), (b)) into single multi-part problems."""
+    if not deck:
+        return []
+
+    grouped = []
+    current_parent = None
+    current_key = None
+
+    def flush():
+        nonlocal current_parent, current_key
+        if current_parent is not None:
+            grouped.append(current_parent)
+        current_parent = None
+        current_key = None
+
+    for item in deck:
+        if not isinstance(item, dict):
+            continue
+        entry = dict(item)
+
+        if isinstance(entry.get("parts"), list) and len(entry["parts"]) >= 1:
+            flush()
+            grouped.append(entry)
+            continue
+
+        num_raw = str(entry.get("number") or "").strip()
+        q_raw = str(entry.get("question") or "").strip()
+
+        # Pattern 1: e.g. number="1(a)", "1.a", "1-b"
+        m_sub = re.match(r"^([A-Za-z0-9_-]+?)[\s._-]*[\(\[]([A-Za-z0-9]+)[\)\]]$", num_raw)
+        if not m_sub:
+            m_sub = re.match(r"^(\d+)\.([A-Za-z]+)$", num_raw)
+
+        if m_sub:
+            p_key, p_lbl = m_sub.group(1), m_sub.group(2)
+            part_obj = {
+                "label": p_lbl,
+                "question": q_raw,
+                "options": entry.get("options") or [],
+                "answer": entry.get("answer", ""),
+                "solution": entry.get("solution", ""),
+                "hints": entry.get("hints") or ([entry["hint"]] if entry.get("hint") else []),
+            }
+            if current_parent is not None and current_key == p_key:
+                current_parent.setdefault("parts", []).append(part_obj)
+            else:
+                flush()
+                current_key = p_key
+                current_parent = dict(entry)
+                current_parent["question"] = str(entry.get("stem") or entry.get("parent_question") or "").strip()
+                current_parent["parts"] = [part_obj]
+            continue
+
+        # Pattern 2: number="(a)" or "(b)" following a parent problem
+        m_paren = re.match(r"^\(([A-Za-z0-9]+)\)$", num_raw)
+        if m_paren and current_parent is not None:
+            part_obj = {
+                "label": m_paren.group(1),
+                "question": q_raw,
+                "options": entry.get("options") or [],
+                "answer": entry.get("answer", ""),
+                "solution": entry.get("solution", ""),
+                "hints": entry.get("hints") or ([entry["hint"]] if entry.get("hint") else []),
+            }
+            current_parent.setdefault("parts", []).append(part_obj)
+            continue
+
+        # Pattern 3: inline '(a) ... (b) ...' inside question text
+        stem, inline_parts = _extract_parts_from_question(q_raw)
+        if inline_parts and not entry.get("answer"):
+            flush()
+            entry["question"] = stem
+            entry["parts"] = inline_parts
+            grouped.append(entry)
+            continue
+
+        flush()
+        grouped.append(entry)
+        current_parent = entry
+        current_key = num_raw if num_raw else None
+
+    flush()
+    return grouped
+
+
+def _render_multipart(problem, idx, hints):
+    """Display all parts of a problem together and check every part in a single submission."""
