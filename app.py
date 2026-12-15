@@ -15,18 +15,9 @@ Where things live:
 
 from __future__ import annotations
 
-import base64
-import hashlib
-import hmac
 import inspect
-import json
 import os
-import re
-import secrets
-import tempfile
-import threading
 import streamlit as st
-import streamlit.components.v1 as components
 
 # This must be the FIRST Streamlit command in the file.
 st.set_page_config(
@@ -75,219 +66,7 @@ except Exception:
 
 auth.init_db()
 
-_SESSION_SIGNING_KEY = (
-    str(st.secrets.get("SESSION_SECRET", "") or "").encode("utf-8")
-    or hashlib.sha256(
-        (
-            str(st.secrets.get("ADMIN_PHONE", "") or "")
-            + "|"
-            + os.path.abspath(__file__)
-        ).encode("utf-8")
-    ).digest()
-)
-
-
-def _sign_session_payload(user_dict: dict) -> str:
-    if not isinstance(user_dict, dict) or not user_dict.get("phone"):
-        return ""
-    payload_obj = {
-        "p": str(user_dict.get("phone", "")).strip(),
-        "n": str(user_dict.get("name", "")).strip(),
-        "e": str(user_dict.get("email", "") or "").strip().lower(),
-    }
-    raw = json.dumps(payload_obj, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-    sig = hmac.new(_SESSION_SIGNING_KEY, raw, hashlib.sha256).digest()
-    return (
-        base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
-        + "."
-        + base64.urlsafe_b64encode(sig).decode("ascii").rstrip("=")
-    )
-
-
-def _verify_session_token(token: str) -> dict | None:
-    if not token or "." not in token:
-        return None
-    parts = token.split(".", 1)
-    if len(parts) != 2:
-        return None
-    raw_b64, sig_b64 = parts
-    try:
-        raw = base64.urlsafe_b64decode(raw_b64 + "=" * (-len(raw_b64) % 4))
-        sig = base64.urlsafe_b64decode(sig_b64 + "=" * (-len(sig_b64) % 4))
-    except Exception:
-        return None
-    expected_sig = hmac.new(_SESSION_SIGNING_KEY, raw, hashlib.sha256).digest()
-    if not hmac.compare_digest(sig, expected_sig):
-        return None
-    try:
-        data = json.loads(raw.decode("utf-8"))
-    except Exception:
-        return None
-    if not isinstance(data, dict):
-        return None
-    phone = str(data.get("p") or "").strip()
-    if not phone or auth.is_blocked(phone):
-        return None
-    restored = {"phone": phone, "name": data.get("n") or phone}
-    if data.get("e"):
-        restored["email"] = data["e"]
-    return restored
-
-
-def _persist_login_session(user_dict: dict) -> str:
-    token = _sign_session_payload(user_dict)
-    if not token:
-        return ""
-    try:
-        if not st.query_params.get("reset"):
-            st.query_params["s"] = token
-    except Exception:
-        pass
-    try:
-        payload_js = json.dumps(token)
-        components.html(
-            f"""
-            <script>
-              try {{
-                window.localStorage.setItem("math_practice_session_token", {payload_js});
-              }} catch (e) {{}}
-            </script>
-            """,
-            height=0,
-        )
-    except Exception:
-        pass
-    return token
-
-
-def _restore_login_session() -> dict | None:
-    token = ""
-    try:
-        token = str(st.query_params.get("s") or "").strip()
-    except Exception:
-        token = ""
-    if token:
-        restored = _verify_session_token(token)
-        if restored:
-            return restored
-    return None
-
-
-def _clear_login_session() -> None:
-    try:
-        if "s" in st.query_params:
-            del st.query_params["s"]
-    except Exception:
-        pass
-    try:
-        components.html(
-            """
-            <script>
-              try {
-                window.localStorage.removeItem("math_practice_session_token");
-              } catch (e) {}
-            </script>
-            """,
-            height=0,
-        )
-    except Exception:
-        pass
-
-
-def _sync_local_storage_to_url() -> None:
-    """If ?s= is missing on refresh (e.g., stripped by host), restore it from localStorage once."""
-    try:
-        if st.query_params.get("s") or st.query_params.get("reset"):
-            return
-    except Exception:
-        return
-    if st.session_state.get("_ls_restore_checked"):
-        return
-    st.session_state["_ls_restore_checked"] = True
-    components.html(
-        """
-        <script>
-          (function() {
-            try {
-              const tok = window.localStorage.getItem("math_practice_session_token");
-              if (tok && tok.length > 10) {
-                const url = new URL(window.parent.location.href);
-                if (!url.searchParams.get("s")) {
-                  url.searchParams.set("s", tok);
-                  window.parent.location.replace(url.toString());
-                }
-              }
-            } catch (e) {}
-          })();
-        </script>
-        """,
-        height=0,
-    )
-
-
-def _render_copy_button(text: str, label: str = "📋 Copy code", key: str = "copy_btn"):
-    """Render a one-click clipboard copy button in Streamlit."""
-    payload = json.dumps(str(text or ""))
-    safe_label = str(label).replace("<", "&lt;").replace(">", "&gt;")
-    safe_key = re.sub(r"[^A-Za-z0-9_-]", "_", str(key))
-    html = f"""
-    <div style="margin: 4px 0 10px 0;">
-      <button id="{safe_key}" onclick="copy_{safe_key}()" style="
-        background-color: #f0f2f6;
-        color: #262730;
-        border: 1px solid #d6d9e0;
-        border-radius: 6px;
-        padding: 5px 12px;
-        font-size: 13px;
-        cursor: pointer;
-      ">{safe_label}</button>
-      <span id="{safe_key}_status" style="margin-left: 8px; font-size: 12px; color: #0f766e;"></span>
-    </div>
-    <script>
-      function copy_{safe_key}() {{
-        const txt = {payload};
-        const statusEl = document.getElementById("{safe_key}_status");
-        if (navigator.clipboard && navigator.clipboard.writeText) {{
-          navigator.clipboard.writeText(txt).then(function() {{
-            statusEl.innerText = "Copied!";
-            setTimeout(function() {{ statusEl.innerText = ""; }}, 2000);
-          }}, function() {{
-            fallbackCopy_{safe_key}(txt, statusEl);
-          }});
-        }} else {{
-          fallbackCopy_{safe_key}(txt, statusEl);
-        }}
-      }}
-      function fallbackCopy_{safe_key}(txt, statusEl) {{
-        const ta = document.createElement("textarea");
-        ta.value = txt;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        try {{
-          document.execCommand("copy");
-          statusEl.innerText = "Copied!";
-        }} catch (e) {{
-          statusEl.innerText = "Select and copy manually";
-        }}
-        document.body.removeChild(ta);
-        setTimeout(function() {{ statusEl.innerText = ""; }}, 2000);
-      }}
-    </script>
-    """
-    components.html(html, height=42)
-
-
 # ---------- Login gate ----------
-if "user" not in st.session_state:
-    _restored_user = _restore_login_session()
-    if _restored_user:
-        st.session_state.user = _restored_user
-    else:
-        _sync_local_storage_to_url()
-
 if "user" in st.session_state and auth.is_blocked(st.session_state.user["phone"]):
     del st.session_state["user"]
     st.error("Your account has been blocked.")
@@ -305,7 +84,6 @@ if "user" not in st.session_state:
         done_user = auth.reset_page_ui(reset_token)
         if done_user:
             st.session_state.user = done_user
-            _persist_login_session(done_user)
             st.rerun()
         st.stop()
 
@@ -324,7 +102,6 @@ if "user" not in st.session_state:
                 st.button("Back", on_click=st.logout)
                 st.stop()
             st.session_state.user = {"phone": found.phone, "name": found.name}
-            _persist_login_session(st.session_state.user)
             st.rerun()
         st.success(f"Signed in with Google as {g_email}")
         st.write("One last step: please confirm your name and add your phone number.")
@@ -337,7 +114,6 @@ if "user" not in st.session_state:
             else:
                 f = auth.find_user_by_email(g_email)
                 st.session_state.user = {"phone": f.phone, "name": f.name}
-                _persist_login_session(st.session_state.user)
                 st.rerun()
         st.button("Cancel", on_click=st.logout)
         st.stop()
@@ -364,7 +140,6 @@ if "user" not in st.session_state:
             else:
                 st.session_state.user = u
                 st.query_params.clear()
-                _persist_login_session(u)
                 st.rerun()
 
         if st.button("⬅️ Go to Student / User Login", key="back_to_user_login"):
@@ -393,7 +168,6 @@ if "user" not in st.session_state:
                     st.error(err)
                 else:
                     st.session_state.user = u
-                    _persist_login_session(u)
                     st.rerun()
 
         auth.forgot_password_ui()
@@ -507,3 +281,490 @@ def _load_subtopic_deck(course_data, topic_data, subtopic_data):
         kwargs = {k: v for k, v in candidate_kwargs.items() if k in params}
         deck = collect_subtopic_problems(subtopic_data, **kwargs)
     except TypeError:
+        try:
+            deck = collect_subtopic_problems(subtopic_data)
+        except Exception:
+            deck = []
+    except Exception:
+        deck = []
+
+    if not deck and callable(build_deck) and topic_data.get("generator_key") in TOPICS:
+        try:
+            deck = build_deck(topic_data["generator_key"], 5)
+        except Exception:
+            deck = []
+
+    st.session_state.problem_deck = deck
+    st.session_state.problem_idx = 0
+    st.session_state.pid = st.session_state.get("pid", 0) + 1
+    st.session_state.tries = 0
+    st.session_state.hints_shown = 0
+    st.session_state.show_solution = False
+    st.session_state.feedback = None
+
+
+# ---------- Sidebar ----------
+st.sidebar.write(f"👋 Hi, {name}")
+if st.sidebar.button("Logout"):
+    del st.session_state["user"]
+    if google_logged_in:
+        st.logout()
+    else:
+        st.rerun()
+
+if is_admin:
+    with st.sidebar.expander("🔧 Admin panel"):
+        for u in auth.list_users():
+            c1, c2, c3 = st.columns([3, 2, 2])
+            c1.write(f"{u.name} ({u.phone})" + (f" · {u.email}" if u.email else ""))
+            c2.write("🚫 Blocked" if u.is_blocked else "✅ Active")
+            label = "Unblock" if u.is_blocked else "Block"
+            if c3.button(label, key=f"b_{u.phone}"):
+                auth.set_blocked(u.phone, not u.is_blocked)
+                st.rerun()
+
+st.sidebar.markdown("---")
+mode_options = ["Practice", "Worksheet Generator"]
+if is_admin:
+    mode_options.append("Manage Curriculum")
+
+app_mode = st.sidebar.radio("App Section", mode_options, key="app_mode")
+
+if st.sidebar.button("🏠 All Classes & Courses"):
+    _reset_to_courses()
+    st.session_state.app_mode = "Practice"
+    st.rerun()
+
+st.sidebar.write(f"Good luck, {name}!")
+
+
+def _render_multipart(problem, idx, hints):
+    """Auto-check multi-part answers; show hints immediately if wrong with a Solution tab below."""
+    parts = problem.get("parts") or []
+    base = f"mp_{st.session_state.get('pid', 0)}_{idx}"
+
+    st.caption("This problem has several parts. Answer every part and click **Check answers**.")
+    with st.form(f"{base}_form"):
+        for i, part in enumerate(parts):
+            st.text_input(f"Part {part.get('label', i + 1)}", key=f"{base}_ans_{i}")
+        submitted = st.form_submit_button("Check answers")
+
+    if submitted:
+        results = []
+        missing = False
+        for i, part in enumerate(parts):
+            raw = str(st.session_state.get(f"{base}_ans_{i}", "")).strip()
+            if not raw:
+                missing = True
+                break
+            chk = is_correct(raw, part.get("answer"))
+            if chk is None:
+                chk = raw.lower() == str(part.get("answer", "")).strip().lower()
+            results.append(bool(chk))
+
+        if missing:
+            st.warning("Please enter an answer for every part before checking.")
+        else:
+            st.session_state[f"{base}_results"] = results
+            st.session_state.tries = st.session_state.get("tries", 0) + 1
+
+    results = st.session_state.get(f"{base}_results")
+    if results is not None:
+        if all(results):
+            st.success("All parts are correct! Well done.")
+            with st.expander("Solution"):
+                st.markdown(str(problem.get("solution", "")))
+        else:
+            status_summary = "  |  ".join(
+                f"{'✅' if ok else '❌'} **Part {parts[i].get('label', i + 1)}**"
+                for i, ok in enumerate(results)
+            )
+            st.error("Some answers need another look: " + status_summary)
+
+            for h_i, hint in enumerate(hints):
+                st.warning(f"💡 **Hint {h_i + 1} of {len(hints)}**  \n{hint}")
+
+            (sol_tab,) = st.tabs(["Solution"])
+            with sol_tab:
+                st.markdown(str(problem.get("solution", "")))
+
+            if st.button("🔁 Try again", key=f"{base}_retry"):
+                st.session_state.pop(f"{base}_results", None)
+                st.rerun()
+
+
+# ---------- Mode 1: Practice Flow (Class -> Topic -> Subtopic -> One Problem at a Time) ----------
+if app_mode == "Practice":
+    st.title("🧮 Math Practice")
+
+    courses = list_courses()
+    course_ids = [c["id"] for c in courses]
+    selected_cid = st.session_state.get("nav_course_id")
+    if selected_cid and selected_cid not in course_ids:
+        selected_cid = None
+        st.session_state.nav_course_id = None
+
+    # Step 1: Show all classes/courses on the main screen
+    if not selected_cid:
+        st.subheader("Select a Class or Course")
+        st.caption("Choose a class or math course to view its topics and subtopics.")
+
+        cols = st.columns(2)
+        for idx, c in enumerate(courses):
+            with cols[idx % 2]:
+                if st.button(f"📘 {c['name']}", key=f"course_btn_{c['id']}", use_container_width=True):
+                    st.session_state.nav_course_id = c["id"]
+                    st.session_state.nav_topic_id = None
+                    st.session_state.nav_subtopic_id = None
+                    st.rerun()
+        st.stop()
+
+    course_data = load_course(selected_cid)
+    if not course_data:
+        st.warning("This class or course could not be found.")
+        if st.button("Back to Classes & Courses"):
+            _reset_to_courses()
+            st.rerun()
+        st.stop()
+
+    # Breadcrumb + Back button
+    st.caption(f"**{course_data['name']}**")
+    if st.button("⬅️ Back to Classes & Courses"):
+        _reset_to_courses()
+        st.rerun()
+
+    topics_list = course_data.get("topics", [])
+    topic_ids = [t["id"] for t in topics_list]
+    selected_tid = st.session_state.get("nav_topic_id")
+    if selected_tid and selected_tid not in topic_ids:
+        selected_tid = None
+        st.session_state.nav_topic_id = None
+
+    # Step 2: Select Topic
+    if not selected_tid:
+        st.subheader(f"{course_data['name']} — Select a Topic")
+        if not topics_list:
+            st.info("No topics added to this class yet.")
+        else:
+            for t in topics_list:
+                if st.button(f"📂 {t['title']}", key=f"topic_btn_{t['id']}", use_container_width=True):
+                    st.session_state.nav_topic_id = t["id"]
+                    st.session_state.nav_subtopic_id = None
+                    st.rerun()
+        st.stop()
+
+    topic_data = next((t for t in topics_list if t["id"] == selected_tid), None)
+    if not topic_data:
+        st.session_state.nav_topic_id = None
+        st.rerun()
+
+    st.caption(f"**{course_data['name']}** → **{topic_data['title']}**")
+    if st.button("⬅️ Back to Topics"):
+        st.session_state.nav_topic_id = None
+        st.session_state.nav_subtopic_id = None
+        st.rerun()
+
+    subtopics_list = topic_data.get("subtopics", [])
+    sub_ids = [s["id"] for s in subtopics_list]
+    selected_sid = st.session_state.get("nav_subtopic_id")
+    if selected_sid and selected_sid not in sub_ids:
+        selected_sid = None
+        st.session_state.nav_subtopic_id = None
+
+    # Step 3: Select Subtopic (Part 1, etc.)
+    if not selected_sid:
+        st.subheader(f"{topic_data['title']} — Select a Subtopic")
+        if not subtopics_list:
+            st.info("No subtopics available for this topic yet.")
+        else:
+            for s in subtopics_list:
+                if st.button(f"📝 {s['title']}", key=f"sub_btn_{s['id']}", use_container_width=True):
+                    st.session_state.nav_subtopic_id = s["id"]
+                    _load_subtopic_deck(course_data, topic_data, s)
+                    st.rerun()
+        st.stop()
+
+    subtopic_data = next((s for s in subtopics_list if s["id"] == selected_sid), None)
+    if not subtopic_data:
+        st.session_state.nav_subtopic_id = None
+        st.rerun()
+
+    st.caption(f"**{course_data['name']}** → **{topic_data['title']}** → **{subtopic_data['title']}**")
+    if st.button("⬅️ Back to Subtopics"):
+        st.session_state.nav_subtopic_id = None
+        st.rerun()
+
+    concept_text = get_subtopic_concept_content(subtopic_data)
+    if subtopic_data.get("type") == "concept_sheet" or concept_text:
+        if concept_text:
+            st.markdown(concept_text)
+        else:
+            st.info("No reading content in this concept sheet yet.")
+        st.stop()
+
+    if not st.session_state.get("problem_deck"):
+        _load_subtopic_deck(course_data, topic_data, subtopic_data)
+
+    deck = st.session_state.get("problem_deck", [])
+    idx = st.session_state.get("problem_idx", 0)
+    idx = max(0, min(idx, len(deck) - 1)) if deck else 0
+
+    if not deck:
+        st.info("No problems in this subtopic yet.")
+        st.stop()
+
+    # Step 4: One problem at a time
+    problem = deck[idx]
+    hints = problem.get("hints") or ([problem["hint"]] if problem.get("hint") else [])
+    sheet_sess = get_sheet_session(
+        selected_cid, selected_tid, selected_sid, session_key=session_key, reset=False
+    )
+
+    heading = (
+        problem.get("_progress_label")
+        or (sheet_sess.progress_label if sheet_sess is not None else f"Problem {idx + 1} of {len(deck)}")
+    )
+    st.subheader(heading)
+    st.markdown(problem["question"])
+    if problem.get("image"):
+        _img_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), problem["image"])
+        if os.path.exists(_img_path):
+            st.image(_img_path, width=420)
+
+    is_multipart = (not ("options" in problem and problem["options"])) and len(problem.get("parts") or []) >= 2
+    if is_multipart:
+        _render_multipart(problem, idx, hints)
+    else:
+        is_mcq = "options" in problem and bool(problem["options"])
+        with st.form(f"practice_form_{st.session_state.get('pid', 0)}_{idx}"):
+            if is_mcq:
+                choice = st.radio("Choose one answer", problem["options"], index=None)
+                user_text = None
+            else:
+                user_text = st.text_input("Your answer")
+                choice = None
+            submitted = st.form_submit_button("Check answer")
+
+        if submitted:
+            if is_mcq:
+                result = None if choice is None else (choice == problem.get("answer"))
+                unreadable = "Please choose one of the options."
+            else:
+                result = is_correct(user_text, problem.get("answer"))
+                unreadable = "Please enter an answer."
+
+            if result is None:
+                st.warning(unreadable)
+            else:
+                st.session_state.tries = st.session_state.get("tries", 0) + 1
+                if result:
+                    st.success("Correct! Well done.")
+                else:
+                    shown = st.session_state.get("hints_shown", 0)
+                    if shown < len(hints):
+                        st.session_state.hints_shown = shown + 1
+                        st.error(f"Not quite. Hint {st.session_state.hints_shown} is unlocked below.")
+                    else:
+                        st.session_state.show_solution = True
+                        st.error("Not quite. Here is the full solution so you can learn from it.")
+
+        for h_i in range(st.session_state.get("hints_shown", 0)):
+            st.warning(f"💡 **Hint {h_i + 1} of {len(hints)}**  \n{hints[h_i]}")
+
+        if st.button("Show solution"):
+            st.session_state.show_solution = True
+
+        if st.session_state.get("show_solution"):
+            st.info("### ✅ Solution  \n" + str(problem.get("solution", "")))
+
+    nav_c1, nav_c2, nav_c3 = st.columns(3)
+    with nav_c1:
+        if st.button("⬅️ Previous Problem", disabled=(idx <= 0)):
+            if sheet_sess is not None:
+                sheet_sess.previous_problem()
+            st.session_state.problem_idx = idx - 1
+            st.session_state.tries = 0
+            st.session_state.hints_shown = 0
+            st.session_state.show_solution = False
+            st.rerun()
+    with nav_c2:
+        if st.button("Next Problem ➡️"):
+            if idx + 1 >= len(deck):
+                extra_q = build_next_problem(
+                    subtopic_data,
+                    topic_title=topic_data.get("title", "Topic"),
+                    subtopic_title=subtopic_data.get("title", "Subtopic"),
+                    generator_fn=_get_generator_fn(topic_data.get("generator_key")),
+                    vary_problems=True,
+                    course_id=selected_cid,
+                    topic_id=selected_tid,
+                    session_key=session_key,
+                )
+                st.session_state.problem_deck.append(extra_q)
+            elif sheet_sess is not None:
+                sheet_sess.next_problem()
+            st.session_state.problem_idx = idx + 1
+            st.session_state.tries = 0
+            st.session_state.hints_shown = 0
+            st.session_state.show_solution = False
+            st.rerun()
+    with nav_c3:
+        if st.button("🔄 New Set"):
+            _load_subtopic_deck(course_data, topic_data, subtopic_data)
+            st.rerun()
+
+
+# ---------- Mode 2: Custom Worksheet Generator (10 or 20 Questions) ----------
+elif app_mode == "Worksheet Generator":
+    st.title("📄 Custom Worksheet Generator")
+    st.write("Generate a 10- or 20-question worksheet at the **Class** or **Topic** level and download it sequentially numbered.")
+
+    courses = list_courses()
+    if not courses:
+        st.warning("No classes or courses available.")
+        st.stop()
+
+    course_map = {c["name"]: c["id"] for c in courses}
+    chosen_course_name = st.selectbox("Select Class or Course", list(course_map.keys()), key="ws_course")
+    course_data = load_course(course_map[chosen_course_name])
+    topics_list = course_data.get("topics", []) if course_data else []
+
+    level = st.radio("Worksheet Level", ["Class Level", "Topic Level"], horizontal=True, key="ws_level")
+    q_count = st.radio("Number of Questions", [10, 20], horizontal=True, key="ws_qcount")
+    include_key = st.checkbox("Include Answer Key at the end", value=True, key="ws_key")
+    file_fmt = st.selectbox("Download Format", ["Plain Text (.txt)", "Markdown (.md)"], key="ws_fmt")
+
+    if level == "Class Level":
+        topic_label_map = {t["title"]: t["id"] for t in topics_list}
+        chosen_topics = st.multiselect(
+            "Select Topics to Cover (leave empty to draw randomly across all topics in this class)",
+            options=list(topic_label_map.keys()),
+            default=[],
+            key="ws_class_topics",
+        )
+        selected_tids = [topic_label_map[lbl] for lbl in chosen_topics]
+
+        if st.button("Generate Class Worksheet", type="primary"):
+            ws_questions = generate_class_worksheet(
+                course_data=course_data,
+                question_count=int(q_count),
+                selected_topic_ids=selected_tids,
+                generator_lookup=_get_generator_fn,
+            )
+            st.session_state.generated_worksheet = {
+                "title": f"{course_data['name']} — Custom Worksheet",
+                "subtitle": f"Level: Class | Topics: {', '.join(chosen_topics) if chosen_topics else 'All Topics'}",
+                "questions": ws_questions,
+            }
+
+    else:  # Topic Level
+        if not topics_list:
+            st.info("This class has no topics yet.")
+            st.stop()
+        topic_label_map = {t["title"]: t["id"] for t in topics_list}
+        chosen_topic_name = st.selectbox("Select Topic", list(topic_label_map.keys()), key="ws_topic_pick")
+        topic_data = next((t for t in topics_list if t["id"] == topic_label_map[chosen_topic_name]), None)
+        subtopics_list = topic_data.get("subtopics", []) if topic_data else []
+        sub_label_map = {s["title"]: s["id"] for s in subtopics_list}
+
+        chosen_subs = st.multiselect(
+            "Select Sub-parts to Include (leave empty to draw randomly from all parts of this topic)",
+            options=list(sub_label_map.keys()),
+            default=[],
+            key="ws_topic_subs",
+        )
+        selected_sids = [sub_label_map[lbl] for lbl in chosen_subs]
+
+        if st.button("Generate Topic Worksheet", type="primary"):
+            ws_questions = generate_topic_worksheet(
+                topic_data=topic_data,
+                question_count=int(q_count),
+                selected_subtopic_ids=selected_sids,
+                generator_fn=_get_generator_fn(topic_data.get("generator_key")),
+            )
+            st.session_state.generated_worksheet = {
+                "title": f"{course_data['name']} — {topic_data['title']} Worksheet",
+                "subtitle": f"Level: Topic | Sub-parts: {', '.join(chosen_subs) if chosen_subs else 'All Parts'}",
+                "questions": ws_questions,
+            }
+
+    ws_data = st.session_state.get("generated_worksheet")
+    if ws_data and ws_data.get("questions"):
+        st.markdown("---")
+        st.subheader(ws_data["title"])
+        st.caption(ws_data["subtitle"])
+
+        if file_fmt == "Plain Text (.txt)":
+            rendered = format_worksheet_text(
+                ws_data["title"],
+                ws_data["subtitle"],
+                ws_data["questions"],
+                include_answer_key=include_key,
+            )
+            dl_name = "worksheet.txt"
+            mime = "text/plain"
+        else:
+            rendered = format_worksheet_markdown(
+                ws_data["title"],
+                ws_data["subtitle"],
+                ws_data["questions"],
+                include_answer_key=include_key,
+            )
+            dl_name = "worksheet.md"
+            mime = "text/markdown"
+
+        st.download_button(
+            label=f"⬇️ Download Worksheet ({dl_name})",
+            data=rendered,
+            file_name=dl_name,
+            mime=mime,
+        )
+
+        for idx, q in enumerate(ws_data["questions"], start=1):
+            meta_parts = [p for p in [q.get("_topic_title"), q.get("_subtopic_title")] if p]
+            meta_badge = f" — *{' · '.join(meta_parts)}*" if meta_parts else ""
+            st.markdown(f"**{idx}.** {q.get('question', '')}{meta_badge}")
+            if q.get("image"):
+                _wi = os.path.join(os.path.dirname(os.path.abspath(__file__)), q["image"])
+                if os.path.exists(_wi):
+                    st.image(_wi, width=360)
+            if q.get("options"):
+                for opt_i, opt in enumerate(q["options"]):
+                    st.write(f"   ({chr(ord('A') + opt_i)}) {opt}")
+
+
+# ---------- Mode 3: Curriculum Manager (Admin Only, Isolated JSON Updates) ----------
+elif app_mode == "Manage Curriculum" and is_admin:
+    st.title("🛠️ Curriculum Manager")
+    st.caption("Add, edit, or delete classes, courses, chapters/topics, and subtopics independently without affecting unrelated items.")
+
+    tab_add_c, tab_manage_t, tab_add_q, tab_del = st.tabs([
+        "➕ Add Class / Course",
+        "✏️ Add or Edit Topic / Subtopic",
+        "❓ Add Problem",
+        "🗑️ Delete Class or Topic",
+    ])
+
+    with tab_add_c:
+        new_c_name = st.text_input("New Class or Course Name", key="mgr_new_cname")
+        new_c_cat = st.text_input("Category (optional)", value="Custom", key="mgr_new_ccat")
+        if st.button("Create Class / Course", key="mgr_create_c_btn"):
+            ok, msg = add_course(new_c_name, new_c_cat)
+            (st.success if ok else st.error)(msg)
+            if ok:
+                st.rerun()
+
+    courses = list_courses()
+    course_map = {c["name"]: c["id"] for c in courses}
+
+    with tab_manage_t:
+        if not course_map:
+            st.info("No classes available.")
+        else:
+            sel_cname = st.selectbox("Select Class / Course", list(course_map.keys()), key="mgr_t_course")
+            c_data = load_course(course_map[sel_cname])
+            topics_list = c_data.get("topics", []) if c_data else []
+
+            st.markdown("#### Add a New Chapter / Topic")
+            t_title_new = st.text_input("Topic / Chapter Title", key="mgr_new_ttitle")
+            t_sub_new = st.text_input("First Subtopic Title", value="Part 1", key="mgr_new_tsub")
