@@ -339,14 +339,18 @@ st.sidebar.write(f"Good luck, {name}!")
 
 
 def _render_multipart(problem, idx, hints):
-    """Auto-check multi-part answers; show hints immediately if wrong with a Solution tab below."""
+    """Render all parts of a problem together and check answers in one go."""
     parts = problem.get("parts") or []
     base = f"mp_{st.session_state.get('pid', 0)}_{idx}"
 
-    st.caption("This problem has several parts. Answer every part and click **Check answers**.")
+    st.caption("All parts are shown below. Answer each part and click **Check answers**.")
     with st.form(f"{base}_form"):
         for i, part in enumerate(parts):
-            st.text_input(f"Part {part.get('label', i + 1)}", key=f"{base}_ans_{i}")
+            part_label = str(part.get("label") or i + 1).strip()
+            part_prompt = str(part.get("question") or part.get("prompt") or "").strip()
+            if part_prompt:
+                st.markdown(f"**({part_label})** {part_prompt}")
+            st.text_input(f"Answer for ({part_label})", key=f"{base}_ans_{i}")
         submitted = st.form_submit_button("Check answers")
 
     if submitted:
@@ -531,7 +535,7 @@ if app_mode == "Practice":
         if os.path.exists(_img_path):
             st.image(_img_path, width=420)
 
-    is_multipart = (not ("options" in problem and problem["options"])) and len(problem.get("parts") or []) >= 2
+    is_multipart = (not ("options" in problem and problem["options"])) and len(problem.get("parts") or []) >= 1
     if is_multipart:
         _render_multipart(problem, idx, hints)
     else:
@@ -739,50 +743,4 @@ elif app_mode == "Worksheet Generator":
         )
 
         for idx, q in enumerate(ws_data["questions"], start=1):
-            meta_parts = [p for p in [q.get("_topic_title"), q.get("_subtopic_title")] if p]
-            meta_badge = f" — *{' · '.join(meta_parts)}*" if meta_parts else ""
-            st.markdown(f"**{idx}.** {q.get('question', '')}{meta_badge}")
-            if q.get("image"):
-                _wi = os.path.join(os.path.dirname(os.path.abspath(__file__)), q["image"])
-                if os.path.exists(_wi):
-                    st.image(_wi, width=360)
-            if q.get("options"):
-                for opt_i, opt in enumerate(q["options"]):
-                    st.write(f"   ({chr(ord('A') + opt_i)}) {opt}")
-
-
-# ---------- Mode 3: Curriculum Manager (Admin Only, Isolated JSON Updates) ----------
-elif app_mode == "Manage Curriculum" and is_admin:
-    st.title("🛠️ Curriculum Manager")
-    st.caption("Add, edit, or delete classes, courses, chapters/topics, and subtopics independently without affecting unrelated items.")
-
-    tab_add_c, tab_manage_t, tab_add_q, tab_del = st.tabs([
-        "➕ Add Class / Course",
-        "✏️ Add or Edit Topic / Subtopic",
-        "❓ Add Problem",
-        "🗑️ Delete Class or Topic",
-    ])
-
-    with tab_add_c:
-        new_c_name = st.text_input("New Class or Course Name", key="mgr_new_cname")
-        new_c_cat = st.text_input("Category (optional)", value="Custom", key="mgr_new_ccat")
-        if st.button("Create Class / Course", key="mgr_create_c_btn"):
-            ok, msg = add_course(new_c_name, new_c_cat)
-            (st.success if ok else st.error)(msg)
-            if ok:
-                st.rerun()
-
-    courses = list_courses()
-    course_map = {c["name"]: c["id"] for c in courses}
-
-    with tab_manage_t:
-        if not course_map:
-            st.info("No classes available.")
-        else:
-            sel_cname = st.selectbox("Select Class / Course", list(course_map.keys()), key="mgr_t_course")
-            c_data = load_course(course_map[sel_cname])
-            topics_list = c_data.get("topics", []) if c_data else []
-
-            st.markdown("#### Add a New Chapter / Topic")
-            t_title_new = st.text_input("Topic / Chapter Title", key="mgr_new_ttitle")
-            t_sub_new = st.text_input("First Subtopic Title", value="Part 1", key="mgr_new_tsub")
+            meta
