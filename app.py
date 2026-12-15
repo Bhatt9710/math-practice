@@ -16,9 +16,11 @@ Where things live:
 from __future__ import annotations
 
 import inspect
+import json
 import os
 import re
 import streamlit as st
+import streamlit.components.v1 as components
 
 # This must be the FIRST Streamlit command in the file.
 st.set_page_config(
@@ -66,6 +68,62 @@ except Exception:
     build_deck = None
 
 auth.init_db()
+
+
+def _render_copy_button(text: str, label: str = "📋 Copy code", key: str = "copy_btn"):
+    """Render a one-click clipboard copy button in Streamlit."""
+    payload = json.dumps(str(text or ""))
+    safe_label = str(label).replace("<", "&lt;").replace(">", "&gt;")
+    safe_key = re.sub(r"[^A-Za-z0-9_-]", "_", str(key))
+    html = f"""
+    <div style="margin: 4px 0 10px 0;">
+      <button id="{safe_key}" onclick="copy_{safe_key}()" style="
+        background-color: #f0f2f6;
+        color: #262730;
+        border: 1px solid #d6d9e0;
+        border-radius: 6px;
+        padding: 5px 12px;
+        font-size: 13px;
+        cursor: pointer;
+      ">{safe_label}</button>
+      <span id="{safe_key}_status" style="margin-left: 8px; font-size: 12px; color: #0f766e;"></span>
+    </div>
+    <script>
+      function copy_{safe_key}() {{
+        const txt = {payload};
+        const statusEl = document.getElementById("{safe_key}_status");
+        if (navigator.clipboard && navigator.clipboard.writeText) {{
+          navigator.clipboard.writeText(txt).then(function() {{
+            statusEl.innerText = "Copied!";
+            setTimeout(function() {{ statusEl.innerText = ""; }}, 2000);
+          }}, function() {{
+            fallbackCopy_{safe_key}(txt, statusEl);
+          }});
+        }} else {{
+          fallbackCopy_{safe_key}(txt, statusEl);
+        }}
+      }}
+      function fallbackCopy_{safe_key}(txt, statusEl) {{
+        const ta = document.createElement("textarea");
+        ta.value = txt;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {{
+          document.execCommand("copy");
+          statusEl.innerText = "Copied!";
+        }} catch (e) {{
+          statusEl.innerText = "Select and copy manually";
+        }}
+        document.body.removeChild(ta);
+        setTimeout(function() {{ statusEl.innerText = ""; }}, 2000);
+      }}
+    </script>
+    """
+    components.html(html, height=42)
+
 
 # ---------- Login gate ----------
 if "user" in st.session_state and auth.is_blocked(st.session_state.user["phone"]):
@@ -329,11 +387,14 @@ mode_options = ["Practice", "Worksheet Generator"]
 if is_admin:
     mode_options.append("Manage Curriculum")
 
+if st.session_state.pop("_reset_app_mode_to_practice", False):
+    st.session_state["app_mode"] = "Practice"
+
 app_mode = st.sidebar.radio("App Section", mode_options, key="app_mode")
 
 if st.sidebar.button("🏠 All Classes & Courses"):
     _reset_to_courses()
-    st.session_state.app_mode = "Practice"
+    st.session_state["_reset_app_mode_to_practice"] = True
     st.rerun()
 
 st.sidebar.write(f"Good luck, {name}!")
@@ -387,61 +448,4 @@ def _group_deck_problems(deck: list) -> list:
         q_raw = str(entry.get("question") or "").strip()
 
         # Pattern 1: e.g. number="1(a)", "1.a", "1-b"
-        m_sub = re.match(r"^([A-Za-z0-9_-]+?)[\s._-]*[\(\[]([A-Za-z0-9]+)[\)\]]$", num_raw)
-        if not m_sub:
-            m_sub = re.match(r"^(\d+)\.([A-Za-z]+)$", num_raw)
-
-        if m_sub:
-            p_key, p_lbl = m_sub.group(1), m_sub.group(2)
-            part_obj = {
-                "label": p_lbl,
-                "question": q_raw,
-                "options": entry.get("options") or [],
-                "answer": entry.get("answer", ""),
-                "solution": entry.get("solution", ""),
-                "hints": entry.get("hints") or ([entry["hint"]] if entry.get("hint") else []),
-            }
-            if current_parent is not None and current_key == p_key:
-                current_parent.setdefault("parts", []).append(part_obj)
-            else:
-                flush()
-                current_key = p_key
-                current_parent = dict(entry)
-                current_parent["question"] = str(entry.get("stem") or entry.get("parent_question") or "").strip()
-                current_parent["parts"] = [part_obj]
-            continue
-
-        # Pattern 2: number="(a)" or "(b)" following a parent problem
-        m_paren = re.match(r"^\(([A-Za-z0-9]+)\)$", num_raw)
-        if m_paren and current_parent is not None:
-            part_obj = {
-                "label": m_paren.group(1),
-                "question": q_raw,
-                "options": entry.get("options") or [],
-                "answer": entry.get("answer", ""),
-                "solution": entry.get("solution", ""),
-                "hints": entry.get("hints") or ([entry["hint"]] if entry.get("hint") else []),
-            }
-            current_parent.setdefault("parts", []).append(part_obj)
-            continue
-
-        # Pattern 3: inline '(a) ... (b) ...' inside question text
-        stem, inline_parts = _extract_parts_from_question(q_raw)
-        if inline_parts and not entry.get("answer"):
-            flush()
-            entry["question"] = stem
-            entry["parts"] = inline_parts
-            grouped.append(entry)
-            continue
-
-        flush()
-        grouped.append(entry)
-        current_parent = entry
-        current_key = num_raw if num_raw else None
-
-    flush()
-    return grouped
-
-
-def _render_multipart(problem, idx, hints):
-    """Display all parts of a problem together and check every part in a single submission."""
+        m_sub = re.match(r"^([A-Za-z0-9_-]+?)[\s._-]*[\(\[]([A-Za-z0
