@@ -15,6 +15,9 @@ Where things live:
 
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
 import inspect
 import json
 import os
@@ -72,93 +75,154 @@ except Exception:
 
 auth.init_db()
 
-_SESSION_LOCK = threading.Lock()
-_SESSION_STORE_PATH = os.path.join(tempfile.gettempdir(), "math_practice_active_sessions.json")
-_COMPUTE_BOOT_ID = secrets.token_hex(16)
+_SESSION_SIGNING_KEY = (
+    str(st.secrets.get("SESSION_SECRET", "") or "").encode("utf-8")
+    or hashlib.sha256(
+        (
+            str(st.secrets.get("ADMIN_PHONE", "") or "")
+            + "|"
+            + os.path.abspath(__file__)
+        ).encode("utf-8")
+    ).digest()
+)
 
 
-def _load_session_store() -> dict:
+def _sign_session_payload(user_dict: dict) -> str:
+    if not isinstance(user_dict, dict) or not user_dict.get("phone"):
+        return ""
+    payload_obj = {
+        "p": str(user_dict.get("phone", "")).strip(),
+        "n": str(user_dict.get("name", "")).strip(),
+        "e": str(user_dict.get("email", "") or "").strip().lower(),
+    }
+    raw = json.dumps(payload_obj, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    sig = hmac.new(_SESSION_SIGNING_KEY, raw, hashlib.sha256).digest()
+    return (
+        base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+        + "."
+        + base64.urlsafe_b64encode(sig).decode("ascii").rstrip("=")
+    )
+
+
+def _verify_session_token(token: str) -> dict | None:
+    if not token or "." not in token:
+        return None
+    parts = token.split(".", 1)
+    if len(parts) != 2:
+        return None
+    raw_b64, sig_b64 = parts
     try:
-        if not os.path.exists(_SESSION_STORE_PATH):
-            return {"boot_id": _COMPUTE_BOOT_ID, "sessions": {}}
-        with open(_SESSION_STORE_PATH, "r", encoding="utf-8") as f:
-            data = json.load(f)
-        if not isinstance(data, dict) or data.get("boot_id") != _COMPUTE_BOOT_ID:
-            # Compute restarted/booted fresh: clear sessions from prior compute run
-            return {"boot_id": _COMPUTE_BOOT_ID, "sessions": {}}
-        if not isinstance(data.get("sessions"), dict):
-            data["sessions"] = {}
-        return data
+        raw = base64.urlsafe_b64decode(raw_b64 + "=" * (-len(raw_b64) % 4))
+        sig = base64.urlsafe_b64decode(sig_b64 + "=" * (-len(sig_b64) % 4))
     except Exception:
-        return {"boot_id": _COMPUTE_BOOT_ID, "sessions": {}}
-
-
-def _save_session_store(data: dict) -> None:
+        return None
+    expected_sig = hmac.new(_SESSION_SIGNING_KEY, raw, hashlib.sha256).digest()
+    if not hmac.compare_digest(sig, expected_sig):
+        return None
     try:
-        with open(_SESSION_STORE_PATH, "w", encoding="utf-8") as f:
-            json.dump(data, f)
+        data = json.loads(raw.decode("utf-8"))
     except Exception:
-        pass
+        return None
+    if not isinstance(data, dict):
+        return None
+    phone = str(data.get("p") or "").strip()
+    if not phone or auth.is_blocked(phone):
+        return None
+    restored = {"phone": phone, "name": data.get("n") or phone}
+    if data.get("e"):
+        restored["email"] = data["e"]
+    return restored
 
 
 def _persist_login_session(user_dict: dict) -> str:
-    if not isinstance(user_dict, dict) or not user_dict.get("phone"):
+    token = _sign_session_payload(user_dict)
+    if not token:
         return ""
-    token = secrets.token_urlsafe(24)
-    with _SESSION_LOCK:
-        store = _load_session_store()
-        store["boot_id"] = _COMPUTE_BOOT_ID
-        store["sessions"][token] = {
-            "phone": str(user_dict.get("phone", "")).strip(),
-            "name": str(user_dict.get("name", "")).strip(),
-            "email": str(user_dict.get("email", "") or "").strip().lower(),
-        }
-        _save_session_store(store)
     try:
         if not st.query_params.get("reset"):
             st.query_params["s"] = token
+    except Exception:
+        pass
+    try:
+        payload_js = json.dumps(token)
+        components.html(
+            f"""
+            <script>
+              try {{
+                window.localStorage.setItem("math_practice_session_token", {payload_js});
+              }} catch (e) {{}}
+            </script>
+            """,
+            height=0,
+        )
     except Exception:
         pass
     return token
 
 
 def _restore_login_session() -> dict | None:
-    try:
-        token = str(st.query_params.get("s") or "").strip()
-    except Exception:
-        return None
-    if not token:
-        return None
-    with _SESSION_LOCK:
-        store = _load_session_store()
-        entry = store.get("sessions", {}).get(token)
-    if not isinstance(entry, dict):
-        return None
-    phone = str(entry.get("phone") or "").strip()
-    if not phone or auth.is_blocked(phone):
-        return None
-    restored = {"phone": phone, "name": entry.get("name") or phone}
-    if entry.get("email"):
-        restored["email"] = entry["email"]
-    return restored
-
-
-def _clear_login_session() -> None:
+    token = ""
     try:
         token = str(st.query_params.get("s") or "").strip()
     except Exception:
         token = ""
     if token:
-        with _SESSION_LOCK:
-            store = _load_session_store()
-            if token in store.get("sessions", {}):
-                del store["sessions"][token]
-                _save_session_store(store)
+        restored = _verify_session_token(token)
+        if restored:
+            return restored
+    return None
+
+
+def _clear_login_session() -> None:
     try:
         if "s" in st.query_params:
             del st.query_params["s"]
     except Exception:
         pass
+    try:
+        components.html(
+            """
+            <script>
+              try {
+                window.localStorage.removeItem("math_practice_session_token");
+              } catch (e) {}
+            </script>
+            """,
+            height=0,
+        )
+    except Exception:
+        pass
+
+
+def _sync_local_storage_to_url() -> None:
+    """If ?s= is missing on refresh (e.g., stripped by host), restore it from localStorage once."""
+    try:
+        if st.query_params.get("s") or st.query_params.get("reset"):
+            return
+    except Exception:
+        return
+    if st.session_state.get("_ls_restore_checked"):
+        return
+    st.session_state["_ls_restore_checked"] = True
+    components.html(
+        """
+        <script>
+          (function() {
+            try {
+              const tok = window.localStorage.getItem("math_practice_session_token");
+              if (tok && tok.length > 10) {
+                const url = new URL(window.parent.location.href);
+                if (!url.searchParams.get("s")) {
+                  url.searchParams.set("s", tok);
+                  window.parent.location.replace(url.toString());
+                }
+              }
+            } catch (e) {}
+          })();
+        </script>
+        """,
+        height=0,
+    )
 
 
 def _render_copy_button(text: str, label: str = "📋 Copy code", key: str = "copy_btn"):
@@ -221,6 +285,8 @@ if "user" not in st.session_state:
     _restored_user = _restore_login_session()
     if _restored_user:
         st.session_state.user = _restored_user
+    else:
+        _sync_local_storage_to_url()
 
 if "user" in st.session_state and auth.is_blocked(st.session_state.user["phone"]):
     del st.session_state["user"]
@@ -441,216 +507,3 @@ def _load_subtopic_deck(course_data, topic_data, subtopic_data):
         kwargs = {k: v for k, v in candidate_kwargs.items() if k in params}
         deck = collect_subtopic_problems(subtopic_data, **kwargs)
     except TypeError:
-        try:
-            deck = collect_subtopic_problems(subtopic_data)
-        except Exception:
-            deck = []
-    except Exception:
-        deck = []
-
-    if not deck and callable(build_deck) and topic_data.get("generator_key") in TOPICS:
-        try:
-            deck = build_deck(topic_data["generator_key"], 5)
-        except Exception:
-            deck = []
-
-    st.session_state.problem_deck = _group_deck_problems(deck)
-    st.session_state.problem_idx = 0
-    st.session_state.pid = st.session_state.get("pid", 0) + 1
-    st.session_state.tries = 0
-    st.session_state.hints_shown = 0
-    st.session_state.show_solution = False
-    st.session_state.feedback = None
-
-
-# ---------- Sidebar ----------
-st.sidebar.write(f"👋 Hi, {name}")
-if st.sidebar.button("Logout"):
-    _clear_login_session()
-    del st.session_state["user"]
-    if google_logged_in:
-        st.logout()
-    else:
-        st.rerun()
-
-if is_admin:
-    with st.sidebar.expander("🔧 Admin panel"):
-        for u in auth.list_users():
-            c1, c2, c3 = st.columns([3, 2, 2])
-            c1.write(f"{u.name} ({u.phone})" + (f" · {u.email}" if u.email else ""))
-            c2.write("🚫 Blocked" if u.is_blocked else "✅ Active")
-            label = "Unblock" if u.is_blocked else "Block"
-            if c3.button(label, key=f"b_{u.phone}"):
-                auth.set_blocked(u.phone, not u.is_blocked)
-                st.rerun()
-
-st.sidebar.markdown("---")
-mode_options = ["Practice", "Worksheet Generator"]
-if is_admin:
-    mode_options.append("Manage Curriculum")
-
-if st.session_state.pop("_reset_app_mode_to_practice", False):
-    st.session_state["app_mode"] = "Practice"
-
-app_mode = st.sidebar.radio("App Section", mode_options, key="app_mode")
-
-if st.sidebar.button("🏠 All Classes & Courses"):
-    _reset_to_courses()
-    st.session_state["_reset_app_mode_to_practice"] = True
-    st.rerun()
-
-st.sidebar.write(f"Good luck, {name}!")
-
-
-def _extract_parts_from_question(question_text: str):
-    """If a question embeds '(a) ... (b) ...', return (stem, parts) so all parts show together."""
-    if not isinstance(question_text, str) or not question_text.strip():
-        return str(question_text or ""), []
-    matches = list(re.finditer(r"(?:^|[\r\n]+|\s+)\(([A-Za-z0-9]+)\)\s+", question_text))
-    if len(matches) < 2:
-        return question_text.strip(), []
-    stem = question_text[:matches[0].start()].strip()
-    parts = []
-    for i, m in enumerate(matches):
-        lbl = m.group(1)
-        s = m.end()
-        e = matches[i + 1].start() if i + 1 < len(matches) else len(question_text)
-        body = question_text[s:e].strip().rstrip(";.,")
-        parts.append({"label": lbl, "question": body, "answer": "", "options": []})
-    return stem, parts
-
-
-def _group_deck_problems(deck: list) -> list:
-    """Combine split sub-part entries (like 1(a), 1(b) or (a), (b)) into single multi-part problems."""
-    if not deck:
-        return []
-
-    grouped = []
-    current_parent = None
-    current_key = None
-
-    def flush():
-        nonlocal current_parent, current_key
-        if current_parent is not None:
-            grouped.append(current_parent)
-        current_parent = None
-        current_key = None
-
-    for item in deck:
-        if not isinstance(item, dict):
-            continue
-        entry = dict(item)
-
-        if isinstance(entry.get("parts"), list) and len(entry["parts"]) >= 1:
-            flush()
-            grouped.append(entry)
-            continue
-
-        num_raw = str(entry.get("number") or "").strip()
-        q_raw = str(entry.get("question") or "").strip()
-
-        # Pattern 1: e.g. number="1(a)", "1.a", "1-b"
-        m_sub = re.match(r"^([A-Za-z0-9_-]+?)[\s._-]*[\(\[]([A-Za-z0-9]+)[\)\]]$", num_raw)
-        if not m_sub:
-            m_sub = re.match(r"^(\d+)\.([A-Za-z]+)$", num_raw)
-
-        if m_sub:
-            p_key, p_lbl = m_sub.group(1), m_sub.group(2)
-            part_obj = {
-                "label": p_lbl,
-                "question": q_raw,
-                "options": entry.get("options") or [],
-                "answer": entry.get("answer", ""),
-                "solution": entry.get("solution", ""),
-                "hints": entry.get("hints") or ([entry["hint"]] if entry.get("hint") else []),
-            }
-            if current_parent is not None and current_key == p_key:
-                current_parent.setdefault("parts", []).append(part_obj)
-            else:
-                flush()
-                current_key = p_key
-                current_parent = dict(entry)
-                current_parent["question"] = str(entry.get("stem") or entry.get("parent_question") or "").strip()
-                current_parent["parts"] = [part_obj]
-            continue
-
-        # Pattern 2: number="(a)" or "(b)" following a parent problem
-        m_paren = re.match(r"^\(([A-Za-z0-9]+)\)$", num_raw)
-        if m_paren and current_parent is not None:
-            part_obj = {
-                "label": m_paren.group(1),
-                "question": q_raw,
-                "options": entry.get("options") or [],
-                "answer": entry.get("answer", ""),
-                "solution": entry.get("solution", ""),
-                "hints": entry.get("hints") or ([entry["hint"]] if entry.get("hint") else []),
-            }
-            current_parent.setdefault("parts", []).append(part_obj)
-            continue
-
-        # Pattern 3: inline '(a) ... (b) ...' inside question text
-        stem, inline_parts = _extract_parts_from_question(q_raw)
-        if inline_parts and not entry.get("answer"):
-            flush()
-            entry["question"] = stem
-            entry["parts"] = inline_parts
-            grouped.append(entry)
-            continue
-
-        flush()
-        grouped.append(entry)
-        current_parent = entry
-        current_key = num_raw if num_raw else None
-
-    flush()
-    return grouped
-
-
-def _render_multipart(problem, idx, hints):
-    """Display all parts of a problem together and check every part in a single submission."""
-    parts = problem.get("parts") or []
-    base = f"mp_{st.session_state.get('pid', 0)}_{idx}"
-
-    st.caption("All parts of this problem appear together. Answer each part and click **Check answers**.")
-    with st.form(f"{base}_form"):
-        for i, part in enumerate(parts):
-            lbl = str(part.get("label") or i + 1).strip()
-            prompt = str(part.get("question") or part.get("prompt") or "").strip()
-            opts = part.get("options") or []
-            if prompt:
-                st.markdown(f"**({lbl})** {prompt}")
-            if opts:
-                st.radio(f"Part ({lbl})", opts, index=None, key=f"{base}_ans_{i}")
-            else:
-                st.text_input(f"Part ({lbl})", key=f"{base}_ans_{i}")
-        submitted = st.form_submit_button("Check answers")
-
-    if submitted:
-        results = []
-        missing = False
-        for i, part in enumerate(parts):
-            opts = part.get("options") or []
-            expected = part.get("answer") if part.get("answer") is not None else problem.get("answer", "")
-            val = st.session_state.get(f"{base}_ans_{i}")
-            if opts:
-                if val is None or str(val).strip() == "":
-                    missing = True
-                    break
-                results.append(str(val).strip() == str(expected).strip())
-            else:
-                raw = str(val or "").strip()
-                if not raw:
-                    missing = True
-                    break
-                chk = is_correct(raw, expected)
-                if chk is None:
-                    chk = raw.lower() == str(expected).strip().lower()
-                results.append(bool(chk))
-
-        if missing:
-            st.warning("Please enter an answer for every part before checking.")
-        else:
-            st.session_state[f"{base}_results"] = results
-            st.session_state.tries = st.session_state.get("tries", 0) + 1
-
-    results = st.session_state.get(f"{base}_results")
