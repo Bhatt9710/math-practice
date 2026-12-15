@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import inspect
 import os
+import re as _re
 import streamlit as st
 
 # This must be the FIRST Streamlit command in the file.
@@ -338,9 +339,76 @@ if st.sidebar.button("🏠 All Classes & Courses"):
 st.sidebar.write(f"Good luck, {name}!")
 
 
-def _render_multipart(problem, idx, hints):
+def _extract_parent_and_part(item: dict):
+    """Extract (parent_key, part_label) from a problem item like '1(a)' or '1.a' or base_number."""
+    if not isinstance(item, dict):
+        return None, None
+    base_num = str(item.get("base_number") or "").strip()
+    num_str = str(item.get("number") or "").strip()
+    m = _re.match(r"^([A-Za-z0-9_-]+?)[\s._-]*[\(\[]?([A-Za-z0-9]+)[\)\]]?$", num_str)
+    if m and _re.search(r"[\(\[]|\.[A-Za-z]+$\vert{}[0-9]+[A-Za-z]+$", num_str):
+        parent = base_num or m.group(1)
+        return parent, m.group(2)
+    if base_num:
+        return base_num, (num_str or None)
+    return None, None
+
+
+def _get_problem_group(deck: list, idx: int):
+    """Return (group_indices, parts_list) so all parts of a multi-part problem render together."""
+    if not deck or idx < 0 or idx >= len(deck):
+        return [idx], []
+    prob = deck[idx]
+    if prob.get("parts"):
+        return [idx], list(prob.get("parts") or [])
+
+    parent_key, part_lbl = _extract_parent_and_part(prob)
+    if not parent_key or not part_lbl:
+        return [idx], []
+
+    start = idx
+    while start - 1 >= 0:
+        p_prev, _ = _extract_parent_and_part(deck[start - 1])
+        if p_prev == parent_key:
+            start -= 1
+        else:
+            break
+    end = idx
+    while end + 1 < len(deck):
+        p_next, _ = _extract_parent_and_part(deck[end + 1])
+        if p_next == parent_key:
+            end += 1
+        else:
+            break
+
+    group_indices = list(range(start, end + 1))
+    if len(group_indices) <= 1:
+        return [idx], []
+
+    parts = []
+    for g_i in group_indices:
+        g_item = deck[g_i]
+        _, lbl = _extract_parent_and_part(g_item)
+        q_txt = str(g_item.get("question") or "").strip()
+        q_short = _re.sub(
+            r"^.*?\b" + _re.escape(str(g_item.get("number") or "")) + r"\b\s*[:\-—–]*\s*",
+            "",
+            q_txt,
+            count=1,
+        ).strip()
+        parts.append({
+            "label": lbl or str(g_i + 1),
+            "question": q_short or q_txt,
+            "answer": g_item.get("answer", ""),
+            "solution": g_item.get("solution", ""),
+            "hints": g_item.get("hints") or [],
+        })
+    return group_indices, parts
+
+
+def _render_multipart(problem, idx, hints, group_parts=None):
     """Render all parts of a problem together and check answers in one go."""
-    parts = problem.get("parts") or []
+    parts = group_parts if group_parts is not None else (problem.get("parts") or [])
     base = f"mp_{st.session_state.get('pid', 0)}_{idx}"
 
     st.caption("All parts are shown below. Answer each part and click **Check answers**.")
@@ -517,9 +585,14 @@ if app_mode == "Practice":
         st.info("No problems in this subtopic yet.")
         st.stop()
 
-    # Step 4: One problem at a time
-    problem = deck[idx]
+    # Step 4: One problem (with all its parts together) at a time
+    group_indices, grouped_parts = _get_problem_group(deck, idx)
+    problem = deck[group_indices[0]] if grouped_parts else deck[idx]
     hints = problem.get("hints") or ([problem["hint"]] if problem.get("hint") else [])
+    if not hints and grouped_parts:
+        for gp in grouped_parts:
+            if gp.get("hints"):
+                hints.extend(gp["hints"])
     sheet_sess = get_sheet_session(
         selected_cid, selected_tid, selected_sid, session_key=session_key, reset=False
     )
@@ -529,15 +602,22 @@ if app_mode == "Practice":
         or (sheet_sess.progress_label if sheet_sess is not None else f"Problem {idx + 1} of {len(deck)}")
     )
     st.subheader(heading)
-    st.markdown(problem["question"])
+    q_stem = str(problem.get("question") or "")
+    if grouped_parts:
+        first_num = str(problem.get("number") or "").strip()
+        if first_num:
+            q_stem = _re.sub(r"\s*" + _re.escape(first_num) + r".*$", "", q_stem).strip()
+    if q_stem:
+        st.markdown(q_stem)
     if problem.get("image"):
         _img_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), problem["image"])
         if os.path.exists(_img_path):
             st.image(_img_path, width=420)
 
-    is_multipart = (not ("options" in problem and problem["options"])) and len(problem.get("parts") or []) >= 1
+    effective_parts = grouped_parts if grouped_parts else (problem.get("parts") or [])
+    is_multipart = (not ("options" in problem and problem["options"])) and len(effective_parts) >= 1
     if is_multipart:
-        _render_multipart(problem, idx, hints)
+        _render_multipart(problem, group_indices[0], hints, group_parts=effective_parts)
     else:
         is_mcq = "options" in problem and bool(problem["options"])
         with st.form(f"practice_form_{st.session_state.get('pid', 0)}_{idx}"):
@@ -743,4 +823,13 @@ elif app_mode == "Worksheet Generator":
         )
 
         for idx, q in enumerate(ws_data["questions"], start=1):
-            meta
+            meta_parts = [p for p in [q.get("_topic_title"), q.get("_subtopic_title")] if p]
+            meta_badge = f" — *{' · '.join(meta_parts)}*" if meta_parts else ""
+            st.markdown(f"**{idx}.** {q.get('question', '')}{meta_badge}")
+            if q.get("image"):
+                _wi = os.path.join(os.path.dirname(os.path.abspath(__file__)), q["image"])
+                if os.path.exists(_wi):
+                    st.image(_wi, width=360)
+            if q.get("options"):
+                for opt_i, opt in enumerate(q["options"]):
+                    st.write(f"   ({chr(ord('A') + opt_i
