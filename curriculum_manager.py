@@ -94,6 +94,26 @@ def _load_external_problems(rel_path: Any) -> List[Dict[str, Any]]:
     return copy.deepcopy(raw_list)
 
 
+def get_subtopic_concept_content(subtopic_data: Optional[Dict[str, Any]]) -> str:
+    """Return reading sheet markdown from subtopic_data or its external problems_file."""
+    if not isinstance(subtopic_data, dict):
+        return ""
+    if isinstance(subtopic_data.get("content"), str) and subtopic_data["content"].strip():
+        return subtopic_data["content"]
+    problems_file = subtopic_data.get("problems_file")
+    if problems_file:
+        resolved = _resolve_problems_file(str(problems_file))
+        if resolved and os.path.isfile(resolved):
+            try:
+                with open(resolved, "r", encoding="utf-8") as f:
+                    payload = json.load(f)
+                if isinstance(payload, dict) and isinstance(payload.get("content"), str):
+                    return payload["content"]
+            except Exception:
+                pass
+    return ""
+
+
 def _get_subtopic_raw_problems(subtopic_data: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """Return problems for a subtopic from problems_file if present, else inline problems."""
     if not isinstance(subtopic_data, dict):
