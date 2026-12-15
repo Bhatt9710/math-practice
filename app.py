@@ -511,4 +511,180 @@ if app_mode == "Practice":
         st.stop()
 
     course_data = load_course(selected_cid)
-    if not course_data
+    if not course_data:
+        st.warning("This class or course could not be found.")
+        if st.button("Back to Classes & Courses"):
+            _reset_to_courses()
+            st.rerun()
+        st.stop()
+
+    # Breadcrumb + Back button
+    st.caption(f"**{course_data['name']}**")
+    if st.button("⬅️ Back to Classes & Courses"):
+        _reset_to_courses()
+        st.rerun()
+
+    topics_list = course_data.get("topics", [])
+    topic_ids = [t["id"] for t in topics_list]
+    selected_tid = st.session_state.get("nav_topic_id")
+    if selected_tid and selected_tid not in topic_ids:
+        selected_tid = None
+        st.session_state.nav_topic_id = None
+
+    # Step 2: Select Topic
+    if not selected_tid:
+        st.subheader(f"{course_data['name']} — Select a Topic")
+        if not topics_list:
+            st.info("No topics added to this class yet.")
+        else:
+            for t_i, t in enumerate(topics_list):
+                if st.button(f"📂 {t['title']}", key=f"topic_btn_{selected_cid}_{t_i}_{t['id']}", use_container_width=True):
+                    st.session_state.nav_topic_id = t["id"]
+                    st.session_state.nav_subtopic_id = None
+                    st.rerun()
+        st.stop()
+
+    topic_data = next((t for t in topics_list if t["id"] == selected_tid), None)
+    if not topic_data:
+        st.session_state.nav_topic_id = None
+        st.rerun()
+
+    st.caption(f"**{course_data['name']}** → **{topic_data['title']}**")
+    if st.button("⬅️ Back to Topics"):
+        st.session_state.nav_topic_id = None
+        st.session_state.nav_subtopic_id = None
+        st.rerun()
+
+    subtopics_list = topic_data.get("subtopics", [])
+    sub_ids = [s["id"] for s in subtopics_list]
+    selected_sid = st.session_state.get("nav_subtopic_id")
+    if selected_sid and selected_sid not in sub_ids:
+        selected_sid = None
+        st.session_state.nav_subtopic_id = None
+
+    # Step 3: Select Subtopic (Part 1, etc.)
+    if not selected_sid:
+        st.subheader(f"{topic_data['title']} — Select a Subtopic")
+        if not subtopics_list:
+            st.info("No subtopics available for this topic yet.")
+        else:
+            for s_i, s in enumerate(subtopics_list):
+                if st.button(f"📝 {s['title']}", key=f"sub_btn_{selected_cid}_{selected_tid}_{s_i}_{s['id']}", use_container_width=True):
+                    st.session_state.nav_subtopic_id = s["id"]
+                    _load_subtopic_deck(course_data, topic_data, s)
+                    st.rerun()
+        st.stop()
+
+    subtopic_data = next((s for s in subtopics_list if s["id"] == selected_sid), None)
+    if not subtopic_data:
+        st.session_state.nav_subtopic_id = None
+        st.rerun()
+
+    if not st.session_state.get("problem_deck"):
+        _load_subtopic_deck(course_data, topic_data, subtopic_data)
+
+    deck = st.session_state.get("problem_deck", [])
+    idx = st.session_state.get("problem_idx", 0)
+    idx = max(0, min(idx, len(deck) - 1)) if deck else 0
+
+    st.caption(f"**{course_data['name']}** → **{topic_data['title']}** → **{subtopic_data['title']}**")
+    if st.button("⬅️ Back to Subtopics"):
+        st.session_state.nav_subtopic_id = None
+        st.rerun()
+
+    concept_text = get_subtopic_concept_content(subtopic_data)
+    if subtopic_data.get("type") == "concept_sheet" or concept_text:
+        if concept_text:
+            st.markdown(concept_text)
+        else:
+            st.info("No reading content in this concept sheet yet.")
+        st.stop()
+
+    if not deck:
+        st.info("No problems in this subtopic yet.")
+        st.stop()
+
+    # Step 4: One problem (with all its parts together) at a time
+    group_indices, grouped_parts = _get_problem_group(deck, idx)
+    problem = deck[group_indices[0]] if grouped_parts else deck[idx]
+    hints = problem.get("hints") or ([problem["hint"]] if problem.get("hint") else [])
+    if not hints and grouped_parts:
+        for gp in grouped_parts:
+            if gp.get("hints"):
+                hints.extend(gp["hints"])
+    sheet_sess = get_sheet_session(
+        selected_cid, selected_tid, selected_sid, session_key=session_key, reset=False
+    )
+
+    heading = (
+        problem.get("_progress_label")
+        or (sheet_sess.progress_label if sheet_sess is not None else f"Problem {idx + 1} of {len(deck)}")
+    )
+    st.subheader(heading)
+    q_stem = str(problem.get("question") or "")
+    if grouped_parts:
+        first_num = str(problem.get("number") or "").strip()
+        if first_num:
+            q_stem = re.sub(r"\s*(?:\*\*)?" + re.escape(first_num) + r".*$", "", q_stem).strip()
+            q_stem = re.sub(r"[—–\-]+\s*\*\*$", "", q_stem).strip()
+    if q_stem:
+        st.markdown(q_stem)
+    if problem.get("image"):
+        _img_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), problem["image"])
+        if os.path.exists(_img_path):
+            st.image(_img_path, width=420)
+
+    effective_parts = grouped_parts if grouped_parts else (problem.get("parts") or [])
+    is_multipart = len(effective_parts) >= 1
+    if is_multipart:
+        _render_multipart(problem, group_indices[0], hints, group_parts=effective_parts)
+    else:
+        is_mcq = "options" in problem and bool(problem["options"])
+        with st.form(f"practice_form_{st.session_state.get('pid', 0)}_{idx}"):
+            if is_mcq:
+                choice = st.radio("Choose one answer", problem["options"], index=None)
+                user_text = None
+            else:
+                user_text = st.text_input("Your answer")
+                choice = None
+            submitted = st.form_submit_button("Check answer")
+
+        if submitted:
+            if is_mcq:
+                result = None if choice is None else (choice == problem.get("answer"))
+                unreadable = "Please choose one of the options."
+            else:
+                result = is_correct(user_text, problem.get("answer"))
+                unreadable = "Please enter an answer."
+
+            if result is None:
+                st.warning(unreadable)
+            else:
+                st.session_state.tries = st.session_state.get("tries", 0) + 1
+                if result:
+                    st.success("Correct! Well done.")
+                else:
+                    shown = st.session_state.get("hints_shown", 0)
+                    if shown < len(hints):
+                        st.session_state.hints_shown = shown + 1
+                        st.error(f"Not quite. Hint {st.session_state.hints_shown} is unlocked below.")
+                    else:
+                        st.session_state.show_solution = True
+                        st.error("Not quite. Here is the full solution so you can learn from it.")
+
+        for h_i in range(st.session_state.get("hints_shown", 0)):
+            st.warning(f"💡 **Hint {h_i + 1} of {len(hints)}**  \n{hints[h_i]}")
+
+        if st.button("Show solution"):
+            st.session_state.show_solution = True
+
+        if st.session_state.get("show_solution"):
+            st.info("### ✅ Solution  \n" + str(problem.get("solution", "")))
+
+    nav_c1, nav_c2, nav_c3 = st.columns([2, 2, 2])
+    with nav_c1:
+        if st.button("⬅️ Previous Problem", disabled=(idx <= 0)):
+            if sheet_sess is not None:
+                sheet_sess.previous_problem()
+            st.session_state.problem_idx = idx - 1
+            st.
