@@ -237,4 +237,110 @@ is_admin = bool(admin_phone and user.get("phone") == admin_phone)
 
 
 def _get_generator_fn(gen_key):
-    if not gen_key or not isinstance
+    if not gen_key or not isinstance(TOPICS, dict):
+        return None
+    entry = TOPICS.get(gen_key)
+    if callable(entry):
+        return entry
+    if isinstance(entry, dict):
+        for candidate_key in ("generator", "fn", "func", "build"):
+            if callable(entry.get(candidate_key)):
+                return entry[candidate_key]
+    return None
+
+
+def _reset_to_courses():
+    st.session_state.nav_course_id = None
+    st.session_state.nav_topic_id = None
+    st.session_state.nav_subtopic_id = None
+    st.session_state.problem_deck = []
+    st.session_state.problem_idx = 0
+    st.session_state.tries = 0
+    st.session_state.hints_shown = 0
+    st.session_state.show_solution = False
+    st.session_state.feedback = None
+
+
+def _load_subtopic_deck(course_data, topic_data, subtopic_data):
+    gen_fn = _get_generator_fn(topic_data.get("generator_key"))
+    deck = []
+
+    try:
+        sig = inspect.signature(collect_subtopic_problems)
+        params = sig.parameters
+        candidate_kwargs = {
+            "topic_title": topic_data.get("title", "Topic"),
+            "subtopic_title": subtopic_data.get("title", "Subtopic"),
+            "generator_key": topic_data.get("generator_key"),
+            "generator_fn": gen_fn,
+            "extra_generated": 2 if callable(gen_fn) else 0,
+            "vary_problems": True,
+            "course_id": course_data.get("id"),
+            "topic_id": topic_data.get("id"),
+            "session_key": session_key,
+        }
+        kwargs = {k: v for k, v in candidate_kwargs.items() if k in params}
+        deck = collect_subtopic_problems(subtopic_data, **kwargs)
+    except TypeError:
+        try:
+            deck = collect_subtopic_problems(subtopic_data)
+        except Exception:
+            deck = []
+    except Exception:
+        deck = []
+
+    if not deck and callable(build_deck) and topic_data.get("generator_key") in TOPICS:
+        try:
+            deck = build_deck(topic_data["generator_key"], 5)
+        except Exception:
+            deck = []
+
+    st.session_state.problem_deck = _group_deck_problems(deck)
+    st.session_state.problem_idx = 0
+    st.session_state.pid = st.session_state.get("pid", 0) + 1
+    st.session_state.tries = 0
+    st.session_state.hints_shown = 0
+    st.session_state.show_solution = False
+    st.session_state.feedback = None
+
+
+# ---------- Sidebar ----------
+st.sidebar.write(f"👋 Hi, {name}")
+if st.sidebar.button("Logout"):
+    del st.session_state["user"]
+    if google_logged_in:
+        st.logout()
+    else:
+        st.rerun()
+
+if is_admin:
+    with st.sidebar.expander("🔧 Admin panel"):
+        for u in auth.list_users():
+            c1, c2, c3 = st.columns([3, 2, 2])
+            c1.write(f"{u.name} ({u.phone})" + (f" · {u.email}" if u.email else ""))
+            c2.write("🚫 Blocked" if u.is_blocked else "✅ Active")
+            label = "Unblock" if u.is_blocked else "Block"
+            if c3.button(label, key=f"b_{u.phone}"):
+                auth.set_blocked(u.phone, not u.is_blocked)
+                st.rerun()
+
+st.sidebar.markdown("---")
+mode_options = ["Practice", "Worksheet Generator"]
+if is_admin:
+    mode_options.append("Manage Curriculum")
+
+app_mode = st.sidebar.radio("App Section", mode_options, key="app_mode")
+
+if st.sidebar.button("🏠 All Classes & Courses"):
+    _reset_to_courses()
+    st.session_state.app_mode = "Practice"
+    st.rerun()
+
+st.sidebar.write(f"Good luck, {name}!")
+
+
+def _extract_parts_from_question(question_text: str):
+    """If a question embeds '(a) ... (b) ...', return (stem, parts) so all parts show together."""
+    if not isinstance(question_text, str) or not question_text.strip():
+        return str(question_text or ""), []
+    matches = list(re.finditer(r"(?:^|[\r\n]+|\s+)\(([A-Za-z0-9]+)\)\s
