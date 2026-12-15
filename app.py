@@ -19,6 +19,9 @@ import inspect
 import json
 import os
 import re
+import secrets
+import tempfile
+import threading
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -68,11 +71,6 @@ except Exception:
     build_deck = None
 
 auth.init_db()
-
-import hashlib
-import secrets
-import tempfile
-import threading
 
 _SESSION_LOCK = threading.Lock()
 _SESSION_STORE_PATH = os.path.join(tempfile.gettempdir(), "math_practice_active_sessions.json")
@@ -656,8 +654,3 @@ def _render_multipart(problem, idx, hints):
             st.session_state.tries = st.session_state.get("tries", 0) + 1
 
     results = st.session_state.get(f"{base}_results")
-    if results is not None:
-        if all(results):
-            st.success("All parts are correct! Well done.")
-            with st.expander("Solution"):
-                st.markdown(str(problem.get("
