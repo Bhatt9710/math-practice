@@ -718,4 +718,77 @@ if app_mode == "Practice":
         def _format_jump_label(p_num: int) -> str:
             p_item = deck[p_num - 1]
             q_num = str(p_item.get("number") or "").strip()
-            return f"#{p_num} ({q_num})" if q_num else f"#{p
+            return f"#{p_num} ({q_num})" if q_num else f"#{p_num}"
+
+        target_num = st.selectbox(
+            "Problem number",
+            options=jump_options,
+            index=idx,
+            format_func=_format_jump_label,
+            key=f"jump_prob_{st.session_state.get('pid', 0)}_{selected_cid}_{selected_tid}_{selected_sid}",
+            label_visibility="collapsed",
+        )
+        if target_num is not None and (target_num - 1) != idx:
+            st.session_state.problem_idx = target_num - 1
+            st.session_state.tries = 0
+            st.session_state.hints_shown = 0
+            st.session_state.show_solution = False
+            st.rerun()
+
+
+# ---------- Mode 2: Custom Worksheet Generator (10 or 20 Questions) ----------
+elif app_mode == "Worksheet Generator":
+    st.title("📄 Custom Worksheet Generator")
+    st.write("Generate a 10- or 20-question worksheet at the **Class** or **Topic** level and download it sequentially numbered.")
+
+    courses = list_courses()
+    if not courses:
+        st.warning("No classes or courses available.")
+        st.stop()
+
+    course_map = {c["name"]: c["id"] for c in courses}
+    chosen_course_name = st.selectbox("Select Class or Course", list(course_map.keys()), key="ws_course")
+    course_data = load_course(course_map[chosen_course_name])
+    topics_list = course_data.get("topics", []) if course_data else []
+
+    level = st.radio("Worksheet Level", ["Class Level", "Topic Level"], horizontal=True, key="ws_level")
+    q_count = st.radio("Number of Questions", [10, 20], horizontal=True, key="ws_qcount")
+    include_key = st.checkbox("Include Answer Key at the end", value=True, key="ws_key")
+    file_fmt = st.selectbox("Download Format", ["Plain Text (.txt)", "Markdown (.md)"], key="ws_fmt")
+
+    if level == "Class Level":
+        topic_label_map = {t["title"]: t["id"] for t in topics_list}
+        chosen_topics = st.multiselect(
+            "Select Topics to Cover (leave empty to draw randomly across all topics in this class)",
+            options=list(topic_label_map.keys()),
+            default=[],
+            key="ws_class_topics",
+        )
+        selected_tids = [topic_label_map[lbl] for lbl in chosen_topics]
+
+        if st.button("Generate Class Worksheet", type="primary"):
+            ws_questions = generate_class_worksheet(
+                course_data=course_data,
+                question_count=int(q_count),
+                selected_topic_ids=selected_tids,
+                generator_lookup=_get_generator_fn,
+            )
+            st.session_state.generated_worksheet = {
+                "title": f"{course_data['name']} — Custom Worksheet",
+                "subtitle": f"Level: Class | Topics: {', '.join(chosen_topics) if chosen_topics else 'All Topics'}",
+                "questions": ws_questions,
+            }
+
+    else:  # Topic Level
+        if not topics_list:
+            st.info("This class has no topics yet.")
+            st.stop()
+        topic_label_map = {t["title"]: t["id"] for t in topics_list}
+        chosen_topic_name = st.selectbox("Select Topic", list(topic_label_map.keys()), key="ws_topic_pick")
+        topic_data = next((t for t in topics_list if t["id"] == topic_label_map[chosen_topic_name]), None)
+        subtopics_list = topic_data.get("subtopics", []) if topic_data else []
+        sub_label_map = {s["title"]: s["id"] for s in subtopics_list}
+
+        chosen_subs = st.multiselect(
+            "Select Sub-parts to Include (leave empty to draw randomly from all parts of this topic)",
+            options=list
