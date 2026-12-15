@@ -38,6 +38,7 @@ from curriculum_manager import (
     delete_topic,
     edit_topic,
     get_sheet_session,
+    get_subtopic_concept_content,
     list_courses,
     load_course,
     rename_course,
@@ -488,17 +489,25 @@ if app_mode == "Practice":
         st.session_state.nav_subtopic_id = None
         st.rerun()
 
+    st.caption(f"**{course_data['name']}** → **{topic_data['title']}** → **{subtopic_data['title']}**")
+    if st.button("⬅️ Back to Subtopics"):
+        st.session_state.nav_subtopic_id = None
+        st.rerun()
+
+    concept_text = get_subtopic_concept_content(subtopic_data)
+    if subtopic_data.get("type") == "concept_sheet" or concept_text:
+        if concept_text:
+            st.markdown(concept_text)
+        else:
+            st.info("No reading content in this concept sheet yet.")
+        st.stop()
+
     if not st.session_state.get("problem_deck"):
         _load_subtopic_deck(course_data, topic_data, subtopic_data)
 
     deck = st.session_state.get("problem_deck", [])
     idx = st.session_state.get("problem_idx", 0)
     idx = max(0, min(idx, len(deck) - 1)) if deck else 0
-
-    st.caption(f"**{course_data['name']}** → **{topic_data['title']}** → **{subtopic_data['title']}**")
-    if st.button("⬅️ Back to Subtopics"):
-        st.session_state.nav_subtopic_id = None
-        st.rerun()
 
     if not deck:
         st.info("No problems in this subtopic yet.")
