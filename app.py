@@ -366,7 +366,6 @@ def _get_problem_group(deck: list, idx: int):
     if not parent_key or not part_lbl:
         return [idx], []
 
-    group_indices = []
     start = idx
     while start - 1 >= 0:
         p_prev, _ = _extract_parent_and_part(deck[start - 1])
@@ -489,75 +488,3 @@ if app_mode == "Practice":
     courses = list_courses()
     course_ids = [c["id"] for c in courses]
     selected_cid = st.session_state.get("nav_course_id")
-    if selected_cid and selected_cid not in course_ids:
-        selected_cid = None
-        st.session_state.nav_course_id = None
-
-    # Step 1: Show all classes/courses on the main screen
-    if not selected_cid:
-        st.subheader("Select a Class or Course")
-        st.caption("Choose a class or math course to view its topics and subtopics.")
-
-        cols = st.columns(2)
-        for idx, c in enumerate(courses):
-            with cols[idx % 2]:
-                if st.button(f"📘 {c['name']}", key=f"course_btn_{c['id']}", use_container_width=True):
-                    st.session_state.nav_course_id = c["id"]
-                    st.session_state.nav_topic_id = None
-                    st.session_state.nav_subtopic_id = None
-                    st.rerun()
-        st.stop()
-
-    course_data = load_course(selected_cid)
-    if not course_data:
-        st.warning("This class or course could not be found.")
-        if st.button("Back to Classes & Courses"):
-            _reset_to_courses()
-            st.rerun()
-        st.stop()
-
-    # Breadcrumb + Back button
-    st.caption(f"**{course_data['name']}**")
-    if st.button("⬅️ Back to Classes & Courses"):
-        _reset_to_courses()
-        st.rerun()
-
-    topics_list = course_data.get("topics", [])
-    topic_ids = [t["id"] for t in topics_list]
-    selected_tid = st.session_state.get("nav_topic_id")
-    if selected_tid and selected_tid not in topic_ids:
-        selected_tid = None
-        st.session_state.nav_topic_id = None
-
-    # Step 2: Select Topic
-    if not selected_tid:
-        st.subheader(f"{course_data['name']} — Select a Topic")
-        if not topics_list:
-            st.info("No topics added to this class yet.")
-        else:
-            for t in topics_list:
-                if st.button(f"📂 {t['title']}", key=f"topic_btn_{t['id']}", use_container_width=True):
-                    st.session_state.nav_topic_id = t["id"]
-                    st.session_state.nav_subtopic_id = None
-                    st.rerun()
-        st.stop()
-
-    topic_data = next((t for t in topics_list if t["id"] == selected_tid), None)
-    if not topic_data:
-        st.session_state.nav_topic_id = None
-        st.rerun()
-
-    st.caption(f"**{course_data['name']}** → **{topic_data['title']}**")
-    if st.button("⬅️ Back to Topics"):
-        st.session_state.nav_topic_id = None
-        st.session_state.nav_subtopic_id = None
-        st.rerun()
-
-    subtopics_list = topic_data.get("subtopics", [])
-    sub_ids = [s["id"] for s in subtopics_list]
-    selected_sid = st.session_state.get("nav_subtopic_id")
-    if selected_sid and selected_sid not in sub_ids:
-        selected_sid = None
-        st.session_state.nav_subtopic_id = None
-
-    # Step 3: Select Sub
