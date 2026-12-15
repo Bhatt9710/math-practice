@@ -7,13 +7,495 @@
       "id": "basic_concepts",
       "title": "Basic Concepts",
       "type": "concept_sheet",
-      "problems_file": "data/sheets/ib_myp/timezone/basic_concepts.json"
+      "content": "### Time Zones — Basic Concepts\n\n#### UTC Offsets in December\n| City | UTC offset in December |\n| :--- | :--- |\n| Honolulu | UTC − 10 |\n| New York | UTC − 5 |\n| London | UTC + 0 |\n| Dubai | UTC + 4 |\n| India (IST) | UTC + 5:30 |\n| Singapore | UTC + 8 |\n| Tokyo | UTC + 9 |\n| Sydney | UTC + 11 (summer time) |\n| Auckland | UTC + 13 (summer time) |\n\n#### Useful Facts\n- The Earth turns $360^\\circ$ in $24$ hours ($15^\\circ$ per hour, or $4$ minutes per $1^\\circ$).\n- Places east of Greenwich are ahead of UTC (`+`), and places west are behind (`−`).\n\n#### Method to Convert Times\n1. Work out the time difference first:\n   $$\\text{Time difference} = (\\text{UTC offset of destination city}) - (\\text{UTC offset of starting city})$$\n2. Calculate the new local time:\n   $$\\text{New local time} = \\text{starting time} + \\text{time difference}$$\n   - A **positive** difference means the destination is ahead: **add** it.\n   - A **negative** difference means the destination is behind: **subtract** it.\n3. Adjust the day/date when crossing midnight:\n   - If the result is `24:00` or more, **subtract 24 h** and move to the **next day**.\n   - If the result is below `00:00`, **add 24 h** and move to the **previous day**.\n\n#### Flight Problems — Step-by-Step Method\n| Step | What to do |\n| :--- | :--- |\n| **1** | Find the time difference between the departure city and the landing city. |\n| **2** | Convert the departure time into the landing city’s time zone (add or subtract the difference). Write the day or date. |\n| **3** | Add the flight time to that converted time. This gives the arrival time on the landing city’s clock. |\n| **4** | Adjust the day or date if the time passes `24:00`, and write the final answer. |\n\n*(If the flight time is the unknown, do Steps 1 and 2, then subtract the converted departure time from the arrival time, which is already in the landing city’s time.)*",
+      "problems": []
     },
     {
       "id": "worksheet_1",
       "title": "Worksheet 1",
       "type": "worksheet",
-      "problems_file": "data/sheets/ib_myp/timezone/worksheet_1.json"
+      "problems": [
+        {
+          "number": "1(a)",
+          "question": "**Section A: Foundations — 1(a)** Earth Rotation and Longitude: Through how many degrees of longitude does the Earth turn in 1 hour?",
+          "options": [
+            "A) 14°",
+            "B) 15°",
+            "C) 16°",
+            "D) 18°"
+          ],
+          "answer": "B) 15°",
+          "hints": [
+            "Divide a full rotation ($360^\\circ$) by $24$ hours."
+          ],
+          "solution": "The Earth turns $360^\\circ$ in $24$ hours: $360^\\circ \\div 24 = 15^\\circ$ per hour."
+        },
+        {
+          "number": "1(b)",
+          "question": "**Section A: Foundations — 1(b)** Earth Rotation and Longitude: How many minutes does it take to turn through $1^\\circ$?",
+          "options": [
+            "A) 3 minutes",
+            "B) 3.5 minutes",
+            "C) 4 minutes",
+            "D) 4.5 minutes"
+          ],
+          "answer": "C) 4 minutes",
+          "hints": [
+            "$1\\text{ hour} = 60\\text{ minutes}$, and the Earth turns $15^\\circ$ in that time."
+          ],
+          "solution": "$60\\text{ minutes} \\div 15^\\circ = 4\\text{ minutes}$ per degree."
+        },
+        {
+          "number": "2(a)",
+          "question": "**Section A: Foundations — 2(a)** Write `7:45 pm` in the 24-hour clock:",
+          "options": [
+            "A) 18:45",
+            "B) 19:45",
+            "C) 20:45",
+            "D) 07:45"
+          ],
+          "answer": "B) 19:45",
+          "hints": [
+            "Add $12$ to the afternoon hour while keeping the minutes unchanged."
+          ],
+          "solution": "$7 + 12 = 19$, so `7:45 pm` is `19:45`."
+        },
+        {
+          "number": "2(b)",
+          "question": "**Section A: Foundations — 2(b)** Write `12:10 am` in the 24-hour clock:",
+          "options": [
+            "A) 12:10",
+            "B) 00:10",
+            "C) 24:10",
+            "D) 01:10"
+          ],
+          "answer": "B) 00:10",
+          "hints": [
+            "`12 am` is midnight, which corresponds to hour `00`."
+          ],
+          "solution": "`12:10 am` in 24-hour time is `00:10`."
+        },
+        {
+          "number": "2(c)",
+          "question": "**Section A: Foundations — 2(c)** Write `12:05 pm` in the 24-hour clock:",
+          "options": [
+            "A) 00:05",
+            "B) 24:05",
+            "C) 12:05",
+            "D) 13:05"
+          ],
+          "answer": "C) 12:05",
+          "hints": [
+            "`12 pm` is noon, which stays `12` in 24-hour time."
+          ],
+          "solution": "`12:05 pm` in 24-hour time is `12:05`."
+        },
+        {
+          "number": "3(a)",
+          "question": "**Section A: Foundations — 3(a)** A country sets its clocks by a standard meridian. Find its UTC offset when that meridian is `135°E`:",
+          "options": [
+            "A) UTC + 8",
+            "B) UTC + 9",
+            "C) UTC + 10",
+            "D) UTC − 9"
+          ],
+          "answer": "B) UTC + 9",
+          "hints": [
+            "Divide $135^\\circ$ by $15^\\circ$; East (`E`) is ahead (`+`)."
+          ],
+          "solution": "$135 \\div 15 = 9$, east $\\rightarrow$ **UTC + 9**."
+        },
+        {
+          "number": "3(b)",
+          "question": "**Section A: Foundations — 3(b)** A country sets its clocks by a standard meridian. Find its UTC offset when that meridian is `75°W`:",
+          "options": [
+            "A) UTC − 4",
+            "B) UTC − 5",
+            "C) UTC − 6",
+            "D) UTC + 5"
+          ],
+          "answer": "B) UTC − 5",
+          "hints": [
+            "Divide $75^\\circ$ by $15^\\circ$; West (`W`) is behind (`−`)."
+          ],
+          "solution": "$75 \\div 15 = 5$, west $\\rightarrow$ **UTC − 5**."
+        },
+        {
+          "number": "3(c)",
+          "question": "**Section A: Foundations — 3(c)** A country sets its clocks by a standard meridian. Find its UTC offset when that meridian is `82.5°E`:",
+          "options": [
+            "A) UTC + 5:00",
+            "B) UTC + 5:30",
+            "C) UTC + 6:00",
+            "D) UTC − 5:30"
+          ],
+          "answer": "B) UTC + 5:30",
+          "hints": [
+            "Divide $82.5^\\circ$ by $15^\\circ$ to get $5.5$ hours ($5\\text{ h }30\\text{ min}$), east (`+`)."
+          ],
+          "solution": "$82.5 \\div 15 = 5.5\\text{ h} = 5\\text{ h }30\\text{ min}$, east $\\rightarrow$ **UTC + 5:30**."
+        },
+        {
+          "number": "4",
+          "question": "**Section A: Foundations — 4** A city uses `UTC + 8`. Which standard meridian does it use?",
+          "options": [
+            "A) 115°E",
+            "B) 120°E",
+            "C) 125°E",
+            "D) 120°W"
+          ],
+          "answer": "B) 120°E",
+          "hints": [
+            "Multiply $8$ hours by $15^\\circ$ per hour, and use `E` for `+`."
+          ],
+          "solution": "$8 \\times 15^\\circ = 120^\\circ\\text{E}$."
+        },
+        {
+          "number": "5(a)",
+          "question": "**Section B: Converting Times — 5(a)** It is `09:15` on Monday in India (`UTC + 5:30`). Give the local time and day in **London** (`UTC + 0`):",
+          "options": [
+            "A) 03:15 Monday",
+            "B) 03:45 Monday",
+            "C) 04:15 Monday",
+            "D) 14:45 Monday"
+          ],
+          "answer": "B) 03:45 Monday",
+          "hints": [
+            "London is $5\\text{ h }30\\text{ min}$ behind India."
+          ],
+          "solution": "`09:15 − 5:30 = 03:45` on Monday."
+        },
+        {
+          "number": "5(b)",
+          "question": "**Section B: Converting Times — 5(b)** It is `09:15` on Monday in India (`UTC + 5:30`). Give the local time and day in **Tokyo** (`UTC + 9`):",
+          "options": [
+            "A) 12:15 Monday",
+            "B) 12:45 Monday",
+            "C) 13:15 Monday",
+            "D) 05:45 Monday"
+          ],
+          "answer": "B) 12:45 Monday",
+          "hints": [
+            "Tokyo is $9:00 - 5:30 = 3\\text{ h }30\\text{ min}$ ahead of India."
+          ],
+          "solution": "`09:15 + 3:30 = 12:45` on Monday."
+        },
+        {
+          "number": "5(c)",
+          "question": "**Section B: Converting Times — 5(c)** It is `09:15` on Monday in India (`UTC + 5:30`). Give the local time and day in **New York** (`UTC − 5`):",
+          "options": [
+            "A) 22:15 Sunday",
+            "B) 22:45 Sunday",
+            "C) 23:15 Sunday",
+            "D) 22:45 Monday"
+          ],
+          "answer": "B) 22:45 Sunday",
+          "hints": [
+            "New York is $-5:00 - 5:30 = -10\\text{ h }30\\text{ min}$ behind India; going before `00:00` Monday lands on Sunday."
+          ],
+          "solution": "`09:15 + 24:00 − 10:30 = 22:45` on Sunday."
+        },
+        {
+          "number": "6",
+          "question": "**Section B: Converting Times — 6** It is `23:40` on Friday 31 December in Dubai (`UTC + 4`). Give the time, day and date in India (`UTC + 5:30`).",
+          "options": [
+            "A) 01:00 on Saturday 1 January",
+            "B) 01:10 on Saturday 1 January",
+            "C) 01:20 on Saturday 1 January",
+            "D) 01:10 on Friday 31 December"
+          ],
+          "answer": "B) 01:10 on Saturday 1 January",
+          "hints": [
+            "India is $1\\text{ h }30\\text{ min}$ ahead of Dubai; crossing `24:00` on 31 December moves to Saturday 1 January."
+          ],
+          "solution": "`23:40 + 1:30 = 25:10` $\\rightarrow$ `01:10` on **Saturday 1 January**."
+        },
+        {
+          "number": "7(a)",
+          "question": "**Section B: Converting Times — 7(a)** Town P is at `72°E` and Town Q is at `88°E`. How many minutes apart are their solar noons, when the sun is highest?",
+          "options": [
+            "A) 60 minutes",
+            "B) 62 minutes",
+            "C) 64 minutes",
+            "D) 66 minutes"
+          ],
+          "answer": "C) 64 minutes",
+          "hints": [
+            "Find the difference in longitude ($88^\\circ - 72^\\circ$) and multiply by $4$ minutes per degree."
+          ],
+          "solution": "$88^\\circ - 72^\\circ = 16^\\circ$; $16 \\times 4 = 64\\text{ minutes}$."
+        },
+        {
+          "number": "7(b)",
+          "question": "**Section B: Converting Times — 7(b)** Town P is at `72°E` and Town Q is at `88°E`. Which town sees the sunrise first, and why?",
+          "options": [
+            "A) Town P, because it is further west",
+            "B) Town P, because it is closer to the prime meridian",
+            "C) Town Q, because it is further east",
+            "D) Town Q, because it is closer to the prime meridian"
+          ],
+          "answer": "C) Town Q, because it is further east",
+          "hints": [
+            "Earth rotates from west to east."
+          ],
+          "solution": "**Town Q (`88°E`)** sees sunrise first because it is further east and Earth rotates west to east."
+        },
+        {
+          "number": "8",
+          "question": "**Section C: Flight Problems — 8** A flight from London (`UTC + 0`) leaves at `21:15` on Tuesday. The flight takes `9 h 05 min`. Find the local time and day when it lands in Mumbai (`UTC + 5:30`).",
+          "options": [
+            "A) 11:40 on Wednesday",
+            "B) 11:50 on Wednesday",
+            "C) 12:00 on Wednesday",
+            "D) 11:50 on Tuesday"
+          ],
+          "answer": "B) 11:50 on Wednesday",
+          "hints": [
+            "Convert `21:15` Tuesday to Mumbai time (`+5:30`), then add `9 h 05 min`."
+          ],
+          "solution": "Departure in Mumbai time: `21:15 + 5:30 = 02:45` Wednesday. Adding `9 h 05 min` gives **`11:50` on Wednesday**."
+        },
+        {
+          "number": "9",
+          "question": "**Section C: Flight Problems — 9** A flight leaves Chennai (`UTC + 5:30`) at `23:50 IST` and lands in Singapore (`UTC + 8`) at `06:40` local time the next day. How long is the flight?",
+          "options": [
+            "A) 4 h 10 min",
+            "B) 4 h 20 min",
+            "C) 4 h 30 min",
+            "D) 6 h 50 min"
+          ],
+          "answer": "B) 4 h 20 min",
+          "hints": [
+            "Singapore is $2\\text{ h }30\\text{ min}$ ahead of Chennai; put departure in Singapore time first."
+          ],
+          "solution": "Departure in Singapore time: `23:50 + 2:30 = 02:20` next day. Duration: `06:40 − 02:20 = 4 h 20 min`."
+        },
+        {
+          "number": "10",
+          "question": "**Section C: Flight Problems — 10** A non-stop flight leaves New York (`UTC − 5`) at `20:30` on 10 December and lands in Delhi (`UTC + 5:30`) at `21:00` on 11 December, local times. How long is the flight?",
+          "options": [
+            "A) 13 h 30 min",
+            "B) 14 h",
+            "C) 14 h 30 min",
+            "D) 24 h 30 min"
+          ],
+          "answer": "B) 14 h",
+          "hints": [
+            "Delhi is $10\\text{ h }30\\text{ min}$ ahead of New York."
+          ],
+          "solution": "Departure in Delhi time: `20:30 + 10:30 = 07:00` on 11 December. Duration: `21:00 − 07:00 = 14 hours`."
+        },
+        {
+          "number": "11(a)",
+          "question": "**Section D: Multi-Step Problems — 11(a)** A company has offices in Bengaluru (`UTC + 5:30`), London (`UTC + 0`) and New York (`UTC − 5`). Every office works `09:00` to `18:00` local time. Is there any overlap when all three offices are open together?",
+          "options": [
+            "A) Yes, for 30 minutes (17:30–18:00 IST)",
+            "B) Yes, for 1 hour (14:30–15:30 IST)",
+            "C) No, because London closes before New York opens in IST",
+            "D) No, because Bengaluru closes at 18:00 IST while New York opens at 19:30 IST"
+          ],
+          "answer": "D) No, because Bengaluru closes at 18:00 IST while New York opens at 19:30 IST",
+          "hints": [
+            "Convert all three work windows into IST (`UTC + 5:30`)."
+          ],
+          "solution": "In IST, Bengaluru is `09:00–18:00` and New York is `19:30–04:30` (next day), so there is no overlap."
+        },
+        {
+          "number": "11(b)",
+          "question": "**Section D: Multi-Step Problems — 11(b)** The New York office agrees to start at `07:00` instead of `09:00`. What is the meeting window in IST and how long does it last?",
+          "options": [
+            "A) 17:00 to 18:00 IST, lasting 60 minutes",
+            "B) 17:30 to 18:00 IST, lasting 30 minutes",
+            "C) 17:30 to 18:30 IST, lasting 60 minutes",
+            "D) 18:00 to 18:30 IST, lasting 30 minutes"
+          ],
+          "answer": "B) 17:30 to 18:00 IST, lasting 30 minutes",
+          "hints": [
+            "`07:00` New York (`UTC − 5`) is `17:30` IST; Bengaluru closes at `18:00` IST."
+          ],
+          "solution": "The shared window is **`17:30 to 18:00 IST`**, lasting **30 minutes**."
+        },
+        {
+          "number": "12(a)",
+          "question": "**Section D: Multi-Step Problems — 12(a)** A flight leaves Auckland (`UTC + 13`) at `22:30` on Tuesday 15 December and takes `8 h 45 min` to reach Honolulu (`UTC − 10`). Find the local time, day and date when it lands in Honolulu.",
+          "options": [
+            "A) 08:05 on Tuesday 15 December",
+            "B) 08:15 on Tuesday 15 December",
+            "C) 08:25 on Tuesday 15 December",
+            "D) 08:15 on Wednesday 16 December"
+          ],
+          "answer": "B) 08:15 on Tuesday 15 December",
+          "hints": [
+            "Honolulu is $23$ hours behind Auckland (`22:30` Tuesday $\\rightarrow$ `23:30` Monday), then add `8 h 45 min`."
+          ],
+          "solution": "`23:30` Monday + `8 h 45 min` = **`08:15` on Tuesday 15 December**."
+        },
+        {
+          "number": "12(b)",
+          "question": "**Section D: Multi-Step Problems — 12(b)** Why does a passenger on that flight say, “I lived Tuesday morning twice”?",
+          "options": [
+            "A) Because the flight lasts more than 24 hours",
+            "B) Because Honolulu is 23 hours ahead of Auckland",
+            "C) Because the calendar moves back a day during the flight, so she lands at 08:15 on Tuesday 15 December after already experiencing Tuesday morning in Auckland",
+            "D) Because Auckland uses daylight saving time in December"
+          ],
+          "answer": "C) Because the calendar moves back a day during the flight, so she lands at 08:15 on Tuesday 15 December after already experiencing Tuesday morning in Auckland",
+          "hints": [
+            "Compare when she experienced Tuesday morning in Auckland with her Tuesday morning landing time in Honolulu."
+          ],
+          "solution": "She already lived Tuesday morning in Auckland before departing Tuesday night, and then landed at `08:15` on Tuesday 15 December in Honolulu."
+        },
+        {
+          "number": "12(c)",
+          "question": "**Section D: Multi-Step Problems — 12(c)** Which line does the plane cross that makes the calendar date shift?",
+          "options": [
+            "A) Prime Meridian (0°)",
+            "B) Equator (0°)",
+            "C) Tropic of Capricorn (23.5°S)",
+            "D) International Date Line (about 180° longitude)"
+          ],
+          "answer": "D) International Date Line (about 180° longitude)",
+          "hints": [
+            "Which line near $180^\\circ$ separates calendar days?"
+          ],
+          "solution": "The **International Date Line** (about $180^\\circ$ longitude)."
+        },
+        {
+          "number": "13(a)",
+          "question": "**Section E: Challenge — 13(a)** Suppose India is split into two time zones. The West zone uses `75°E` and the East zone uses `90°E`. Find the UTC offset of each zone.",
+          "options": [
+            "A) West UTC + 4, East UTC + 5",
+            "B) West UTC + 5, East UTC + 6",
+            "C) West UTC + 5:30, East UTC + 6:30",
+            "D) West UTC − 5, East UTC − 6"
+          ],
+          "answer": "B) West UTC + 5, East UTC + 6",
+          "hints": [
+            "Divide $75^\\circ$ and $90^\\circ$ by $15^\\circ$."
+          ],
+          "solution": "$75 \\div 15 = 5$ (**UTC + 5**) and $90 \\div 15 = 6$ (**UTC + 6**)."
+        },
+        {
+          "number": "13(b)",
+          "question": "**Section E: Challenge — 13(b)** A train leaves Kolkata (East zone) at `22:00` local time. The journey to Mumbai (West zone) takes `26 h 30 min`. What does the clock in Mumbai show when the train arrives?",
+          "options": [
+            "A) 23:00 the next day",
+            "B) 23:30 the next day",
+            "C) 00:00 two days later",
+            "D) 00:30 two days later"
+          ],
+          "answer": "B) 23:30 the next day",
+          "hints": [
+            "West zone (`UTC + 5`) is $1$ hour behind East zone (`UTC + 6`)."
+          ],
+          "solution": "Departure in West zone time is `21:00` Day 1; adding `26 h 30 min` gives **`23:30` the next day**."
+        },
+        {
+          "number": "13(c)",
+          "question": "**Section E: Challenge — 13(c)** Under today’s single IST (`UTC + 5:30`), when would the train arrive?",
+          "options": [
+            "A) 23:30 the next day",
+            "B) 00:00 (midnight), two days after the departure date",
+            "C) 00:30, two days after the departure date",
+            "D) 21:30 the next day"
+          ],
+          "answer": "B) 00:00 (midnight), two days after the departure date",
+          "hints": [
+            "IST (`UTC + 5:30`) is $30$ minutes behind the East zone (`UTC + 6`)."
+          ],
+          "solution": "Departure in IST is `21:30` Day 1; adding `26 h 30 min` gives **`00:00` (midnight), two days after departure**."
+        },
+        {
+          "number": "14",
+          "question": "**Section E: Challenge — 14** Assume the sun is highest at `12:00 IST` on `82.5°E`. In a certain town, the sun is highest at `12:44 IST`. Find the longitude of the town.",
+          "options": [
+            "A) 71.0°E",
+            "B) 71.5°E",
+            "C) 72.0°E",
+            "D) 93.5°E"
+          ],
+          "answer": "B) 71.5°E",
+          "hints": [
+            "Solar noon is $44$ minutes later, so the town is west of `82.5°E` ($44 \\div 4 = 11^\\circ$)."
+          ],
+          "solution": "$82.5^\\circ - 11^\\circ = 71.5^\\circ\\text{E}$."
+        },
+        {
+          "number": "15(a)",
+          "question": "**Section E: Challenge — 15(a)** At `18:00` in Delhi (`UTC + 5:30`), the time in another city is `01:30` the next day. Find that city’s UTC offset.",
+          "options": [
+            "A) UTC + 12",
+            "B) UTC + 12:30",
+            "C) UTC + 13",
+            "D) UTC + 14"
+          ],
+          "answer": "C) UTC + 13",
+          "hints": [
+            "From `18:00` to `01:30` next day is $7\\text{ h }30\\text{ min}$ ahead of Delhi (`5:30 + 7:30`)."
+          ],
+          "solution": "`5:30 + 7:30 = 13:00` $\\rightarrow$ **UTC + 13**."
+        },
+        {
+          "number": "15(b)",
+          "question": "**Section E: Challenge — 15(b)** Using $15^\\circ$ per hour, which “standard meridian” does `UTC + 13` suggest, and why is this strange?",
+          "options": [
+            "A) 180°E, because it lies directly on the date line",
+            "B) 195°E, which is strange because longitude only goes up to 180° (equivalent to 165°W)",
+            "C) 195°W, because east offsets must be negative",
+            "D) 165°E, because it skips an hour"
+          ],
+          "answer": "B) 195°E, which is strange because longitude only goes up to 180° (equivalent to 165°W)",
+          "hints": [
+            "Multiply $13 \\times 15^\\circ$ and compare with the $180^\\circ$ longitude limit."
+          ],
+          "solution": "$13 \\times 15^\\circ = 195^\\circ\\text{E}$, which exceeds $180^\\circ$ (equivalent to $165^\\circ\\text{W}$)."
+        },
+        {
+          "number": "15(c)",
+          "question": "**Section E: Challenge — 15(c)** Why do some countries use offsets larger than `+12`?",
+          "options": [
+            "A) To stay aligned with UTC during winter",
+            "B) To share the same calendar date and working days with trading partners or due to summer time",
+            "C) Because the Earth spins faster near 180° longitude",
+            "D) To avoid midnight altogether"
+          ],
+          "answer": "B) To share the same calendar date and working days with trading partners or due to summer time",
+          "hints": [
+            "Think about regional trade alignment and daylight saving."
+          ],
+          "solution": "Countries use offsets above `+12` to align dates/working days with trading partners or for daylight saving."
+        },
+        {
+          "number": "16(a)",
+          "question": "**Section E: Challenge — 16(a)** The earliest time zone is `UTC + 14` and the latest is `UTC − 12`. During which daily UTC interval are three dates in use at once?",
+          "options": [
+            "A) 09:00 to 11:00 UTC",
+            "B) 10:00 to 12:00 UTC",
+            "C) 12:00 to 14:00 UTC",
+            "D) 10:00 to 14:00 UTC"
+          ],
+          "answer": "B) 10:00 to 12:00 UTC",
+          "hints": [
+            "`UTC + 14` enters the next day at `10:00 UTC`, while `UTC − 12` stays on the previous day until `12:00 UTC`."
+          ],
+          "solution": "Three dates overlap from **`10:00 to 12:00 UTC`**."
+        },
+        {
+          "number": "16(b)",
+          "question": "**Section E: Challenge — 16(b)** How long does this three-date overlap last each day?",
+          "options": [
+            "A) 1 hour",
+            "B) 1.5 hours",
+            "C) 2 hours",
+            "D) 4 hours"
+          ],
+          "answer": "C) 2 hours",
+          "hints": [
+            "Find the length of the interval from `10:00 UTC` to `12:00 UTC`."
+          ],
+          "solution": "`12:00 − 10:00 = 2 hours`."
+        }
+      ]
     }
   ]
 }
